@@ -4,7 +4,7 @@
 
 Hbm's Nuclear Tech Mod for Minecraft 1.21.1 on NeoForge, continued as a feature-by-feature port of the original 1.7.10 mod.
 
-> **This mod is heavy vibe coded.** Most of the code is written by AI agents working from the original source, with review and in-game checks along the way. If you do not like software made this way, feel free to leave.
+> **The code of this project is written almost entirely by AI (Claude Code).** It works from the original source, with review and in-game checks along the way. If you do not like software made this way, feel free to leave.
 
 The mod id is `hbmsntm`. The code base started from *Hbm's Nuclear Tech: Neo Edition*, the 1.21.1 port by ohiomannnn, and this repository carries that work forward: the original [Hbm's Nuclear Tech Mod](https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT) by The Bobcat is the behavioral reference, and its machines, materials, recipes and mechanics are ported batch by batch onto NeoForge 1.21.1 APIs.
 

@@ -4,7 +4,7 @@
 
 Hbm's Nuclear Tech Mod 的 Minecraft 1.21.1 NeoForge 版本，以逐功能移植原版 1.7.10 内容的方式持续开发。
 
-> **本模组为 Heavy Vibe Coded。** 绝大部分代码由 AI 代理对照原版源码编写，过程中辅以审查与实机检查。如果你不喜欢这类编程方式制成的产物，feel free to leave。
+> **本项目的代码基本由 AI（Claude Code）编写。** 编写时以原版源码为参照，并辅以审查与实机检查。如果你不喜欢这类编程方式制成的产物，feel free to leave。
 
 模组 id 为 `hbmsntm`。代码基于 ohiomannnn 的 1.21.1 移植版 *Hbm's Nuclear Tech: Neo Edition*，本仓库在其基础上继续推进：以 The Bobcat 的原版 [Hbm's Nuclear Tech Mod](https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT) 为行为基准，把原版的机器、材料、配方和机制分批移植到 NeoForge 1.21.1 的 API 上。
 
