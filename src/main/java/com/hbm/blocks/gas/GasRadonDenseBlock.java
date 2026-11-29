@@ -50,7 +50,7 @@ public class GasRadonDenseBlock extends GasBaseBlock {
 
     @Override
     public Direction getFirstDirection(Level level, BlockPos pos) {
-        if (level.getRandom().nextInt(2) == 0) {
+        if (level.getRandom().nextInt(5) == 0) {
             return Direction.UP;
         }
         return Direction.DOWN;
@@ -76,6 +76,8 @@ public class GasRadonDenseBlock extends GasBaseBlock {
                 if (FalloutBlock.canPlaceBlockAt(level, pos)) {
                     level.setBlock(pos, NtmBlocks.FALLOUT.get().defaultBlockState(), 3);
                 }
+
+                return;
             }
         }
         super.tick(state, level, pos, random);

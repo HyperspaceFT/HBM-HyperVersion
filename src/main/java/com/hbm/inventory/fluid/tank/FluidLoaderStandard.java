@@ -52,9 +52,12 @@ public class FluidLoaderStandard extends FluidLoadingHandler {
     private static ItemStack convertedStack(ItemStack input, ItemStack registered) {
         if (registered.isEmpty()) return ItemStack.EMPTY;
         // Preserve the individual container's name and other components, replacing its fluid identity.
-        // Removing old META also restores an ordinary empty stack instead of leaving a stale fluid ID.
+        // Taking META from the registered stack also restores an ordinary empty stack instead of leaving a stale fluid ID; setting it
+        // (rather than removing it) keeps an enum item's prototype META 0, such as the empty drink can, equal to a plain stack of it.
         ItemStack result = input.transmuteCopy(registered.getItem(), registered.getCount());
-        result.remove(NtmDataComponents.META.get());
+        Integer meta = registered.get(NtmDataComponents.META.get());
+        if (meta != null) result.set(NtmDataComponents.META.get(), meta);
+        else result.remove(NtmDataComponents.META.get());
         // Other identifying components of the source container go too (a water bottle's PotionContents).
         FluidContainerRegistry.removeContainerIdentity(input, result);
         result.applyComponents(registered.getComponentsPatch());

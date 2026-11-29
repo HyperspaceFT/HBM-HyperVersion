@@ -1,6 +1,7 @@
 {
   "values": [
     "hbmsntm:turbofan",
+    "hbmsntm:overdose",
     "#minecraft:bypasses_effects",
     "#minecraft:bypasses_resistance"
   ]

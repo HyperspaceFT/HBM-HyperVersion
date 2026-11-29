@@ -2,9 +2,11 @@
 rbmk-reactor/mp_meltdown.py).
 
 The rig and the meltdown are those of rbmk-reactor/mp_meltdown.py (its melt(): a hand-built 3 x 3 reactor, one natural uranium
-rod shift-clicked into the fuel channel, 3,000 °C written into the fuel channel's heat (预写), one tick). Then the world runs
-T ticks (a sprint from the frozen world), so the wreck works on its surroundings, and is frozen again. T is worked out from the
-code so that the chance that the radiating wreck has let out no meltdown gas at all is at most 1e-9 (see the next paragraph).
+rod shift-clicked into the fuel channel, 3,000 °C written into the fuel channel's heat (预写), one tick). Then the chunk
+radiation around the reactor is surveyed from soon after the meltdown every SPACING ticks of world time (sprints from the frozen
+world) up to T ticks, T worked out from the code so that the chance that the radiating wreck has let out no meltdown gas at all
+by then is at most 1e-9 (see the next paragraph). The first survey that reads more than 0, with both players then reading the
+same value in one chunk, passes; surveys that read 0 everywhere all the way to T fail.
 
 Waiting time (original RBMKDebrisRadiating.java:29-33,52-58, BlockGasBase.java:80-87, BlockGasMeltdown.java:81-83; NEO
 RBMKDebrisRadiatingBlock.java:44-47,60-64, GasBaseBlock.java:44-49, GasMeltdownBlock.java:78-80):
@@ -21,8 +23,13 @@ RBMKDebrisRadiatingBlock.java:44-47,60-64, GasBaseBlock.java:44-49, GasMeltdownB
   every 10 ticks, so a cell lives about 3,500 ticks on average. The burning wreck lets out gas the same way every 100-119 ticks but
   goes out with chance 1/100 a tick (original RBMKDebrisBurning.java:21-58; NEO RBMKDebrisBurningBlock.java:54-69): it is left out of
   the bound. With no radiating block (chance (2/3)^16 = 0.15 %) the bound does not hold.
-- a survey that finds every chunk at 0 met a moment with no live gas cell: the world then runs 3,600 more ticks (about one gas
-  lifetime) and the survey is read again, at most SURVEYS times. This repeats the reading, it does not change what is asserted.
+- the bound covers gas let out at some time up to T, not gas alive at a given survey, so the chunk radiation is read along the way
+  rather than only at T. A survey can read 0 after gas was let out: when dense radon from the meltdown gas vanishes on solid
+  ground it leaves fallout (original BlockGasRadonDense.java:78-86; NEO GasRadonDenseBlock.java), which is not air, so a
+  radiating wreck at y = G whose one outward side is covered lets out nothing more, and the burning wreck goes out. Every survey
+  that reads 0 everywhere stores the client's block list of the wreck box and the server's counts of the three wreck kinds in
+  the run directory (meltdown-chunk-zero-<n>.json), so such a layout can be told apart from a radiating wreck that still has an
+  air side.
 
 Expected (original 1.7.10 / NEO):
 - debris and wreck are server entities and blocks that every client in range holds as the server does (see mp_meltdown.py).
@@ -36,6 +43,7 @@ Expected (original 1.7.10 / NEO):
   ChunkRadiationHandlerSimple.java:73-100): the readings are taken with the world running.
 """
 import importlib.util
+import json
 import math
 import re
 import sys
@@ -65,8 +73,8 @@ TICK_MAX = 39                    # longest interval of a radiating wreck tick (2
 P_TARGET = 1e-9                  # chance of no gas at all that the wait allows
 GAS_TICKS = math.ceil(math.log(P_TARGET) / math.log(1 - GAS_P))    # 1,234 radiating ticks in all
 WARM = 60                        # running ticks after an unfreeze before a survey: three chunk-radiation updates
-RETRY = 3600                     # further ticks before a survey is read again: about one gas cell's lifetime (350 moves x 10 ticks)
-SURVEYS = 4
+FIRST = 600                      # world ticks after the flight before the first survey
+SPACING = 2000                   # world ticks from one survey to the next, the last one at T
 RX = 'rbmk-reactor.'
 EXPECT = [
     ('mp-meltdown-chunk-sync', '专服：另一个一次性世界里同样熔毁一座手搭的 3×3 小堆（燃料棒命令发放，热量预写）：服务端的碎片与两个客户端所持的碎片'
@@ -79,10 +87,12 @@ EXPECT = [
      '这一概率不超过 9.9e-10（N=1 时 48,126 刻，3 时 16,068，6 时 8,034，16 时 3,042）；N 是熔毁后服务端数的辐射残骸格数，'
      '世界从冻结冲刺走 T 刻。燃烧残骸也放气但会熄灭，不计入；N = 0（概率 (2/3)^16 ≈ 0.15%）时上式不成立，读数若全为 0 记未执行。'
      '气体放下 10 刻后第一次走，此后每走一次只要能见天空就给所在区块加 5，每次以 1/350 消失，约每 10 刻挪一格，平均约活 3,500 刻。'
-     '冲刺之后解冻、先让世界走 60 刻（区块辐射每 20 个服务端刻重新分配一次，冻结的世界里也照样每次减 0.05，几秒内就归零，所以读的时候让世界走着、'
-     '活着的气体继续加），A 在反应堆所在区块及周围共 3×3 个区块的中心各用一次盖革计数器；九格全为 0 说明此刻没有活着的气体，'
-     '再冲刺 3,600 刻（约一格气体的平均寿命）重读，至多读 4 轮（只是重读，判定不变）。两人再站进读数最大的那个区块（相隔一格）同时各用一次：'
-     '两人读到的区块辐射值相同且大于 0（服务端按区块存的值，对站在同一区块的人相同；一对读数若正好跨了一次更新就再读，至多 3 次）',
+     '这个界只管到 T 为止放出过气体，不管某一刻还有活着的气体（地面层辐射残骸朝外的面可能被浓氡留下的辐射尘封住，燃烧残骸会熄灭，原版相同），'
+     '所以从熔毁后不久（飞行之后 600 刻）起每隔 2,000 刻勘测一次，最后一次在 T：每次解冻、先让世界走 60 刻（区块辐射每 20 个服务端刻重新分配一次，'
+     '冻结的世界里也照样每次减 0.05，几秒内就归零，所以读的时候让世界走着、活着的气体继续加），A 在反应堆所在区块及周围共 3×3 个区块的中心各用一次盖革计数器；'
+     '有大于 0 的，两人再站进读数最大的那个区块（相隔两格）同时各用一次（一对读数若正好跨了一次更新就再读，至多 3 次）。'
+     '熔毁后区块辐射升高：第一次两人读到的区块辐射值相同且大于 0（服务端按区块存的值，对站在同一区块的人相同）就通过；'
+     '到 T 为止没有一次勘测读到这样一对读数就不通过（每次都是全零，或有大于 0 的读数但两人始终读不平）。每次全零的勘测把残骸盒子的方块清单与三种残骸各自的格数存进运行目录',
      'RBMKDebrisRadiating.java:29-33,52-58, TileEntityRBMKBase.java:477-498, BlockGasBase.java:80-87, BlockGasMeltdown.java:81-88, '
      'ContaminationUtil.java:155-195, ChunkRadiationManager.java:45-53, ChunkRadiationHandlerSimple.java:71-98; '
      'RBMKDebrisRadiatingBlock.java:44-47,60-64, RBMKBaseBlockEntity.java:384-405, GasBaseBlock.java:44-49, GasMeltdownBlock.java:78-85, '
@@ -129,28 +139,28 @@ def run(ctx):
     # the wait worked out from the code (module docstring): N radiating wreck blocks counted on the server right after the meltdown
     n_rad = m['counts'].get('pribris_radiating', 0)
     wait_t = wait_ticks(n_rad)
-    wait_rec = _lib.advance(ctx, wait_t, 'gas-wait')     # from the frozen world, exactly wait_t ticks, frozen again
-    ctx.server('tick freeze')
-    ctx.step('wait', client=a, ticks=80)
+    offsets = list(range(FIRST, wait_t, SPACING)) + [wait_t]
     x0, z0 = SITE
     # chunk radiation is redistributed every 20 server ticks by the server tick event, also in a frozen world, and every update takes
     # 0.05 off each contribution (ChunkRadiationManager.java:59-65, ChunkRadiationHandlerSimple.java:73-100; original
     # ChunkRadiationManager.java:45-53, ChunkRadiationHandlerSimple.java:71-98): frozen, the values drain to 0 within seconds. So the
     # world runs (the wreck keeps feeding meltdown gas) while A reads the Geiger counter in the middle of each of the 3 x 3 chunks
-    # around the reactor's chunk; both players then stand one block apart in the chunk with the highest reading and read it at the
-    # same moment (two threads); a pair that straddles an update is read again, at most 3 times.
+    # around the reactor's chunk; when one reads more than 0 both players stand two blocks apart in the chunk with the highest reading
+    # and read it at the same moment (two threads); a pair that straddles an update is read again, at most 3 times.
     # I18n.get without arguments answers 'Format error: <pattern>'; the text before the placeholder is what the chat line starts with
     prefix = ctx.step('i18n', client=a, keys=['geiger.chunkRad'])['texts']['geiger.chunkRad'].split('Format error: ')[-1].split('%s')[0]
     for who in (a, b):
         ctx.rcon('item replace entity %s hotbar.0 with %sgeiger_counter' % (who, H))
     kx, kz = x0 >> 4, z0 >> 4
-    # a survey that reads 0 everywhere met a moment without a live gas cell: the world runs RETRY more ticks and the survey is read
-    # again, at most SURVEYS times (a repeated reading; what is asserted does not change)
-    surveys, retries = [], []
-    for k in range(SURVEYS):
-        if k:
-            ctx.server('tick freeze')
-            retries.append(_lib.advance(ctx, RETRY, 'gas-retry-%d' % k).get('advanced'))
+    spec = {'from': list(m['box'][0]), 'to': list(m['box'][1])}
+    t0 = ctx.server()['game_time']                       # frozen after the flight
+    surveys, zero_files = [], []
+    passed = None
+    for k, off in enumerate(offsets):
+        need = off - (ctx.server()['game_time'] - t0)
+        if need >= 1:
+            _lib.advance(ctx, need, 'gas-survey-%d' % k)  # from the frozen world, frozen again
+        elapsed = ctx.server()['game_time'] - t0
         ctx.server('tick unfreeze')
         ctx.step('wait', client=a, ticks=WARM)
         survey = {}
@@ -160,37 +170,52 @@ def run(ctx):
                 ctx.step('view', client=a, pos=[c[0] * 16 + 8.5, G + 5, c[1] * 16 + 8.5], yaw=0.0, pitch=-90.0, fly=True, hide_gui=False)
                 ctx.step('wait', client=a, ticks=4)
                 survey[c] = chunk_reading(ctx, a, prefix)[0]
-        surveys.append({'%d,%d' % c: v for c, v in survey.items()})
+        entry = dict(survey=k, ticks=elapsed, chunks={'%d,%d' % c: v for c, v in survey.items()})
         if any((v or 0) > 0 for v in survey.values()):
-            break
-    best = max(survey, key=lambda c: (survey[c] or 0.0))
-    spots = {a: (best[0] * 16 + 7.5, best[1] * 16 + 8.5), b: (best[0] * 16 + 9.5, best[1] * 16 + 8.5)}
-    same_chunk = len({(int(s[0]) >> 4, int(s[1]) >> 4) for s in spots.values()} | {best}) == 1
-    for who in (a, b):
-        ctx.step('view', client=who, pos=[spots[who][0], G + 5, spots[who][1]], yaw=0.0, pitch=-90.0, fly=True, hide_gui=False)
-    ctx.step('wait', client=a, ticks=4)
-    pairs = []
-    for _ in range(3):
-        reads = Z.both(ctx, lambda n: chunk_reading(ctx, n, prefix))
-        pairs.append((reads[a][0], reads[b][0]))
-        if reads[a][0] is not None and reads[a][0] == reads[b][0]:
-            break
-    ctx.server('tick freeze')
-    va, vb = pairs[-1]
+            best = max(survey, key=lambda c: (survey[c] or 0.0))
+            spots = {a: (best[0] * 16 + 7.5, best[1] * 16 + 8.5), b: (best[0] * 16 + 9.5, best[1] * 16 + 8.5)}
+            same_chunk = len({(int(s[0]) >> 4, int(s[1]) >> 4) for s in spots.values()} | {best}) == 1
+            for who in (a, b):
+                ctx.step('view', client=who, pos=[spots[who][0], G + 5, spots[who][1]], yaw=0.0, pitch=-90.0, fly=True, hide_gui=False)
+            ctx.step('wait', client=a, ticks=4)
+            pairs = []
+            for _ in range(3):
+                reads = Z.both(ctx, lambda n: chunk_reading(ctx, n, prefix))
+                pairs.append((reads[a][0], reads[b][0]))
+                if reads[a][0] is not None and reads[a][0] == reads[b][0]:
+                    break
+            va, vb = pairs[-1]
+            entry.update(chunk='%d,%d' % best, spots=spots, same_chunk=same_chunk, pairs=pairs, lines=(reads[a][1], reads[b][1]))
+            ctx.server('tick freeze')
+            surveys.append(entry)
+            if same_chunk and va is not None and va > 0 and va == vb:
+                passed = entry
+                break
+            continue
+        ctx.server('tick freeze')
+        ctx.step('wait', client=a, ticks=10)
+        blocks = R.blocks_of(ctx.step('dump', client=a, **spec))
+        kinds = {}
+        for _, blk in blocks:
+            kinds[blk] = kinds.get(blk, 0) + 1
+        zero = dict(entry, box=m['box'], wreck=R.wreck_counts(ctx, *m['box']), kinds=kinds, blocks=blocks)
+        name = 'meltdown-chunk-zero-%d.json' % k
+        (ctx.run.dir / name).write_text(json.dumps(zero, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        zero_files.append(name)
+        entry.update(wreck=zero['wreck'], file=name)
+        surveys.append(entry)
     ctx.check(RX + 'mp-meltdown-chunk-sync', m['ok'] and ok_sync, '%s; %s' % (m['detail'], sync_detail))
     bound = no_gas_bound(n_rad, wait_t)
-    detail = ('radiating wreck N = %d, wait T = 39 x ceil(%d / max(N, 1)) = %d ticks (sprint advanced %s in %s s; the flight\'s 120 ticks '
-              'before it not counted): chance of no gas at all <= %s; Geiger surveys (world running, %d ticks after each unfreeze) of the chunks around '
-              'the reactor\'s chunk %s: %s (further sprints before a repeated survey: %s); both players in chunk %s at %s (one chunk %s); '
-              'simultaneous readings (A, B) per try %s; last line A %r, B %r'
-              % (n_rad, GAS_TICKS, wait_t, wait_rec.get('advanced'), wait_rec.get('wall_s'),
-                 ('%.2e' % bound) if bound is not None else 'no bound (no radiating wreck)', WARM, (kx, kz), surveys, retries or 'none',
-                 best, spots, same_chunk, pairs, reads[a][1], reads[b][1]))
-    if n_rad == 0 and not any((v or 0) > 0 for v in survey.values()) and not (va and va > 0):
+    detail = ('radiating wreck N = %d, T = 39 x ceil(%d / max(N, 1)) = %d ticks after the flight (chance of no gas at all by then <= %s); '
+              'surveys at %s ticks (world running, %d ticks after each unfreeze), chunks around the reactor\'s chunk %s: %s; '
+              'all-zero surveys stored in the run directory: %s'
+              % (n_rad, GAS_TICKS, wait_t, ('%.2e' % bound) if bound is not None else 'no bound (no radiating wreck)', offsets, WARM,
+                 (kx, kz), surveys, zero_files or 'none'))
+    if passed is None and n_rad == 0 and not any('pairs' in e for e in surveys):
         ctx.not_run(RX + 'mp-meltdown-chunk', 'this meltdown left no radiating wreck (chance (2/3)^16 = 0.15 %), so the waiting bound does '
                     'not hold and no gas cell was alive at any survey: ' + detail)
     else:
-        ctx.check(RX + 'mp-meltdown-chunk', m['ok'] and same_chunk and va is not None and va > 0 and va == vb, detail)
+        ctx.check(RX + 'mp-meltdown-chunk', m['ok'] and passed is not None, detail)
     ctx.step('wait', client=a, ticks=80)
 
     def counts():

@@ -325,8 +325,8 @@ public class NtmCreativeTabs {
                         for(NTMMaterial material : Mats.orderedList) {
                             if(CopperScrapsItem.isScrapMaterial(material)) output.accept(CopperScrapsItem.create(new Mats.MaterialStack(material, MaterialShapes.INGOT.q(1))));
                         }
-                        output.accept(NtmItems.PIPES_STEEL.get());
                         output.accept(NtmItems.CRT_DISPLAY.get());
+                        addMetaItems(output, NtmItems.CASING.get());
                         output.accept(NtmItems.RING_STARMETAL.get());
                         output.accept(NtmItems.TANK_STEEL.get());
                         output.accept(NtmItems.CATALYST_CLAY.get());
@@ -351,8 +351,8 @@ public class NtmCreativeTabs {
                         output.accept(NtmItems.TURBINE_TUNGSTEN.get());
                         output.accept(NtmItems.FLYWHEEL_BERYLLIUM.get());
                         output.accept(NtmItems.DUCTTAPE.get());
-                        output.accept(NtmItems.PLANT_ITEM.get());
-                        output.accept(NtmBlocks.PLANT_FLOWER.get());
+                        output.accept(NtmItems.PLANT_ITEM_ROPE.get());
+                        output.accept(NtmBlocks.PLANT_HEMP.get());
                         addMetaItems(output, NtmItems.PART_GENERIC.get());
                         addMetaItems(output, NtmItems.PISTON_SET.get());
                         output.accept(NtmItems.CANISTER_EMPTY.get());
@@ -364,7 +364,6 @@ public class NtmCreativeTabs {
                         output.accept(NtmItems.SOLID_FUEL.get());
                         output.accept(NtmItems.ROCKET_FUEL.get());
                         output.accept(NtmItems.CORDITE.get());
-                        output.accept(NtmItems.CHOCOLATE.get());
                         output.accept(NtmItems.BALL_DYNAMITE.get());
                         output.accept(NtmItems.BALL_TNT.get());
                         output.accept(NtmItems.BALL_TATB.get());
@@ -873,6 +872,8 @@ public class NtmCreativeTabs {
                         output.accept(NtmBlocks.STONE_CRACKED);
                         output.accept(NtmBlocks.DIRT_DEAD);
                         output.accept(NtmBlocks.DIRT_OILY);
+                        output.accept(NtmBlocks.SAND_OILY);
+                        output.accept(NtmBlocks.SAND_RED_OILY);
                         output.accept(NtmBlocks.OIL_SPILL);
                         output.accept(NtmBlocks.SELLAFIELD_SLAKED);
                         output.accept(NtmBlocks.SELLAFIELD_BEDROCK);
@@ -1218,6 +1219,7 @@ public class NtmCreativeTabs {
                         output.accept(NtmItems.DETONATOR_LASER);
                         output.accept(NtmItems.DETONATOR_DEADMAN);
                         output.accept(NtmItems.DETONATOR_DE);
+                        output.accept(NtmItems.DEFUSER);
 
                         // this is sucks
                         output.accept(MetaHelper.newStack(NtmItems.STARTER_KIT, KitType.GADGET));
@@ -1308,13 +1310,22 @@ public class NtmCreativeTabs {
                     }).build());
 
     // turrets, weapons, ammo
-    /** SKIP */
+    public static final Supplier<CreativeModeTab> WEAPON = CREATIVE_MODE_TABS.register(
+            "weapon",
+            () -> CreativeModeTab.builder().icon(() -> new ItemStack(NtmItems.GUN_MARESLEG.get()))
+                    .withTabsBefore(NuclearTechMod.withDefaultNamespace("missile"))
+                    .title(Component.translatable("itemGroup.weapon"))
+                    .displayItems((itemDisplayParameters, output) -> {
+                        output.accept(NtmItems.GUN_MARESLEG);
+                        output.accept(NtmItems.GUN_SPAS12);
+                        addMetaItems(output, NtmItems.AMMO_STANDARD.get());
+                    }).build());
 
     // drinks, kits, tools
     public static final Supplier<CreativeModeTab> CONSUMABLE = CREATIVE_MODE_TABS.register(
             "consumable",
             () -> CreativeModeTab.builder().icon(() -> MetaHelper.newStack(NtmItems.DRINK, DrinkType.NUKA))
-                    .withTabsBefore(NuclearTechMod.withDefaultNamespace("missile"))
+                    .withTabsBefore(NuclearTechMod.withDefaultNamespace("weapon"))
                     .title(Component.translatable("itemGroup.consumable"))
                     .displayItems((itemDisplayParameters, output) -> {
                         output.accept(NtmItems.SPAWN_DUCK);
@@ -1374,6 +1385,7 @@ public class NtmCreativeTabs {
                         output.accept(NtmItems.RING_PULL);
                         output.accept(NtmItems.CAN_KEY);
 
+                        output.accept(NtmItems.CHOCOLATE);
                         output.accept(NtmItems.CHOCOLATE_MILK);
                         output.accept(NtmItems.CIGARETTE);
                         output.accept(NtmItems.CRACKPIPE);
@@ -1569,13 +1581,6 @@ public class NtmCreativeTabs {
     }
 
     private static void addMaterialControlItems(CreativeModeTab.Output output) {
-        output.accept(NtmItems.PLATE_FUEL_MOX);
-        output.accept(NtmItems.PLATE_FUEL_PU238BE);
-        output.accept(NtmItems.PLATE_FUEL_PU239);
-        output.accept(NtmItems.PLATE_FUEL_RA226BE);
-        output.accept(NtmItems.PLATE_FUEL_SA326);
-        output.accept(NtmItems.PLATE_FUEL_U233);
-        output.accept(NtmItems.PLATE_FUEL_U235);
         output.accept(NtmItems.CRYSTAL_XEN);
     }
 

@@ -30,6 +30,11 @@
             },
             {
               "type": "minecraft:item",
+              "functions": [
+                {
+                  "function": "minecraft:explosion_decay"
+                }
+              ],
               "name": "hbmsntm:fragment_meteorite"
             }
           ]

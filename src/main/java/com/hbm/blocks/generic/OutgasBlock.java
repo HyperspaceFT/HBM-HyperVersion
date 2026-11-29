@@ -59,9 +59,12 @@ public class OutgasBlock extends Block {
         return Blocks.AIR.defaultBlockState();
     }
 
-    // Original BlockOutgas.java:67-81; the gas is placed on the server only, the particles show on the client
+    // Original BlockOutgas.java:67-81; the gas is placed on the server only, the particles show on the client.
+    // 1.7.10 does not call onEntityWalking for a sneaking player, so stepping carefully releases no gas and shows no particles here either.
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+
+        if(entity.isSteppingCarefully()) return;
 
         if(this.randomTick && this.getGas().is(NtmBlocks.GAS_ASBESTOS.get())) {
             BlockPos posAbove = pos.above();

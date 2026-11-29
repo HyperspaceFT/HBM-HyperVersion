@@ -56,7 +56,20 @@ ARTIFACTS = REPO / 'build' / 'moddev' / 'artifacts'
 JARS = ['neoforge-21.1.228.jar', 'neoforge-21.1.228-client-extra-aka-minecraft-resources.jar']
 WILDCARD = 32767
 CONFIG_JAVA = REPO / 'src' / 'main' / 'java' / 'com' / 'hbm' / 'config' / 'CommonConfig.java'
+ANVIL_JAVA = REPO / 'src' / 'main' / 'java' / 'com' / 'hbm' / 'blocks' / 'machine' / 'NTMAnvilBlock.java'
 SOURCES = Path(__file__).resolve().parent / 'closure_sources.json'
+
+
+def mod_jar(repo=REPO):
+    """The build/libs JAR named by gradle.properties (mod_id-mod_version.jar); it need not exist."""
+    properties = {}
+    for line in (repo / 'gradle.properties').read_text(encoding='utf-8').splitlines():
+        if '=' in line and not line.lstrip().startswith('#'):
+            key, value = line.split('=', 1)
+            properties[key.strip()] = value.strip()
+    return repo / 'build' / 'libs' / ('%s-%s.jar' % (properties['mod_id'], properties['mod_version']))
+
+
 # Machine recipe file -> the machine items that run it (any one will do); a recipe of a listed file also needs the machine.
 CRUCIBLE = 'hbmsntm:machine_crucible'
 MACHINES = {
@@ -455,12 +468,33 @@ def process_recipes(path):
     return recipes, hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def anvil_tiers(path=ANVIL_JAVA):
+    """[(meta, tier)] of the anvil variants: the order of NTMAnvilBlock.Variant is the meta of the anvil item. Without the
+    variants (no file, none parsed, a tier that is neither a TIER_ constant nor a number) it stops: an empty list would let
+    every anvil recipe through with no anvil to hand over."""
+    if not Path(path).is_file():
+        raise SystemExit('anvil tiers: %s not found' % path)
+    text = Path(path).read_text(encoding='utf-8')
+    constants = {k: int(v) for k, v in re.findall(r'static final int (TIER_\w+)\s*=\s*([0-9]+)', text)}
+    tiers = [t for t in re.findall(r'^\s*[A-Z_]+\(\s*(\w+)\s*,\s*"anvil_', text, re.M)]
+    if not tiers:
+        raise SystemExit('anvil tiers: no variant found in %s' % path)
+    bad = [t for t in tiers if t not in constants and not re.fullmatch(r'[0-9]+', t)]
+    if bad:
+        raise SystemExit('anvil tiers: unknown tier %s in %s' % (', '.join(bad), path))
+    return [(meta, constants[t] if t in constants else int(t)) for meta, t in enumerate(tiers)]
+
+
 def anvil_recipes(path):
-    """The executor's export of the anvil tables (export step): construction and smithing recipes."""
+    """The executor's export of the anvil tables (export step): construction and smithing recipes. The anvil a recipe is done
+    on is its `tool`: the anvils of a tier the recipe accepts (AnvilRecipes.isTierValid). It never gates the recipe (a player
+    carries the anvil along, so a missing one is no source gap), but the chain's dependencies name it, and with them the stage
+    hand-over lists."""
     recipes = []
     if not path:
         return recipes, None
     data = json.loads(Path(path).read_text(encoding='utf-8'))
+    tiers = anvil_tiers()
 
     def key(s):
         return stack_key(s)
@@ -468,7 +502,9 @@ def anvil_recipes(path):
         for n, r in enumerate(data.get(kind, [])):
             recipes.append(dict(kind='anvil ' + kind, name='anvil %s #%d (tier %s)' % (kind, n, r.get('tier_lower')),
                                 origin=common.rel(Path(path)), inputs=[{stack_key(s, exact=True) for s in alts} for alts in r['inputs'] if alts],
-                                outputs={key(s) for s in r['outputs']}, machine=None))
+                                outputs={key(s) for s in r['outputs']}, machine=None,
+                                tool=tuple('hbmsntm:anvil@%d' % meta for meta, tier in tiers
+                                           if tier >= r.get('tier_lower', 0) and (r.get('tier_upper', -1) < 0 or tier <= r['tier_upper']))))
     return recipes, hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
@@ -667,7 +703,7 @@ def closure(targets, export, anvil=None, data=None, crucible=None, machines=None
                 for o in r['outputs']:
                     if o not in how:
                         give(o, dict(kind=r['kind'], recipe=r['name'], origin=r['origin'], machine=r['machine'],
-                                     inputs=[sorted(a) for a in r['inputs']]))
+                                     inputs=[sorted(a) for a in r['inputs']], **({'tool': r['tool']} if r.get('tool') else {})))
                         changed = True
 
     def reason_of(item):
@@ -690,13 +726,19 @@ def closure(targets, export, anvil=None, data=None, crucible=None, machines=None
         ms = [m for m in machines_of(reason.get('machine')) if have(m)]
         return [pick(set(ms))] if ms else []
 
+    def tool_pick(reason, item):
+        """The anvil a recipe is done on, if one the recipe accepts was already had when item first was (a recipe that fired
+        without any is no statement about the anvil)."""
+        ms = [m for m in machines_of(reason.get('tool')) if have(m) and when(m) < when(item)]
+        return [pick(set(ms))] if ms else []
+
     def chain(item, depth, seen):
         reason = reason_of(item)
         if base(item).startswith('minecraft:') and not reason:
             return dict(item=item, kind='vanilla')
         if not reason:
             return dict(item=item, kind='none')
-        node = dict(item=item, **{k: v for k, v in reason.items() if k != 'inputs'})
+        node = dict(item=item, **{k: v for k, v in reason.items() if k not in ('inputs', 'tool')})
         if depth > 0 and 'inputs' in reason and item not in seen:
             node['from'] = [chain(pick(alts), depth - 1, seen | {item}) for alts in reason['inputs']]
             node['from'] += [chain(m, depth - 1, seen | {item}) for m in machine_pick(reason)]
@@ -705,7 +747,7 @@ def closure(targets, export, anvil=None, data=None, crucible=None, machines=None
     deps_memo = {}
 
     def deps(item):
-        """Every item, fluid or material the chosen source chain of item goes through (machines included); the earliest
+        """Every item, fluid or material the chosen source chain of item goes through (machines and anvils included); the earliest
         alternative is always picked, so the chain only goes back in the fixpoint's order and cannot loop."""
         if item in deps_memo:
             return deps_memo[item]
@@ -713,7 +755,7 @@ def closure(targets, export, anvil=None, data=None, crucible=None, machines=None
         reason = reason_of(item)
         out = set()
         if reason:
-            for d in [pick(alts) for alts in reason.get('inputs', [])] + machine_pick(reason):
+            for d in [pick(alts) for alts in reason.get('inputs', [])] + machine_pick(reason) + tool_pick(reason, item):
                 out.add(d)
                 out |= deps(d)
         deps_memo[item] = out
@@ -854,14 +896,36 @@ def mainline(result, stages, attribution):
             if 'worldgen_off_by_default' in t:
                 e['worldgen_off_by_default'] = t['worldgen_off_by_default']
         items[i] = e
-    # handoff 1: what each stage's scene may hand out at its start (items of earlier stages its own items need)
+    # handoff 1: what each stage's scene may hand out at its start: the items its own items need that earlier stages make,
+    # and those a later stage's checkpoint names but that can be had before this stage (a stage-5 item needing fluorite,
+    # a stage-7 checkpoint with a free source: the entry carries that checkpoint as `stage`)
+    def target_of(d):
+        """The mainline item that stands for a dependency: itself, or the plain target of one of its variants (a dependency
+        on cobalt ingot variant 0 is the cobalt ingot of the list)."""
+        if d in stage_of:
+            return d
+        b = base(d)
+        return b if b != d and b in stage_of else None
+
     given = {}
     for i, e in items.items():
         if e['result'] != 'obtainable':
             continue
+        n = e['stage']
         for d in deps(i):
-            if d in stage_of and stage_of[d] < e['stage']:
-                given.setdefault(str(e['stage']), {}).setdefault(d, stage_of[d])
+            t = target_of(d)
+            if t is None or t == i:
+                continue
+            # a variant that is not the target's default stays named, and is as late as its own sources (the steel anvil
+            # is not the iron anvil)
+            own = d in stage_of or d == variant(t)
+            name = t if own and d not in stage_of else d
+            early = after.get(d) if after.get(d) is not None else after.get(t)
+            at = stage_of[t] if own else max(stage_of[t], early or 0)
+            if at < n:
+                given.setdefault(str(n), {}).setdefault(name, (at, {}))
+            elif at > n and early is not None and early < n:
+                given.setdefault(str(n), {}).setdefault(name, (max(early, int(order[0])), dict(stage=at)))
     # handoff 2: the blocks world generation places, with where they come from and their config gates
     blocks = []
     for block, found in sorted(gen.items()):
@@ -873,14 +937,14 @@ def mainline(result, stages, attribution):
         if i in after:
             e['needs_stage'] = after[i]
     return dict(counts=counts, attribution_warnings=warnings, stages=groups, items=items,
-                stage_start_items={n: [dict(item=k, from_stage=v) for k, v in sorted(given.get(n, {}).items())] for n in order},
+                stage_start_items={n: [dict(item=k, from_stage=v[0], **v[1]) for k, v in sorted(given.get(n, {}).items())] for n in order},
                 worldgen_blocks=blocks)
 
 
 def earliest_stage(result, stage_of):
     """{item: n}: the earliest stage after whose items it can be made, over every source (not only the chain picked): a
-    mainline item stands for its stage, a source needs the latest stage among its inputs and machine, and an item takes its
-    best source. Free sources (world generation, loot, vanilla) are stage 0."""
+    mainline item stands for its stage, a source needs the latest stage among its inputs, machine and anvil (the earliest of
+    the anvils its tier accepts), and an item takes its best source. Free sources (world generation, loot, vanilla) are stage 0."""
     how = result['_how']
     best = {k: 0 for k, r in how.items() if r.get('kind') in ('worldgen', 'loot')}
 
@@ -894,22 +958,32 @@ def earliest_stage(result, stage_of):
             found += [v for k, v in best.items() if k.startswith(x + '@')]
         return min(found) if found else None
 
-    changed = True
-    while changed:
-        changed = False
-        for r in result['_recipes']:
-            ms = machines_of(r['machine'])
-            mlev = [level(m) for m in ms if level(m) is not None]
-            if ms and not mlev:
-                continue
-            lev = [min([level(a) for a in alts if level(a) is not None], default=None) for alts in r['inputs']]
-            if any(v is None for v in lev):
-                continue
-            v = max(lev + ([min(mlev)] if mlev else []) + [0])
-            for o in r['outputs']:
-                if o not in best or v < best[o]:
-                    best[o] = v
-                    changed = True
+    # An anvil of no known stage yet holds its recipe back (the recipe would come out earlier than the anvil allows once the
+    # anvil's stage is found); only when the first fixpoint is done does the second let the recipes of anvils that never got
+    # a stage count as early as their inputs.
+    for anvil_gate in (True, False):
+        changed = True
+        while changed:
+            changed = False
+            for r in result['_recipes']:
+                ms = machines_of(r['machine'])
+                mlev = [level(m) for m in ms if level(m) is not None]
+                if ms and not mlev:
+                    continue
+                lev = [min([level(a) for a in alts if level(a) is not None], default=None) for alts in r['inputs']]
+                if any(v is None for v in lev):
+                    continue
+                # the anvil is no gate for the recipe's obtainability, but the stage a player has it decides when the recipe is
+                # done (the chain's dependencies name it)
+                tools = machines_of(r.get('tool'))
+                tlev = [level(t) for t in tools if level(t) is not None]
+                if anvil_gate and tools and not tlev:
+                    continue
+                v = max(lev + ([min(mlev)] if mlev else []) + ([min(tlev)] if tlev else []) + [0])
+                for o in r['outputs']:
+                    if o not in best or v < best[o]:
+                        best[o] = v
+                        changed = True
     names = set(stage_of) | {o for r in result['_recipes'] for o in r['outputs']} | set(how)
     out = {}
     for i in names:
@@ -957,8 +1031,8 @@ def main(argv=None):
         attribution = json.loads(common.resolve(args.attribution).read_text(encoding='utf-8')) if args.attribution else {}
         report['mainline'] = mainline(result, json.loads(common.resolve(args.stages).read_text(encoding='utf-8')), attribution)
         report['mainline_inputs'] = dict(items=args.items_file, stages=args.stages, attribution=args.attribution)
-    jars = sorted((REPO / 'build' / 'libs').glob('*.jar'))
-    report['export_build'] = args.export_build or ('build/libs %s sha256 %s' % (jars[0].name, common.sha256(jars[0])) if jars else 'unknown')
+    jar = mod_jar()
+    report['export_build'] = args.export_build or ('build/libs %s sha256 %s' % (jar.name, common.sha256(jar)) if jar.is_file() else 'unknown')
     for t in report['targets']:
         if t['obtainable']:
             print('\n'.join(text_chain(t['chain'])))

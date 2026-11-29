@@ -29,7 +29,7 @@ public class XFactoryCatapult {
 
     public static void init() {
 
-        cluster_submunition = new BulletConfig().setLife(1_200).setGrav(0.025F).setOnImpact(LAMBDA_SUBMUNITION);
+        cluster_submunition = new BulletConfig("cluster_submunition").setLife(1_200).setGrav(0.025F).setOnImpact(LAMBDA_SUBMUNITION);
 
     }
 }

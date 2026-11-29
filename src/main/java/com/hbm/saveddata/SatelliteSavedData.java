@@ -1,5 +1,6 @@
 package com.hbm.saveddata;
 
+import com.hbm.main.NuclearTechMod;
 import com.hbm.saveddata.satellite.SatelliteBase;
 import com.hbm.saveddata.satellite.XSatelliteRegistry;
 import net.minecraft.core.HolderLookup;
@@ -39,7 +40,12 @@ public class SatelliteSavedData extends SavedData {
         int satCount = tag.getInt("satCount");
 
         for(int i = 0; i < satCount; i++) {
-            SatelliteBase sat = XSatelliteRegistry.createFromId(tag.getInt("sat_id_" + i));
+            int id = tag.getInt("sat_id_" + i);
+            SatelliteBase sat = XSatelliteRegistry.createFromId(id);
+            if(sat == null) {
+                NuclearTechMod.LOGGER.warn("Skipping the satellite on frequency {}: no satellite has ID {}", tag.getInt("sat_freq_" + i), id);
+                continue;
+            }
             sat.readFromNBT((CompoundTag) tag.get("sat_data_" + i));
 
             int freq = tag.getInt("sat_freq_" + i);

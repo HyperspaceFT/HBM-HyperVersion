@@ -26,8 +26,10 @@ start    launches java with the captured argv directly, the program-argument fil
          window size (--width/--height program arguments). Quick-play singleplayer only opens an existing world of that client
          (QuickPlay.joinSingleplayerWorld shows an error otherwise): create the world in the game first. options.txt is
          preset with pauseOnLostFocus:false and onboardAccessibility:false (without the latter the first start sits on
-         the accessibility screen) plus --lang/--option values. --xmx caps the heap (default 2G, two clients and a server
-         share 16 GB).
+         the accessibility screen), then this machine's key:value lines from build/migration/accept/client-options.txt
+         (such as soundCategory_master:0.0, which starts every client muted), then --lang, --mute, --render-distance and
+         --option values, each later source overriding the earlier ones. --xmx caps the heap (default 2G, two clients and a
+         server share 16 GB).
 --argv   (capture and start) the captured-command-line file, default build/migration/accept/client-argv.json; a
          second capture under another name leaves the first one (and edits made to it) untouched. The plain-text copy
          is written next to it with the extension .txt.
@@ -53,6 +55,10 @@ ARGV = common.STATE / 'client-argv.json'
 DATA_VERSION = '3955'  # Minecraft 1.21.1; options.txt without "version" would be run through the data fixers as version 0
 BASE_OPTIONS = dict(version=DATA_VERSION, pauseOnLostFocus='false', onboardAccessibility='false',
                     skipMultiplayerWarning='true', joinedFirstServer='true', tutorialStep='none')
+# This machine's options for every client start, one key:value per line (# starts a comment), written after BASE_OPTIONS
+# and before --lang, --mute, --render-distance and --option, so `--option soundCategory_master:1.0` still unmutes one
+# start when the file holds soundCategory_master:0.0.
+LOCAL_OPTIONS = 'client-options.txt'
 
 
 VM_ARGS = '@' + str(common.REPO / 'build' / 'moddev' / 'clientRunVmArgs.txt')
@@ -91,6 +97,32 @@ def name_ok(name):
     if not re.fullmatch(r'[A-Za-z0-9_]{3,16}', name):
         raise SystemExit('player name: 3-16 letters, digits or "_"')
     return name
+
+
+def local_options():
+    path = common.STATE / LOCAL_OPTIONS
+    values = {}
+    if path.is_file():
+        try:
+            text = path.read_text(encoding='utf-8')
+        except UnicodeDecodeError as e:
+            raise SystemExit('%s: not UTF-8 text (%s)' % (common.rel(path), e))
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            key, sep, value = line.partition(':')
+            if not sep or not key.strip():
+                raise SystemExit('%s: each line needs key:value, not %r' % (common.rel(path), line))
+            # a trailing comment ("key:0.0  # muted") is dropped; a "#" glued to the value would reach options.txt as part of it
+            value = re.sub(r'\s+#.*$', '', value).strip()
+            if '#' in value:
+                raise SystemExit('%s: the value of %s holds a "#" that is not a trailing comment (put a space before it): %r'
+                                 % (common.rel(path), key.strip(), line))
+            if not value:
+                raise SystemExit('%s: %s has no value (key:value, a comment does not count): %r' % (common.rel(path), key.strip(), line))
+            values[key.strip()] = value
+    return values
 
 
 def write_options(path, values):
@@ -212,8 +244,9 @@ def cmd_start(args):
     record = common.read_json(home / 'client.json')
     if jvm_of(name):
         raise SystemExit('%s is already running' % name)
+    options = dict(BASE_OPTIONS, **local_options())
     home.mkdir(parents=True, exist_ok=True)
-    options = dict(BASE_OPTIONS, lang=args.lang)
+    options['lang'] = args.lang
     if args.mute:
         options['soundCategory_master'] = '0.0'
     if args.render_distance:

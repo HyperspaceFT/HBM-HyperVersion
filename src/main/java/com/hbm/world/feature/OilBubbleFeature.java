@@ -70,11 +70,18 @@ public class OilBubbleFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private int getSpawnRate(WorldGenLevel level, BlockPos pos) {
-        Holder<Biome> biomeHolder = level.getBiome(pos);
+        return spawnRate(level.getBiome(pos), pos);
+    }
+
+    /**
+     * The bubble's 1-in-N roll for the biome at {@code pos}: temperature >= 2 and downfall < 0.1 divide it by 3. 1.21 savannas are hot
+     * and dry like the desert, but 1.7.10 savannas (temperature 1.2 and 1.0) never met the test, so they keep the base rate.
+     */
+    public static int spawnRate(Holder<Biome> biomeHolder, BlockPos pos) {
         Biome biome = biomeHolder.value();
         int spawnRate = BUBBLE_BASE_SPAWN_RATE;
 
-        if(biome.getBaseTemperature() >= 2.0F && biome.getPrecipitationAt(pos) == Biome.Precipitation.NONE) {
+        if(!biomeHolder.is(BiomeTags.IS_SAVANNA) && biome.getBaseTemperature() >= 2.0F && biome.getPrecipitationAt(pos) == Biome.Precipitation.NONE) {
             spawnRate /= HOT_DRY_SPAWN_DIVISOR;
         }
 

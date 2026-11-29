@@ -98,10 +98,15 @@ def run(ctx):
     ctx.step('cmd', command='setblock %d %d %d minecraft:glass' % GLASS)
     ctx.step('wait', ticks=2)
     before = ctx.step('dump', **{'from': list(GLASS)}, air=True)['blocks'][0]['block']
-    a = ctx.step('attack', target=dict(pos=list(GLASS), face='up'), after=4)
-    d = ctx.step('dump', **{'from': list(GLASS)}, air=True)
-    ctx.check(eid('attack'), before == 'minecraft:glass' and d['blocks'][0]['block'] == 'minecraft:air',
-              'glass position %s before, %s after via %s' % (before, d['blocks'][0]['block'], a.get('path')), ['attack seq %s' % a['seq']])
+    try:
+        _lib.focused(ctx)
+    except _lib.FocusLost as e:   # the other rows do not need the focus: only this one is not run
+        ctx.not_run(eid('attack'), 'FocusLost: %s' % e)
+    else:
+        a = ctx.step('attack', target=dict(pos=list(GLASS), face='up'), after=4)
+        d = ctx.step('dump', **{'from': list(GLASS)}, air=True)
+        ctx.check(eid('attack'), before == 'minecraft:glass' and d['blocks'][0]['block'] == 'minecraft:air',
+                  'glass position %s before, %s after via %s' % (before, d['blocks'][0]['block'], a.get('path')), ['attack seq %s' % a['seq']])
 
     # lang and widget: pause menu in English
     l1 = ctx.step('lang', code='en_us')
@@ -129,6 +134,11 @@ def run(ctx):
     ctx.check(eid('track'), bool(ents) and all(e['frames'] > 20 for e in ents),
               '; '.join('id %s frames %s max step %.3f mean %.4f reversals %s' % (e['id'], e['frames'], e['max_step'], e['mean_step'], e['reversals']) for e in ents),
               ['track seq %s' % t['seq']])
+    # the belt is taken down again: a later scenario in the same world places cranes at z = BELT_Z (conveyor-cranes.misc, x = 300 and 306)
+    box = 'x=%d,y=%d,z=%d,dx=%d,dy=2,dz=1' % (BELT_X[0], G, BELT_Z, len(BELT_X))
+    ctx.step('cmd', command='fill %d %d %d %d %d %d minecraft:air' % (BELT_X[0], G, BELT_Z, BELT_X[-1], G, BELT_Z))
+    for kind in ('minecraft:item', 'hbmsntm:moving_item'):
+        ctx.step('cmd', command='kill @e[type=%s,%s]' % (kind, box), allow_error=True)
 
     # sounds
     ctx.step('sounds', action='start')

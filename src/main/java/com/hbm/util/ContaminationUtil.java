@@ -116,7 +116,7 @@ public class ContaminationUtil {
         player.displayClientMessage(Component.translatable("digamma.title").withStyle(ChatFormatting.DARK_PURPLE), false);
         player.displayClientMessage(Component.translatable("digamma.playerDigamma", Component.literal(digamma + " ").append(Component.translatable("drx")).withStyle(ChatFormatting.RED)).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         player.displayClientMessage(Component.translatable("digamma.playerHealth", ChatFormatting.RED + (halfLife + " %")).withStyle(ChatFormatting.LIGHT_PURPLE), false);
-        player.displayClientMessage(Component.translatable("digamma.playerRes", ChatFormatting.BLUE + "N/A").withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        player.displayClientMessage(Component.translatable("digamma.playerRes", Component.translatable("general.na").withStyle(ChatFormatting.BLUE)).withStyle(ChatFormatting.LIGHT_PURPLE), false);
     }
 
     // "RAD/s" with both units as translation keys, so the receiving client resolves them.

@@ -6,6 +6,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -15,12 +17,17 @@ public class MoltenMeteorBlock extends HazardBlock {
         super(properties);
     }
 
+    // Original BlockOre.java:199-204: every random tick cools the block and plays random.fizz, which NEO ports as FIRE_EXTINGUISH.
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(3) == 0) {
-            level.setBlock(pos, NtmBlocks.BLOCK_METEOR_COBBLE.get().defaultBlockState(), 3);
-            level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 0.9F + random.nextFloat() * 0.2F);
-        }
+        level.setBlock(pos, NtmBlocks.BLOCK_METEOR_COBBLE.get().defaultBlockState(), 3);
+        level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F);
+    }
+
+    // Original BlockOre.java:172-173: anything walking on it burns for 5 seconds; onEntityWalking skipped sneaking players.
+    @Override
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        if (!entity.isSteppingCarefully()) entity.igniteForSeconds(5);
     }
 
     // Original BlockOre.onBlockDestroyedByPlayer (BlockOre.java:228-234): lava replaces the block for any player break, whatever the tool.

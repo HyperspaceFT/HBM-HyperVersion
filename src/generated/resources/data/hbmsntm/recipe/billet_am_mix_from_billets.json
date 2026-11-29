@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbmsntm:billet_am241"
+    },
+    {
+      "item": "hbmsntm:billet_am242"
+    },
+    {
+      "item": "hbmsntm:billet_am242"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "hbmsntm:billet_am_mix"
+  }
+}

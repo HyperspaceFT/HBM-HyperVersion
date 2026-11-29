@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
@@ -23,8 +24,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Original ItemPill (ItemPill.java, an always edible ItemFood with 0 hunger), reduced to the pills NEO ports: radx and siox (Goal 26D)
- * and plan_c (Goal 29A). The other pills (iodine, pill_red, pill_herbal, xanax, chocolate, fmn, five_htp) are NOT ported.
+ * Original ItemPill (ItemPill.java, an always edible ItemFood with 0 hunger), reduced to the pills NEO ports: radx and siox (Goal 26D),
+ * plan_c (Goal 29A) and chocolate (Goal 33E). The other pills (iodine, pill_red, pill_herbal, xanax, fmn, five_htp) are NOT ported.
  * The effect that follows potion sickness is chosen per item through the constructor.
  */
 public class PillItem extends Item {
@@ -48,6 +49,19 @@ public class PillItem extends Item {
             eater.hurt(eater.damageSources().source(eater.getRandom().nextBoolean() ? NtmDamageTypes.EUTHANIZED_SELF : NtmDamageTypes.EUTHANIZED_SELF_2), 1000);
         }
     };
+
+    // ItemPill.java:86-93: a 1 in 25 roll for the overdose
+    public static final Consumer<LivingEntity> LAMBDA_CHOCOLATE = (eater) -> eatChocolate(eater, eater.getRandom().nextInt(25) == 0);
+
+    /** The chocolate effect after the overdose roll, public so a GameTest can drive either outcome; the effects follow the damage either way. */
+    public static void eatChocolate(LivingEntity eater, boolean overdose) {
+        if(overdose) {
+            eater.hurt(eater.damageSources().source(NtmDamageTypes.OVERDOSE), 1000);
+        }
+        eater.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 60 * 20, 3));
+        eater.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60 * 20, 3));
+        eater.addEffect(new MobEffectInstance(MobEffects.JUMP, 60 * 20, 3));
+    }
 
     @Nullable
     private final Consumer<LivingEntity> finishUsingItem;

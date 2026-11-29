@@ -326,17 +326,31 @@ def run(ctx):
         if sl >= 9:  # buffer and upgrades; slots 0-8 hold the filter copies
             want[i] = want.get(i, 0) + c
     want['hbmsntm:crane_extractor'] = 1
+    # earlier sections leave belts beside this spot: a drop that lands on one rides away out of the counted box, so the belts
+    # around the extractor and anything riding them go before the break (the drops then lie where they fell); a kind with no
+    # block in the box is refused ("no blocks were filled"), which is no error here
+    for kind in ('conveyor', 'conveyor_express', 'conveyor_double', 'conveyor_triple', 'conveyor_lift', 'conveyor_chute'):
+        cmd(ctx, 'fill %d %d -3 %d %d 5 minecraft:air replace hbmsntm:%s' % (x - 5, Y - 1, x + 5, Y + 2, kind), allow_error=True)
+    cmd(ctx, 'kill @e[type=hbmsntm:moving_item,x=%d,y=%d,z=-3,dx=10,dy=3,dz=8]' % (x - 5, Y - 1), allow_error=True)
     # the held attack outlasts the extractor; the line of sight behind it ends in bedrock so no second block breaks
     cmd(ctx, 'fill %d %d -1 %d %d 0 minecraft:bedrock' % (x - 1, Y - 1, x + 1, Y - 1))
     cmd(ctx, 'setblock %d %d -1 minecraft:bedrock' % (x, Y))
     cmd(ctx, 'clear @s', allow_error=True)
     cmd(ctx, 'gamemode survival')
     cmd(ctx, 'item replace entity @s weapon.mainhand with minecraft:diamond_pickaxe')
-    ctx.step('key', key='key.keyboard.1', action='tap', after=2)
-    ctx.step('attack', target=dict(pos=[x, Y, 0], face='south'), any_hit=True, hold=40, after=10)
+    for _ in range(3):
+        # a held attack mines only in the focused window with the mouse grabbed (see _lib.focused), which an earlier section of a long
+        # run or another client on the desktop may have taken; the stand and the tool slot are set here too
+        _lib.focused(ctx)
+        ctx.step('view', pos=[x + 0.5, Y, 2.5], look_at=[x + 0.5, Y + 0.5, 0.5], fly=False, hide_gui=False)
+        ctx.step('key', key='key.keyboard.1', action='tap', after=2)
+        ctx.step('attack', target=dict(pos=[x, Y, 0], face='south'), any_hit=True, hold=40, after=10)
+        if _lib.is_block(ctx, (x, Y, 0), 'minecraft:air'):
+            break
     got = {}
     for e in ctx.step('dump', **{'from': [x - 3, Y - 1, -2], 'to': [x + 3, Y + 2, 4]}, entities=True)['entities']:
-        if e['type'] == 'minecraft:item':
+        # no belt is left next to the extractor, but a moving item in the box would still be one of its drops
+        if e['type'] in ('minecraft:item', 'hbmsntm:moving_item'):
             got[e['item']] = got.get(e['item'], 0) + e['count']
     for s in ctx.step('inv')['slots']:  # drops the survival player walked into
         if s['item'] != 'minecraft:diamond_pickaxe':

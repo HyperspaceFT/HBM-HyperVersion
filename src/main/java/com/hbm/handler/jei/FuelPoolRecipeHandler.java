@@ -38,7 +38,7 @@ public class FuelPoolRecipeHandler implements IRecipeCategory<FuelPoolRecipe> {
     public static List<FuelPoolRecipe> getRecipes() { return FuelPoolRecipeClientSync.getRecipes(); }
 
     /**
-     * Display rows of the original FuelPoolRecipes.java:46-50, one per craftable RBMK rod: the hot rod of
+     * Display rows of the original FuelPoolRecipes.java:39-43 (at 9889c8e8f), one per craftable RBMK rod: the hot rod of
      * RBMKRodDisassemblyHandler.ComparableStackHeat(rod, true).toStack() (yield 0.2 x rod yield, core 100, hull 50) cools into a rod
      * with yield 0.2 x rod yield. NEO-only display difference: the rows never reach FuelPoolRecipes or its JSON table (the drum takes
      * rods by type and cools them by heat), and as rods have no JEI subtype (NtmJeiPlugin.registerItemSubtypes) the original NEI

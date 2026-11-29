@@ -4,10 +4,19 @@ acceptance executor, saves it, packs it with a checklist, and reopens it once to
 
 Run from the NEO root:
   python3 -B -X utf8 tools/migration/acceptance/stations.py build --run stations1 conveyors/stations_sample
+  python3 -B -X utf8 tools/migration/acceptance/stations.py build --run stations1 --option soundCategory_master:1.0 conveyors/stations_sample
+
+The stations are the scenario files given on the command line, in that order (S1, S2, ...); there is no other list. The build client
+starts like any other (client.py start): this machine's client-options.txt may mute it, and `--option key:value` (repeatable) is passed
+on to client.py start after that file, so `--option soundCategory_master:1.0` unmutes the client of a build. That is the build client only:
+it stops when the world is built. The user walks the stations in their own instance, and the opening of STATIONS.md tells them how to set it
+up (the jar under test with its SHA-256, JEI, Simplified Chinese, the volumes, enableMeteorStrikes off, the reset button), with the dev client
+(`client.py start <name> --world <world> --lang zh_cn --option soundCategory_master:1.0`) as the fallback. The jar and its SHA-256 written there are
+JAR and JAR_SHA256 below (`--jar PATH` and `--jar-sha256 HEX` replace them for another batch; only the text of STATIONS.md changes, the jar is not read).
 
 Each station sits 16 blocks further east along z = 0 and gets: an oak sign with its number and three short lines, the
 station content (built by the scenario's build(ctx, x, z) with commands and executor steps), a copy of the station kept
-150 blocks above it as the template, and a command block with a stone button that clones the template back (reset).
+as high above it as the build height allows (template_dy) as the template, and a command block with a stone button that clones the template back (reset).
 The world is saved (the executor leaves the world), zipped to <run>/<world>.zip, and STATIONS.md lists every station
 with what to do, what to expect and an empty result column (pass / fail with what happened / skipped): a station
 without a reported result counts as not run. Then the world is opened again in the dev client and every station's
@@ -33,8 +42,36 @@ import common  # noqa: E402
 import drive  # noqa: E402
 
 SPACING = 16
-TEMPLATE_DY = 150
 G = -60
+# The template is a copy with live block entities: a crane console in it stores the absolute centre of its crane and
+# draws that crane with an infinite render box, so as long as the console is inside the renderer's view distance of a
+# player (BlockEntityRendererNT.getViewDistance: 256, measured in 3D from the camera) a second crane shows up in the station.
+VIEW_DISTANCE = 256
+TOP_Y = 319
+PLAYER_TOP = G + 7  # the stations' camera spots are G + 6; the eye is about one block higher
+
+
+def station_top(station):
+    return G + station.get('size', (4, 2, 4))[1] + 1
+
+
+def template_dy(stations):
+    """How far above its station the template is kept: the template of the tallest station ends at the build height
+    limit, the other templates sit the same distance up. Stops when the template's lowest layer would be within the
+    view distance of a player at the top of a station."""
+    top = max(station_top(s) for s in stations)
+    dy = TOP_Y - top
+    if G + dy - max(top, PLAYER_TOP) <= VIEW_DISTANCE:
+        raise SystemExit('the stations are too tall for a template out of the %d-block view distance: the tallest station ends at y=%d, '
+                         'the build height limit is y=%d, so the template would start at y=%d' % (VIEW_DISTANCE, top, TOP_Y, G + dy))
+    return dy
+
+
+def visible_from_y(dy):
+    """The height above which a player over a station is within the view distance of the template's lowest layer."""
+    return G + dy - VIEW_DISTANCE
+
+
 # The sign in front of the spawn (0, G, -6): a check done along the way at every station, not a station (no content, no reset).
 START_SIGN = dict(id='localization-zh-cn.station-zh-ui-look', pos=(0, -3), short=['ZH UI CHECK', 'all screens', 'in Chinese'],
                   todo='走各站时顺带看（游戏语言为简体中文）：每个打开的界面、物品与方块的提示、聊天里的消息、JEI 的配方页。'
@@ -42,6 +79,13 @@ START_SIGN = dict(id='localization-zh-cn.station-zh-ui-look', pos=(0, -3), short
                        '文字超出按钮或界面被截断、整句没有翻译的英文。',
                   expect='各站的界面、提示与消息都显示为中文，没有翻译键名、乱码或方框字，没有超出边框或被截断的文字；'
                          '个别专有名词或单位保留英文可以接受，记下位置即可。')
+
+
+# put in front of the todo of a station that needs to be heard (station key `sound`)
+# The jar the stations are played with, named in STATIONS.md (the batch that is under test; --jar and --jar-sha256 replace them for a later one).
+JAR = 'build/migration/releases/goal33g2/hbmsntm-1.0.0-goal33g2.jar'
+JAR_SHA256 = '8bb4c4291baa9296a7c056b7bece403e48596dffba442877e9b7e4ae5349ae8b'
+SOUND_NOTE = '【有声】先确认主音量不是 0，并记下 options.txt 里 soundCategory_master 的值。'
 
 
 def sign_command(x, z, number, short):
@@ -52,7 +96,7 @@ def sign_command(x, z, number, short):
     return 'setblock %d %d %d minecraft:oak_sign[rotation=8]{front_text:{messages:[%s]}}' % (x, G, z, messages)
 
 
-def build_station(ctx, number, station):
+def build_station(ctx, number, station, dy):
     x0 = (number - 1) * SPACING
     sx, sy, sz = station.get('size', (4, 2, 4))
     content_x, content_z = x0, 4
@@ -65,14 +109,14 @@ def build_station(ctx, number, station):
     # redstone block under each extractor of the bottom layer, put there before the clone, powers it from outside the
     # cloned volume.
     for x, y, z in extractors(ctx, lo, hi):
-        ctx.step('cmd', command='setblock %d %d %d minecraft:redstone_block' % (x, y + TEMPLATE_DY - 1, z))
-    ctx.step('cmd', command='clone %d %d %d %d %d %d %d %d %d replace' % (lo + hi + (lo[0], lo[1] + TEMPLATE_DY, lo[2])))
-    reset = 'clone %d %d %d %d %d %d %d %d %d replace' % ((lo[0], lo[1] + TEMPLATE_DY, lo[2]) + (hi[0], hi[1] + TEMPLATE_DY, hi[2]) + lo)
+        ctx.step('cmd', command='setblock %d %d %d minecraft:redstone_block' % (x, y + dy - 1, z))
+    ctx.step('cmd', command='clone %d %d %d %d %d %d %d %d %d replace' % (lo + hi + (lo[0], lo[1] + dy, lo[2])))
+    reset = 'clone %d %d %d %d %d %d %d %d %d replace' % ((lo[0], lo[1] + dy, lo[2]) + (hi[0], hi[1] + dy, hi[2]) + lo)
     ctx.step('cmd', command='setblock %d %d %d minecraft:command_block{Command:%s}' % (x0 - 3, G, 0, json.dumps(reset)))
     ctx.step('cmd', command='setblock %d %d %d minecraft:stone_button[face=floor]' % (x0 - 3, G + 1, 0))
     ctx.step('cmd', command=sign_command(x0 - 1, 0, number, station['short']))
-    return dict(number=number, id=station['id'], todo=station['todo'], expect=station['expect'], sign=[x0 - 1, G, 0],
-                reset_block=[x0 - 3, G, 0], content=[list(lo), list(hi)], template=[[lo[0], lo[1] + TEMPLATE_DY, lo[2]], [hi[0], hi[1] + TEMPLATE_DY, hi[2]]])
+    return dict(number=number, id=station['id'], todo=station['todo'], expect=station['expect'], sound=bool(station.get('sound')), sign=[x0 - 1, G, 0],
+                reset_block=[x0 - 3, G, 0], content=[list(lo), list(hi)], template=[[lo[0], lo[1] + dy, lo[2]], [hi[0], hi[1] + dy, hi[2]]])
 
 
 def extractors(ctx, lo, hi):
@@ -152,6 +196,25 @@ def reply_has(result, text):
     return result.get('status') == 'ok' and any(text in m.get('text', '') for m in result.get('messages', []))
 
 
+def opening(archive, world, dy, jar, sha256):
+    """The lines that open STATIONS.md: one route the user can follow in their own instance, then the notes on the stations."""
+    return ['# 站点：%s' % world, '',
+            '## 开始之前（在你自己的实例里走，不是开发客户端）', '',
+            '1. 装 NeoForge 21.1.228 或更新版本的实例。`mods` 里只放被验的模组 JAR 与 JEI（站点用到 JEI），别的模组都不要：`%s`，SHA-256 `%s`。' % (jar, sha256),
+            '2. 把 `%s` 解压进实例的 `saves/`，打开世界 `%s`。载入时若出现任何警告或报错（实验性设置、缺少方块、日志里的红字），请原样记下来一起回报。' % (archive, world),
+            '3. 语言选简体中文。',
+            '4. 主音量与“方块”音量都不要是 0（选项里的音乐和声音，或 `options.txt` 里的 `soundCategory_master`、`soundCategory_block`）；回报要听声音的站时写明当时 `soundCategory_master` 的值。',
+            '5. 把 `config/hbmsntm-common.toml`（第一次启动后才有）里的 `enableMeteorStrikes` 改成 `false`：开发客户端是工具替它关的，你自己的实例默认开着，陨石会砸坏站点。',
+            '6. 沿走廊往东走，每个站点有一块写着编号的牌子，旁边命令方块上的石头按钮会把这个站点复原；站点被砸坏或你把它弄乱了，按复位按钮再做。',
+            '7. 每个站点回报一项：通过、不通过（写看到了什么）或跳过。没有回报的站点算未执行；到场时已经坏了的站点也算未执行。', '',
+            '备选：没有自己的实例时，用开发客户端打开同一个世界：`client.py start <名字> --world %s --lang zh_cn --option soundCategory_master:1.0`'
+            '（本机的 `client-options.txt` 写着 `soundCategory_master:0.0` 时客户端是静音的，`--option` 盖过它）。' % world, '',
+            '行首写着“有声”的站要听声音，开始之前先确认第 4 步。',
+            '复位用的模板放在各站点正上方 %d 格处（最低一层在 y=%d）。人在站点上空飞高到约 y=%d 以上时，模板里带绝对坐标的方块实体'
+            '（比如吊车控制台）进入 %d 格的渲染距离，会在站点处多画出一份（第二台吊车）；那不是游戏的毛病，飞回约 y=%d 以下就没有了。'
+            % (dy, G + dy, visible_from_y(dy), VIEW_DISTANCE, visible_from_y(dy)), '']
+
+
 def cmd_build(args):
     modules = [drive.load(ref) for ref in args.scenarios]
     stations = [s for m in modules if m.SCENARIO.get('station') for s in m.STATIONS]
@@ -159,7 +222,8 @@ def cmd_build(args):
         raise SystemExit('no station scenarios given')
     if len(stations) > 25:
         raise SystemExit('more than 25 stations (the user budget)')
-    run = drive.Run(argparse.Namespace(out=args.out, run=args.run, argv=args.argv, option=[]))
+    dy = template_dy(stations)
+    run = drive.Run(argparse.Namespace(out=args.out, run=args.run, argv=args.argv, option=list(args.option)))
     capture = dict(drive.DEFAULT_CAPTURE, lang=args.lang)
     saves = common.CLIENTS / args.client / 'saves' / args.world
     if saves.exists():
@@ -177,7 +241,7 @@ def cmd_build(args):
             ctx.step('cmd', command=command)
         ctx.step('cmd', command=sign_command(START_SIGN['pos'][0], START_SIGN['pos'][1], 0, START_SIGN['short']))
         for number, station in enumerate(stations, 1):
-            records.append(build_station(ctx, number, station))
+            records.append(build_station(ctx, number, station, dy))
         ctx.step('view', pos=[0.5, G, -6.5], yaw=0.0, pitch=0.0, fly=False, hide_gui=False)
         ctx.step('leave')
         # pack the saved world
@@ -211,24 +275,24 @@ def cmd_build(args):
         failure = 'station build error: ' + traceback.format_exc(limit=3).strip().splitlines()[-1]
         traceback.print_exc()
     finally:
-        drive.stop_client(args.client, channel)
+        # no channel: the start was refused (the client already runs) or failed, so there is nothing of this run to stop or restore
+        if channel is not None:
+            restored = drive.stop_client(args.client, channel)
+            run.meteors.setdefault(args.client, {})['restored'] = restored
+            if restored is not None and not restored['ok']:
+                failure = (failure + '; ' if failure else '') + '%s config not restored: %s' % (args.client, restored.get('note') or restored['mismatched'])
     ok = not failure and start_sign_ok and all(r.get('reload_check', {}).get('sign_text_ok') and r['reload_check'].get('reset_command_ok')
                              and r.get('reset_check', {}).get('same_as_template') and r.get('probe', {}).get('ok', True) for r in records)
     data = dict(world=args.world, client=args.client, archive=common.rel(run.dir / ('%s.zip' % args.world)), stations=records,
                 start_sign=dict(id=START_SIGN['id'], sign=[START_SIGN['pos'][0], G, START_SIGN['pos'][1]], sign_text_ok=start_sign_ok),
-                failure=failure, reload_ok=ok, seconds=round(time.time() - t0, 1),
+                template_dy=dy, meteors=run.meteors, failure=failure, reload_ok=ok, seconds=round(time.time() - t0, 1),
                 needs='NeoForge 21.1.228 or later with the release jar of this mod (and JEI where a station uses it)')
     common.write_json(run.dir / 'stations.json', data)
-    lines = ['# 站点：%s' % args.world, '',
-             '把 `%s` 解压进 NeoForge 21.1.228 或更新版本、装着本模组发布版 JAR（站点用到 JEI 时也装 JEI）的实例的 `saves/`，打开世界 `%s`。'
-             '载入时若出现任何警告或报错（实验性设置、缺少方块、日志里的红字），请原样记下来一起回报。'
-             '沿走廊往东走，每个站点有一块写着编号的牌子，旁边命令方块上的石头按钮会把这个站点复原。'
-             '每个站点回报一项：通过、不通过（写看到了什么）或跳过。没有回报的站点算未执行；到场时已经坏了的站点也算未执行（先按复位按钮再做）。'
-             % (Path(data['archive']).name, args.world), '',
+    lines = opening(Path(data['archive']).name, args.world, dy, getattr(args, 'jar', None) or JAR, getattr(args, 'jar_sha256', None) or JAR_SHA256) + [
              '| 站点 | 怎么做 | 应该看到或听到 | 结果 |', '| --- | --- | --- | --- |',
              '| S0 `%s`（出生点前的牌子，不是单独的站） | %s | %s |  |' % (START_SIGN['id'], START_SIGN['todo'], START_SIGN['expect'])]
     for r in records:
-        lines.append('| S%d `%s` | %s | %s |  |' % (r['number'], r['id'], r['todo'], r['expect']))
+        lines.append('| S%d `%s` | %s%s | %s |  |' % (r['number'], r['id'], SOUND_NOTE if r.get('sound') else '', r['todo'], r['expect']))
     (run.dir / 'STATIONS.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     print(json.dumps(dict(stations=len(records), reload_ok=ok, failure=failure, seconds=data['seconds'], archive=data['archive'])))
     return 0 if ok else 1
@@ -242,6 +306,9 @@ def main(argv=None):
     p.add_argument('--run', required=True)
     p.add_argument('--out')
     p.add_argument('--client', default='solo')
+    p.add_argument('--option', action='append', default=[], help='extra options.txt key:value for the build client (passed to client.py start); repeatable')
+    p.add_argument('--jar', help='the jar named in STATIONS.md as the one under test (default JAR)')
+    p.add_argument('--jar-sha256', help='its SHA-256 written in STATIONS.md (default JAR_SHA256)')
     p.add_argument('--world', default=common.WORLD_PREFIX + 'stations')
     p.add_argument('--argv', default='build/migration/accept/client-argv.json')
     p.add_argument('--lang', default='zh_cn')

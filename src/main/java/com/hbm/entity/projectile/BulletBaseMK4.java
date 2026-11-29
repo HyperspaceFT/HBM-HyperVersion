@@ -110,7 +110,7 @@ public class BulletBaseMK4 extends ProjectileLerping {
     @Nullable
     public BulletConfig getBulletConfig() {
         int id = this.getEntityData().get(BULLET_CONFIG);
-        if(id < 0 || id > BulletConfig.configs.size()) return null;
+        if(id < 0 || id >= BulletConfig.configs.size()) return null;
         return BulletConfig.configs.get(id);
     }
 

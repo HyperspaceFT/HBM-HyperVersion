@@ -530,17 +530,30 @@ def craft(ctx, pattern, key, times=1):
 
 # ---- hands, aiming, real placement and opening
 
+def open_inventory(ctx):
+    """Presses E and waits for the inventory screen. In creative that is CreativeModeInventoryScreen on its last tab, whose
+    slots are the creative item list (hovering them and pressing a number key puts a copy of a creative item into the hotbar),
+    so its Inventory tab is clicked: the bottom row's last tab, aligned right (CreativeModeInventoryScreen.getTabX/getTabY:
+    x = imageWidth - 27 + 1, y = imageHeight, 26 x 32); the screen then holds the player's own slots with the survival
+    screen's menu indices (SlotWrapper over InventoryMenu: 9-35 main, 36-44 hotbar)."""
+    ctx.step('key', key='key.keyboard.e', action='tap', after=4)
+    screen = ctx.step('screen', expect='Inventory')
+    if 'CreativeModeInventoryScreen' in (screen.get('screen') or ''):
+        hud = ctx.step('hud', frames=2)
+        ctx.step('click', at=[hud['gui_left'] + hud['image_width'] - 13, hud['gui_top'] + hud['image_height'] + 16], after=3)
+
+
 def hold(ctx, item, meta=None, hotbar=0):
     """Brings `item` (and `meta`) from the player's server inventory into hotbar slot `hotbar` as a player does (inventory screen,
-    hover the stack, number key) and selects it, then checks the client's selected slot holds `item`. The stage files' copies
-    used the first hotbar slot (one) or the last (stage 1: hotbar=8)."""
+    hover the stack, number key) and selects it, then checks the client's selected slot holds `item`; in creative the screen is
+    opened on its Inventory tab (open_inventory). The stage files' copies used the first hotbar slot (one) or the last
+    (stage 1: hotbar=8)."""
     items = inventory(ctx)
     src = find_slot(items, item, meta)
     if src is None:
         raise Missing('no %s to hold' % item)
     if src != hotbar:
-        ctx.step('key', key='key.keyboard.e', action='tap', after=4)
-        ctx.step('screen', expect='Inventory')
+        open_inventory(ctx)
         ctx.step('hover', slot=36 + src if src < 9 else src, frames=2)
         ctx.step('key', key='key.keyboard.%d' % (hotbar + 1), action='tap', after=3)
         ctx.step('close')
@@ -553,20 +566,23 @@ def hold(ctx, item, meta=None, hotbar=0):
 
 def empty_hand(ctx):
     """Selects an empty hotbar slot with its number key; with a full hotbar the stack in hotbar slot 1 is moved into a free main
-    slot first (inventory screen, hover the free slot, key 1)."""
+    slot first (inventory screen, hover the free slot, key 1); the client's selected slot is read back and must be empty."""
     items = inventory(ctx)
     free = next((s for s in range(9) if s not in items), None)
     if free is None:
         main = free_slots(items)
         if not main:
             raise RuntimeError('no empty slot to clear the hand')
-        ctx.step('key', key='key.keyboard.e', action='tap', after=4)
-        ctx.step('screen', expect='Inventory')
+        open_inventory(ctx)
         ctx.step('hover', slot=main[0], frames=2)
         ctx.step('key', key='key.keyboard.1', action='tap', after=3)
         ctx.step('close')
         free = 0
     ctx.step('key', key='key.keyboard.%d' % (free + 1), action='tap', after=2)
+    inv = ctx.step('inv')
+    held = [s for s in inv['slots'] if s['slot'] == inv['selected']]
+    if held:
+        raise RuntimeError('the hand should be empty, the selected slot holds %s' % held)
 
 
 def sneak(ctx, on):
@@ -651,6 +667,54 @@ def pick_fluid(ctx, idx, stand, pitch=-90.0, yaw=0.0):
     left, top = (hud['gui_scaled_width'] - 176) // 2, (hud['gui_scaled_height'] - 54) // 2
     ctx.step('click', at=[left + 7 + idx * 18 + 9, top + 29 + 9], after=4)
     ctx.step('close')
+
+
+def pick_fluid_typed(ctx, key, fluid_id, stand, slot=0, text=None, pitch=-90.0, yaw=0.0, fly=False):
+    """Sets the multi fluid identifier in hotbar `slot` to any fluid through its screen, as a player does with the search box:
+    the identifier is selected (taken to `slot` from where it lies when it is not there, `hold`), a sneaking use from `stand`
+    (feet), looking along `pitch`/`yaw` at no block, opens FluidScreen (FluidIDMultiItem.java:56-58), `text` (default `key`, the
+    fluid's language key, which is its unlocalized name: the screen lists the fluids whose unlocalized name contains the typed
+    text in Fluids.metaOrder order, FluidScreen.java:172-188) is typed, the first button is hovered and its tooltip must name
+    the fluid (the i18n text of `key`; names overlap: hydrogen and hydrogen peroxide), a left click sends it as the primary type
+    (:130-152), and the screen is closed. Raises when the first result is another fluid, or when the server's identifier does not
+    carry `fluid_id` as custom data Fluid1 afterwards. Returns the server's inventory entry of the identifier."""
+    ident = H + 'fluid_identifier_multi'
+    want = ctx.step('i18n', keys=[key])['texts'][key]
+    if inventory(ctx).get(slot, {}).get('id') == ident:
+        ctx.step('key', key='key.keyboard.%d' % (slot + 1), action='tap', after=3)
+        inv = ctx.step('inv')
+        held = [s for s in inv['slots'] if s['slot'] == inv['selected']]
+        if not held or held[0]['item'] != ident:
+            raise RuntimeError('holding %s, wanted %s' % (held, ident))
+    else:
+        hold(ctx, ident, hotbar=slot)
+    ctx.step('view', pos=list(stand), pitch=pitch, yaw=yaw, fly=fly, hide_gui=False)
+    sneak(ctx, True)
+    try:
+        ctx.step('use', after=6)
+    finally:
+        sneak(ctx, False)
+    ctx.step('screen', expect='FluidScreen')
+    try:
+        typed = text or key
+        r = ctx.step('type', text=typed, after=2)
+        if r.get('typed') != len(typed):
+            raise RuntimeError('typed %s of %d characters into the fluid screen' % (r.get('typed'), len(typed)))
+        hud = ctx.step('hud', frames=2)
+        left, top = (hud['gui_scaled_width'] - 176) // 2, (hud['gui_scaled_height'] - 54) // 2
+        at = [left + 7 + 9, top + 29 + 9]
+        ctx.step('hover', at=at, frames=3)
+        tips = [t['text'][len('tooltip: '):] for t in ctx.step('hud', frames=3)['texts'] if t['text'].startswith('tooltip: ')]
+        if not tips or tips[0] != want:
+            raise RuntimeError('the first result for %r is %r, not %s (%r)' % (typed, tips[:1], key, want))
+        ctx.step('click', at=at, after=4)
+    finally:
+        ctx.step('close')
+    entry = inventory(ctx).get(slot) or {}
+    got = ((entry.get('components') or {}).get('minecraft:custom_data') or {}).get('Fluid1')
+    if entry.get('id') != ident or got != fluid_id:
+        raise RuntimeError('identifier after its screen (hotbar %d): %s, wanted Fluid1 %d (%s)' % (slot, entry, fluid_id, key))
+    return entry
 
 
 # ---- time: freeze and settle, exact tick counts
@@ -869,19 +933,20 @@ def stand_south_of(ctx, pos, back=1.5, feet=FLAT_FEET):
     ctx.step('view', pos=[pos[0] + 0.5, feet, pos[2] + back], look_at=[pos[0] + 0.5, pos[1] + 0.5, pos[2] + 1.0], fly=False, hide_gui=False)
 
 
-def focused(ctx, max_waits=240):
+def focused(ctx, max_waits=240, client=None):
     """A held attack only mines while the client window has the focus and the mouse is grabbed (Minecraft.handleKeybinds
     passes keyAttack.isDown() && mouseHandler.isMouseGrabbed() to continueAttack; MouseHandler.grabMouse does nothing in
     an inactive window). A second client on the same desktop takes the focus, so this waits (1 s steps) until the window
-    is active again and then opens and closes the inventory, which grabs the mouse again."""
-    ctx.step('close', allow_fail=True)
+    is active again and then opens and closes the inventory, which grabs the mouse again. `client` names the client of an
+    mp run whose window is waited for (the default client otherwise)."""
+    ctx.step('close', allow_fail=True, client=client)
     for _ in range(max_waits):
-        if ctx.step('wait', ticks=20).get('window_active'):
+        if ctx.step('wait', ticks=20, client=client).get('window_active'):
             break
     else:
         raise FocusLost('focus lost: the client window had no focus for %d s, so held attacks cannot mine' % max_waits)
-    ctx.step('key', key='key.keyboard.e', after=4)
-    ctx.step('close')
+    ctx.step('key', key='key.keyboard.e', after=4, client=client)
+    ctx.step('close', client=client)
 
 
 def collect(ctx, pos, floor=FLAT_FEET, tries=3):

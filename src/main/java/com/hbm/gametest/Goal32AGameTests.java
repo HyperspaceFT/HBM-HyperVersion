@@ -131,9 +131,9 @@ public class Goal32AGameTests {
     @GameTest(template = TEMPLATE, batch = "hbm32a_crafting", timeoutTicks = 100)
     public static void crafting(GameTestHelper helper) {
         guard(() -> {
-            // the rope: three string, shapeless (CraftingManager.java:202); the recipe id 52 is kept
-            CraftingRecipe rope = crafting(helper, "52", ShapelessRecipe.class, NtmItems.PLANT_ITEM.get(), 0, 1, "CraftingManager.java:202");
-            shapeless(helper, "52", rope, "CraftingManager.java:202", s(Items.STRING), s(Items.STRING), s(Items.STRING));
+            // the rope: three string, shapeless (CraftingManager.java:202)
+            CraftingRecipe rope = crafting(helper, "plant_item_rope_from_string", ShapelessRecipe.class, NtmItems.PLANT_ITEM_ROPE.get(), 0, 1, "CraftingManager.java:202");
+            shapeless(helper, "plant_item_rope_from_string", rope, "CraftingManager.java:202", s(Items.STRING), s(Items.STRING), s(Items.STRING));
             check(matches(helper, rope, 3, 1, s(Items.STRING), s(Items.STRING), s(Items.STRING)), "the rope does not match three string in a row");
             check(matches(helper, rope, 1, 3, s(Items.STRING), s(Items.STRING), s(Items.STRING)), "the rope does not match three string in a column");
 

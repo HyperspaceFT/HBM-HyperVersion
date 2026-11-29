@@ -72,6 +72,12 @@ public class NtmItemTagProvider extends ItemTagsProvider {
         this.tag(UNIVERSAL_BARREL).add(NtmItems.FLUID_BARREL_FULL.get());
 
         /*
+         * FOOD
+         */
+        // The wolf food flag of the original ItemLemon (ModItems.java:2145-2146,3589)
+        this.tag(ItemTags.WOLF_FOOD).add(NtmItems.INGOT_SEMTEX.get(), NtmItems.INGOT_C4.get(), NtmItems.GLYPHID_MEAT.get());
+
+        /*
          * TOOLS
          */
         this.tag(PICKAXES).add(
@@ -564,7 +570,7 @@ public class NtmItemTagProvider extends ItemTagsProvider {
         this.common("ores/fluorite", NtmBlocks.ORE_FLUORITE.asItem(), NtmBlocks.ORE_FLUORITE_DEEPSLATE.asItem()); // :432
         this.common("ores/hematite", NtmBlocks.RESOURCE_HEMATITE.asItem()); // :443
         this.common("ores/lead", NtmBlocks.ORE_LEAD.asItem(), NtmBlocks.ORE_LEAD_DEEPSLATE.asItem()); // :391
-        this.common("ores/lignite", NtmBlocks.ORE_LIGNITE.asItem(), NtmBlocks.ORE_LIGNITE_DEEPSLATE.asItem()); // :433
+        this.common("ores/lignite", NtmBlocks.ORE_LIGNITE.asItem()); // :433
         this.common("ores/limestone", NtmBlocks.RESOURCE_LIMESTONE.asItem()); // :446
         this.common("ores/lithium", NtmBlocks.ORE_GNEISS_LITHIUM.asItem()); // :454
         this.common("ores/malachite", NtmBlocks.RESOURCE_MALACHITE.asItem()); // :444

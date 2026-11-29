@@ -7,10 +7,12 @@
     "ScreenModifierMixin",
     "InputConstantsModifierMixin",
     "MouseHandlerInvoker",
+    "KeyboardHandlerInvoker",
     "SoundManagerAccessor",
     "SoundEngineAccessor",
     "GuiGraphicsRecorderMixin",
     "ConveyorWandPreviewAccessor",
+    "RBMKAutoloaderAccessor",
     "ClientTextTooltipAccessor"
   ]
 }

@@ -1,0 +1,6 @@
+[hbmsntm:crop]
+age=0,1,2
+
+[hbmsntm:machine]
+facing=north,east,south,west
+powered=false,true

@@ -1,5 +1,7 @@
 package com.hbm.inventory.screens;
 
+import com.hbm.blockentity.IUpgradeInfoProvider;
+import com.hbm.items.machine.MachineUpgradeItem.UpgradeType;
 import com.hbm.main.NuclearTechMod;
 import com.hbm.util.BobMathUtil;
 import com.hbm.util.i18n.I18nUtil;
@@ -12,6 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.TooltipFlag;
 
 import java.util.*;
 
@@ -43,6 +46,28 @@ public abstract class InfoScreen<T extends AbstractContainerMenu> extends Abstra
 
         List<Component> components = Arrays.asList(text);
         if(x <= mouseX && x + width > mouseX && y < mouseY && y + height >= mouseY) guiGraphics.renderComponentTooltip(this.font, components, mouseX, mouseY);
+    }
+
+    /** Lists every upgrade type the machine accepts with its maximum level, regardless of what is installed (original GuiInfoContainer.java:74-98). */
+    public List<Component> getUpgradeInfo(IUpgradeInfoProvider provider) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("upgrade.gui.title"));
+        HashMap<UpgradeType, Integer> validUpgrades = provider.getValidUpgrades();
+
+        for(UpgradeType type : UpgradeType.values()) {
+            Integer maxLevel = validUpgrades.get(type);
+            if(maxLevel == null || !provider.canProvideInfo(type, 0, TooltipFlag.NORMAL)) continue;
+            switch(type) {
+                case SPEED -> lines.add(Component.translatable("upgrade.gui.speed", maxLevel));
+                case POWER -> lines.add(Component.translatable("upgrade.gui.power", maxLevel));
+                case EFFECT -> lines.add(Component.translatable("upgrade.gui.effectiveness", maxLevel));
+                case AFTERBURN -> lines.add(Component.translatable("upgrade.gui.afterburner", maxLevel));
+                case OVERDRIVE -> lines.add(Component.translatable("upgrade.gui.overdrive", maxLevel));
+                default -> { }
+            }
+        }
+
+        return lines;
     }
 
     public void drawInfoPanel(GuiGraphics guiGraphics, int x, int y, int type) {

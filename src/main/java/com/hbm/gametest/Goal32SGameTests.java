@@ -709,8 +709,9 @@ public class Goal32SGameTests {
 
     // ---------------------------------------------------------------- 9. sand oil bubble
 
-    private static Biome biome(ServerLevel level, ResourceKey<Biome> key) {
-        return level.registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(key);
+    // a holder from the live registry carries the biome tags (BiomeTags.IS_SAVANNA); Holder.direct would not
+    private static Holder<Biome> biome(ServerLevel level, ResourceKey<Biome> key) {
+        return level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(key);
     }
 
     // MapGenBubble.java:53 `if(biome.temperature >= 2 && biome.rainfall < 0.1) effecFreq /= 3` on the frequency 200 (HbmWorld.java:82): 200 / 3 = 66;
@@ -721,14 +722,20 @@ public class Goal32SGameTests {
         helper.startSequence()
                 .thenExecute(guard(() -> {
                     ServerLevel level = helper.getLevel();
-                    Biome desert = biome(level, Biomes.DESERT), badlands = biome(level, Biomes.BADLANDS), plains = biome(level, Biomes.PLAINS), taiga = biome(level, Biomes.TAIGA);
+                    Holder<Biome> desert = biome(level, Biomes.DESERT), badlands = biome(level, Biomes.BADLANDS), plains = biome(level, Biomes.PLAINS), taiga = biome(level, Biomes.TAIGA);
                     check(SandOilBubbleFeature.effectiveFrequency(desert) == 66, "desert frequency " + SandOilBubbleFeature.effectiveFrequency(desert) + ", original 200 / 3 = 66");
                     check(SandOilBubbleFeature.effectiveFrequency(badlands) == 66, "badlands frequency " + SandOilBubbleFeature.effectiveFrequency(badlands) + ", original 66");
                     check(SandOilBubbleFeature.effectiveFrequency(plains) == 200, "plains frequency " + SandOilBubbleFeature.effectiveFrequency(plains) + ", original 200");
                     check(SandOilBubbleFeature.effectiveFrequency(taiga) == 200, "taiga frequency " + SandOilBubbleFeature.effectiveFrequency(taiga) + ", original 200");
                     check(SandOilBubbleFeature.canSpawn(desert) && SandOilBubbleFeature.canSpawn(badlands), "no bubble in the desert or badlands");
                     check(!SandOilBubbleFeature.canSpawn(plains) && !SandOilBubbleFeature.canSpawn(taiga), "a bubble may spawn in plains or taiga");
-                    LOGGER.info("{} sand_bubble_biomes: desert / badlands 66 and may spawn, plains / taiga 200 and may not", TAG);
+                    // 1.7.10 savannas (temperature 1.2, plateau 1.0) fail both temperature tests; the 1.21 savannas are hot and dry but keep 200 and may not spawn
+                    for(ResourceKey<Biome> key : List.of(Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.WINDSWEPT_SAVANNA)) {
+                        Holder<Biome> savanna = biome(level, key);
+                        check(SandOilBubbleFeature.effectiveFrequency(savanna) == 200, key.location() + " frequency " + SandOilBubbleFeature.effectiveFrequency(savanna) + ", original 200");
+                        check(!SandOilBubbleFeature.canSpawn(savanna), "a bubble may spawn in " + key.location() + ", original not");
+                    }
+                    LOGGER.info("{} sand_bubble_biomes: desert / badlands 66 and may spawn, plains / taiga / the three savannas 200 and may not", TAG);
                 }))
                 .thenExecute(passed("sand_bubble_biomes"))
                 .thenSucceed();
@@ -816,8 +823,8 @@ public class Goal32SGameTests {
         helper.startSequence()
                 .thenExecute(guard(() -> {
                     ServerLevel level = helper.getLevel();
-                    Biome desert = biome(level, Biomes.DESERT), plains = biome(level, Biomes.PLAINS);
-                    BiomeAt hot = (x, z) -> desert, mild = (x, z) -> plains;
+                    Holder<Biome> desert = biome(level, Biomes.DESERT), plains = biome(level, Biomes.PLAINS), savannaBiome = biome(level, Biomes.SAVANNA);
+                    BiomeAt hot = (x, z) -> desert, mild = (x, z) -> plains, savanna = (x, z) -> savannaBiome;
                     int ax = 6250, az = -6250; // chunks A = (ax, az), B = (ax + 1, az): block x 100000, z -100000
                     int bx = ax + 1;
                     int borderX = bx * 16;
@@ -862,6 +869,7 @@ public class Goal32SGameTests {
                             boolean original = sx == f.sourceX() && sz == f.sourceZ();
                             check((hotRoll == 66) == original && (hotRoll == 0 || hotRoll == 66), "source chunk (" + sx + ", " + sz + ") rolled frequency " + hotRoll + " with the desert, the original rolls " + original);
                             check(SandOilBubbleFeature.rolledFrequency(seed, sx, sz, mild) == 0, "source chunk (" + sx + ", " + sz + ") rolled a bubble in plains");
+                            check(SandOilBubbleFeature.rolledFrequency(seed, sx, sz, savanna) == 0, "source chunk (" + sx + ", " + sz + ") rolled a bubble in a savanna (HbmWorld.java:87: never in 1.7.10)");
                         }
                     }
 
@@ -946,7 +954,7 @@ public class Goal32SGameTests {
         return new Rock(block, hardness);
     }
 
-    // ModBlocks.java:1253 ore_lignite (setHardness(5.0F), deepslate follows), :1251 ore_schrabidium, :1338 ore_tikite / ore_basalt, :1321 clusters,
+    // ModBlocks.java:1253 ore_lignite (setHardness(5.0F)), :1251 ore_schrabidium, :1338 ore_tikite / ore_basalt, :1321 clusters,
     // :1274-1284 the stone_gneiss and gneiss ores, :1256-1259 and :1272 the meteor ores (setHardness(5.0F)), :1567-1571 the meteor blocks (15.0F for
     // block_meteor, _cobble, _broken and _treasure), :1315 the resource stones (5.0F), :1697-1698 the sellafield ores (5.0F): all Material.rock,
     // which no hand harvests but any pickaxe does. Resistances are not asserted.
@@ -961,7 +969,7 @@ public class Goal32SGameTests {
                     Player wooden = helper.makeMockPlayer(GameType.SURVIVAL);
                     wooden.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, s(Items.WOODEN_PICKAXE, 1));
                     List<Rock> rocks = new ArrayList<>(List.of(
-                            rock(NtmBlocks.ORE_LIGNITE, 5.0F), rock(NtmBlocks.ORE_LIGNITE_DEEPSLATE, 5.0F), rock(NtmBlocks.ORE_SCHRABIDIUM, -1), rock(NtmBlocks.ORE_TIKITE, -1),
+                            rock(NtmBlocks.ORE_LIGNITE, 5.0F), rock(NtmBlocks.ORE_SCHRABIDIUM, -1), rock(NtmBlocks.ORE_TIKITE, -1),
                             rock(NtmBlocks.ORE_BASALT, -1), rock(NtmBlocks.STONE_GNEISS, -1),
                             rock(NtmBlocks.ORE_GNEISS_URANIUM, -1), rock(NtmBlocks.ORE_GNEISS_URANIUM_SCORCHED, -1), rock(NtmBlocks.ORE_GNEISS_SCHRABIDIUM, -1),
                             rock(NtmBlocks.ORE_GNEISS_IRON, -1), rock(NtmBlocks.ORE_GNEISS_GOLD, -1), rock(NtmBlocks.ORE_GNEISS_COPPER, -1), rock(NtmBlocks.ORE_GNEISS_ASBESTOS, -1),
@@ -1023,7 +1031,7 @@ public class Goal32SGameTests {
                     ItemStack silk = enchanted(level, Enchantments.SILK_TOUCH, 1);
                     List<String> failures = new ArrayList<>();
                     List<Loot> loots = List.of(
-                            loot(NtmBlocks.ORE_LIGNITE, NtmItems.LIGNITE.get(), 1, 1, true), loot(NtmBlocks.ORE_LIGNITE_DEEPSLATE, NtmItems.LIGNITE.get(), 1, 1, true),
+                            loot(NtmBlocks.ORE_LIGNITE, NtmItems.LIGNITE.get(), 1, 1, true),
                             loot(NtmBlocks.BLOCK_METEOR_COBBLE, NtmItems.FRAGMENT_METEORITE.get(), 1, 1, false),
                             loot(NtmBlocks.BLOCK_METEOR_BROKEN, NtmItems.FRAGMENT_METEORITE.get(), 1, 3, false),
                             loot(NtmBlocks.WASTE_PLANKS, Items.CHARCOAL, 1, 1, true),

@@ -18,30 +18,48 @@ Run from the NEO root (every command takes --work DIR, default build/migration/a
   oldworld.py control                                # optional: the current build on a fresh world, same load steps
   oldworld.py load --tag v0.30.0 [--player g32g_old030]
   oldworld.py compare --tag v0.30.0 [--control-log FILE]
-  oldworld.py fixture --tag v0.30.0 --name v0.30-goal32g-oldworld.zip
+  oldworld.py fixture --tag v1.0.0 --name v1.0.0-oldworld.zip
   oldworld.py cleanup --tag v0.30.0 [--worlds]
   oldworld.py plan --tag v0.30.0                     # print the world plan (commands, cells, injected fields)
+  oldworld.py generate --tag v1.0.0 --mode current --player oldw_p   # the current dev build (its version) builds the world
+  oldworld.py open --fixture migration/fixtures/v0.32-goal32close-oldworld.zip [--player g32close_p] [--control-log FILE] [--keep]
+
+Fixture names: v<major>.<minor>.<patch>-oldworld.zip, no leading zeros (the version of the build that made the world; fixture
+writes only the name its --tag gives, v<tag without its v>-oldworld.zip); the five fixtures
+named before that rule (LEGACY_FIXTURES) are read under their names. open unpacks a fixture into <work>/open-<name>/ (work
+under build/migration/accept/), runs the load below on it with the current build, writes <work>/open-<name>.json/.md (the
+comparison, the load record and the saved-data readings of both worlds) and deletes the unpacked and the loaded world.
+From v1.0.0 the plan also has steps run as the joined player (chunk radiation, fallout pollution, two satellites; plan()),
+and generate fails when the saved world lacks a data kind the plan makes (placed.json readings).
 
 generate starts the old server (server tag g32g-gen-<version>), makes the radiation (gas_meltdown under open sky, the
 world running for --rad-seconds), freezes the world, places the plan of plan() over RCON, reads it back, removes the
 chunk tickets, saves and stops; the world moves to <work>/world-<tag>/ with placed.json and PLACED.md.
-load copies that world into the current build's dev server (server.py start --from-world), freezes, loads the chunks,
+load copies that world into the current build's dev server (server.py start --from-world), freezes, has the satellites
+read (ntmsatellites list, so the save rewrites them), loads the chunks,
 marks them unsaved, saves, copies the saved world to <work>/loaded-<tag>/ while the server runs, then reads the
 functional checks F1-F4 (100 ticks with `tick step`), stops and deletes the server's copy.
 compare applies migration/goal32g-oldworld-criteria.md through oldworld_compare.py.
 Logs and RCON transcripts go to <work>/logs/. Server tags (and so world names) start with g32g-.
+Meteors: server.py start switches them off in run/config/hbmsntm-common.toml and refuses a config without the two switch lines
+(an old release's may lack them); generate, load, control, open and trial-jar take --allow-meteors, which passes server.py
+start's flag of that name through and leaves the file as it is. The default is meteors off.
+Player data: load and open record the offline UUID of the player that joined (functional record, joined_uuid); P1 judges an
+old player's file only when that UUID joined the current build, otherwise that player is not-run. open takes only the
+fixture's own player (placed.json) as --player.
 """
 import argparse
 import io
 import json
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
 import time
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
@@ -71,7 +89,20 @@ RAD_CHUNK = (56, 33)
 RAD_HALF = 3
 RAD_GAS = ((900, Y + 1, 532), (906, Y + 3, 538))
 RAD_CLEAN = ((888, Y - 1, 520), (919, Y + 20, 551))
-V030, V031 = (0, 30, 0), (0, 31, 0)
+V030, V031, V100 = (0, 30, 0), (0, 31, 0), (1, 0, 0)
+CHUNK_RAD = 500           # ntmchunkrad set at the radiation source chunk (ChunkRadCommand.java:28-38)
+POLLUTION_POS = (X0 + 40, Y, Z0 + 40)   # chunk (34, 34), inside the build area, free of pieces
+POLLUTION_FALLOUT = 37.5  # exact in a float
+# (hbmsntm:meta of hbmsntm:satellite, frequency): PRECISION_LASER and DETECTOR (SatelliteItem.java:18-29).
+SATELLITES = ((5, 4401), (9, 4402))
+FIXTURES = common.REPO / 'migration' / 'fixtures'
+# Fixture names (migration/fixtures/README.md): v<major>.<minor>.<patch>-oldworld.zip, the version being the build that
+# made the world, one per release; the numbers carry no leading zeros and the patch is always written, so a release has one
+# spelling. The five fixtures named before this rule carry the Goal that made them; they keep their names and are read
+# under them, and no new name of that form is accepted.
+FIXTURE_NAME = re.compile(r'v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-oldworld\.zip')
+LEGACY_FIXTURES = ('v0.29.1-goal32g-oldworld.zip', 'v0.30-goal32g-oldworld.zip', 'v0.31-goal31f-solo.zip',
+                   'v0.31-goal32g-oldworld.zip', 'v0.32-goal32close-oldworld.zip')
 
 
 def in_area(pos):
@@ -87,6 +118,28 @@ def version(tag):
 
 def key_of(tag):
     return tag.replace('.', '')
+
+
+def fixture_name(name):
+    """dict(version (three numbers), label, legacy) of a fixture file name, None when it follows neither the rule nor is
+    one of the five legacy names."""
+    m = FIXTURE_NAME.fullmatch(name)
+    if m:
+        return dict(version=tuple(int(x) for x in m.groups()), label=name[1:-len('-oldworld.zip')], legacy=False)
+    if name in LEGACY_FIXTURES:
+        label = name[1:].split('-', 1)[0]
+        parts = [int(x) for x in label.split('.')]
+        return dict(version=tuple(parts + [0] * (3 - len(parts))), label=label, legacy=True)
+    return None
+
+
+def current_version(properties=None):
+    """'v' + mod_version of gradle.properties: the version the current dev build carries."""
+    text = properties if properties is not None else (common.REPO / 'gradle.properties').read_text(encoding='utf-8')
+    m = re.search(r'^mod_version\s*=\s*(\S+)\s*$', text, re.M)
+    if not m:
+        raise SystemExit('gradle.properties has no mod_version')
+    return 'v' + m.group(1)
 
 
 def fluid_ids():
@@ -266,6 +319,28 @@ def plan(tag):
            ((X0 + 13, Y, cz), H + 'crane_extractor[input=east,output=west]', C(dict(
                isWhitelist=B(1), maxEject=B(0), mode0=STR('c:ingots/iron'), Items=LIST([item(0, 'minecraft:iron_ingot', 1)]))))],
           'whitelist extractor, filter slot 0 in tag mode c:ingots/iron, pulling from the chest west of it (F4)')
+    # v1.0.0: a gun whose magazine type is saved by the bullet configuration's name (MagazineSingleTypeBase.java:19,232-233;
+    # XFactory12ga.java:65-71: gun_maresleg's magazine 0 takes the 12 gauge configs, g12_slug is not its first). Loading keeps
+    # custom_data as it is saved, so E1 sees the stored name lost or rewritten; which config the gun then uses is not read here.
+    piece('gun-bullet-name', V100, [((X0 + 24, Y, cz), 'minecraft:chest[facing=north]', C(dict(Items=LIST([
+        item(0, H + 'gun_maresleg', 1, {'minecraft:custom_data': C(dict(magtype0=STR('g12_slug'), magcount0=I(4)))})]))))],
+          'a bullet configuration stored by name in a gun item (E1)')
+
+    # v1.0.0: saved data that only a player can create, run as the joined player (`execute as` keeps RCON's permission level;
+    # the commands act at player.blockPosition(), so the player is moved first). Pollution is FALLOUT only: the pollution update
+    # runs on the server tick event also while frozen and changes soot, poison and heavy metal every 60 ticks
+    # (PollutionHandler.java:173-235), which the exact S1 field rule would report as a change; fallout is neither decayed nor
+    # spread there, and no code reads it. The satellites have IDs 9 and 10 of the fixed table (XSatelliteRegistry.java:33-34).
+    player_steps = []
+    if v >= V100:
+        rc = (RAD_CHUNK[0] * 16 + 8, Y, RAD_CHUNK[1] * 16 + 8)
+        player_steps = ['tp {player} %d %d %d' % rc, 'execute as {player} run ntmchunkrad set %g' % CHUNK_RAD,
+                        'tp {player} %d %d %d' % POLLUTION_POS, 'execute as {player} run ntmpollution set fallout %g' % POLLUTION_FALLOUT]
+        for meta, freq in SATELLITES:
+            player_steps += ['item replace entity {player} weapon.mainhand with %ssatellite[%smeta=%d,minecraft:custom_data={freq:%d}]'
+                             % (H, H, meta, freq), 'execute as {player} run ntmsatellites orbit']
+        player_steps += ['execute as {player} run ntmpollution get fallout', 'ntmsatellites list',
+                         'ntmprops get {player} radiation', 'ntmprops get @e[type=minecraft:armor_stand,tag=g32g,limit=1] radiation']
 
     area_chunks = oc.chunk_range(AREA)
     # Every cell lies inside the build area: the load forceloads only the area's chunks and the comparison reads only them, so
@@ -280,10 +355,14 @@ def plan(tag):
         F3=dict(kind='moved', selector='@e[type=hbmsntm:moving_item,x=%d,y=%d,z=%d,dx=12,dy=2,dz=1,limit=1]' % (X0 - 2, Y - 1, cz),
                 since=list(V031)),
         F4=dict(kind='filter', chest=[X0 + 12, Y, cz], take='minecraft:iron_ingot', keep='minecraft:gold_ingot', since=list(V031)))
+    # The saved-data kinds the generated world must hold (oc.data_readings): the armor stand's attachments and the gas's chunk
+    # radiation at every version, the player-made data and the gun from v1.0.0.
+    data_kinds = ['attachments', 'chunk_radiation'] + (['pollution', 'satellites', 'bullet_names'] if v >= V100 else [])
     return dict(tag=tag, version=list(v), y=Y, area=[list(AREA[0]), list(AREA[1])], area_chunks=[list(c) for c in area_chunks],
                 radiation=dict(key='hfr_simple_radiation', source_chunk=list(RAD_CHUNK), chunks=[list(c) for c in rad_chunks],
                                gas=[list(RAD_GAS[0]), list(RAD_GAS[1])], meaningful_min=10, keep_ratio=0.5, max_window_s=30),
-                pieces=pieces, functional={k: f for k, f in functional.items() if v >= tuple(f['since'])})
+                pieces=pieces, functional={k: f for k, f in functional.items() if v >= tuple(f['since'])},
+                player_steps=player_steps, data_kinds=data_kinds)
 
 
 def forceload_boxes(p):
@@ -344,7 +423,8 @@ def placed_json(p, tag, mode, extra):
     pieces = [dict(name=pc['name'], why=pc['why'], cells=[[list(pos), state] for pos, state, nbt in pc['cells']],
                    entities=pc['entities'], after=pc['after']) for pc in p['pieces']]
     return dict(tag=tag, mode=mode, version=p['version'], area=p['area'], area_chunks=p['area_chunks'], radiation=p['radiation'],
-                functional=p['functional'], pieces=pieces, injected=injected, **extra)
+                functional=p['functional'], pieces=pieces, injected=injected, player_steps=p.get('player_steps', []),
+                data_kinds=p.get('data_kinds', []), **extra)
 
 
 def placed_md(data):
@@ -357,6 +437,10 @@ def placed_md(data):
     for pc in data['pieces']:
         first = pc['cells'][0][0] if pc['cells'] else '(entities only)'
         lines.append('| %s | %d from %s | %s |' % (pc['name'], len(pc['cells']), first, pc['why']))
+    if data.get('player_steps'):
+        lines += ['', 'Run as the joined player %s:' % data.get('player'), ''] + ['- `%s`' % c for c in data['player_steps']]
+    if data.get('readings'):
+        lines += ['', 'Saved-data readings (non-empty): %s' % json.dumps(data['readings']['nonempty'])]
     return '\n'.join(lines) + '\n'
 
 
@@ -381,6 +465,12 @@ def blob(ref, path):
 
 def tool(script, *args):
     return subprocess.run([sys.executable, '-B', '-X', 'utf8', str(Path(__file__).with_name(script)), *args]).returncode
+
+
+def meteor_args(allow):
+    """The server.py start arguments for --allow-meteors: server.py switches meteors off in run/config/hbmsntm-common.toml and
+    refuses a file without the two switches (an old release may lack them); the flag leaves the file as it is."""
+    return ['--allow-meteors'] if allow else []
 
 
 def ps_args(pid):
@@ -438,6 +528,12 @@ def wait_loaded(client, points, transcript, timeout=120):
 
 def session():
     return common.read_json(common.SESSION)
+
+
+def accept_world(server_tag):
+    """The directory server.py start makes for the server tag (run/accept-<tag>)."""
+    import server as server_module
+    return server_module.run_dir(common.REPO) / (common.WORLD_PREFIX + server_tag)
 
 
 def keep_logs(work, label, server_tag):
@@ -562,7 +658,8 @@ def cmd_trial_jar(args):
     present = sorted(old_ids & new_ids)[:1]
     tag = 'g32g-trial-' + key_of(args.tag)
     start = time.time()
-    code = tool('server.py', 'start', '--tag', tag, '--root', str(root), '--java-argv', str(launch), '--timeout', str(args.timeout))
+    code = tool('server.py', 'start', '--tag', tag, '--root', str(root), '--java-argv', str(launch), '--timeout', str(args.timeout),
+                *meteor_args(args.allow_meteors))
     result = dict(tag=args.tag, server_tag=tag, start_exit=code, started_s=round(time.time() - start, 1))
     transcript = []
     if code == 0:
@@ -692,14 +789,26 @@ def cmd_generate(args):
     world_dir = work / ('world-' + args.tag)
     if world_dir.exists():
         raise SystemExit('%s exists' % common.rel(world_dir))
-    if blob(args.tag, FLUIDS_JAVA) != blob('HEAD', FLUIDS_JAVA):
+    if args.mode == 'current':
+        # The current dev build compiles this working tree, from which fluid_ids() reads the fluid IDs as well.
+        if args.tag != current_version():
+            raise SystemExit('--mode current runs this checkout\'s dev build, version %s: --tag must be that' % current_version())
+    elif blob(args.tag, FLUIDS_JAVA) != blob('HEAD', FLUIDS_JAVA):
         raise SystemExit('Fluids.java differs between %s and HEAD: the numeric fluid IDs of the plan would be wrong' % args.tag)
     p = plan(args.tag)
+    if p['player_steps'] and not args.player:
+        raise SystemExit('the plan for %s has steps only a joined player can run (chunk radiation, pollution, satellites): '
+                         'pass --player NAME' % args.tag)
     stag = 'g32g-gen-' + key_of(args.tag)
     if args.mode == 'jar':
         root = work / ('jar-' + args.tag)
         extra_start = ['--java-argv', str(root / 'launch.json')]
         source = dict(jar=common.read_json(root / 'launch.json')['jar'], jar_sha256=common.read_json(root / 'launch.json')['jar_sha256'])
+    elif args.mode == 'current':
+        root = common.REPO
+        extra_start = []
+        source = dict(commit=git('rev-parse', 'HEAD').strip(), mod_version=args.tag,
+                      uncommitted=bool(git('status', '--porcelain', '--untracked-files=no').strip()))
     else:
         root = work / ('src-' + args.tag)
         extra_start = []
@@ -707,7 +816,8 @@ def cmd_generate(args):
     if not root.is_dir():
         raise SystemExit('no %s: prepare-jar or extract first' % common.rel(root))
     t0 = time.time()
-    code = tool('server.py', 'start', '--tag', stag, '--root', str(root), '--timeout', str(args.timeout), *extra_start)
+    code = tool('server.py', 'start', '--tag', stag, '--root', str(root), '--timeout', str(args.timeout), *extra_start,
+                *meteor_args(args.allow_meteors))
     if code != 0:
         # server.py has already stopped what it started and restored the root's run/.
         keep_logs(work, 'gen-' + args.tag, stag)
@@ -734,10 +844,14 @@ def cmd_generate(args):
         if args.player:
             transcript.append('# player %s' % args.player)
             client.close()
+            # The current build's player is this checkout's own dev client (client.py's default command line).
+            argv = [] if args.mode == 'current' else ['--argv', str(work / ('client-argv-%s.json' % args.tag))]
             joined = tool('client.py', 'start', args.player, '--server', '%s:%d' % (common.LOOPBACK, s['port']), '--wait-join',
-                          '--argv', str(work / ('client-argv-%s.json' % args.tag)), '--mute') == 0
+                          *argv, '--mute') == 0
             client = rcon_client()
             if joined:
+                # Before the gives: a satellite is put into the main hand, which a given item would otherwise occupy.
+                run_commands(client, [c.replace('{player}', args.player) for c in p['player_steps']], transcript)
                 run_commands(client, ['ntmprops set %s radiation 77.5' % args.player, 'ntmprops set %s asbestos 30' % args.player,
                                       'give %s %srod_zirnox[%smeta=2] 1' % (args.player, H, H), 'give %s %singot_steel 7' % (args.player, H)],
                              transcript)
@@ -770,9 +884,15 @@ def cmd_generate(args):
                                                      player=args.player, generated=common.now_tag(),
                                                      wall_s=round(time.time() - t0, 1), logs=[common.rel(x) for x in logs],
                                                      rcon=common.rel(work / 'logs' / ('gen-%s-rcon.txt' % args.tag))))
+    data['readings'] = oc.data_readings(world_dir, data)
     common.write_json(world_dir / 'placed.json', data)
     (world_dir / 'PLACED.md').write_text(placed_md(data), encoding='utf-8')
     print('kept the old world at %s (%.0f s wall)' % (common.rel(world_dir), time.time() - t0))
+    print('saved-data readings: %s' % data['readings']['nonempty'])
+    empty = [k for k in p['data_kinds'] if not data['readings']['nonempty'][k]]
+    if empty:
+        print('the saved world holds none of: %s (see placed.json readings and %s)' % (', '.join(empty), data['rcon']))
+        return 1
     return 0
 
 
@@ -840,28 +960,36 @@ def functional_checks(client, p, transcript):
     return checks
 
 
-def cmd_load(args):
-    work = work_of(args)
-    world_dir = work / ('world-' + args.tag)
-    placed = common.read_json(world_dir / 'placed.json')
-    if not placed:
-        raise SystemExit('no %s' % common.rel(world_dir / 'placed.json'))
-    loaded = work / ('loaded-' + args.tag)
+def load_world(work, world_dir, loaded, placed, stag, label, player=None, timeout=1200, client_tag=None, allow_meteors=False):
+    """The load of criteria section 2 on a copy of world_dir in the current build's dev server (server.py start --from-world):
+    freeze, chunk tickets, unsaved marks, save, a copy of the saved world to `loaded` while the server runs, then F1-F4.
+    With a player, the current build's dev client joins after the copy and its rewritten playerdata goes into `loaded`
+    (client_tag: the old-version JAR prepare-client put into that client's mods folder is removed first). The server is
+    stopped (run/ restored) and its world deleted also when a step fails. The record names the player that joined
+    (player_joined, joined_uuid: its offline UUID, the stem of its playerdata file). Returns the load record (functional.json, logs
+    and rcon under <work>/logs/ with the label in front), None when the server did not start."""
     if loaded.exists():
         raise SystemExit('%s exists' % common.rel(loaded))
-    stag = 'g32g-load-' + key_of(args.tag)
     t0 = time.time()
-    if tool('server.py', 'start', '--tag', stag, '--from-world', str(world_dir), '--timeout', str(args.timeout)) != 0:
-        keep_logs(work, 'load-' + args.tag, stag)
-        return 1
+    existed = accept_world(stag).exists()
+    if tool('server.py', 'start', '--tag', stag, '--from-world', str(world_dir), '--timeout', str(timeout),
+            *meteor_args(allow_meteors)) != 0:
+        keep_logs(work, label, stag)
+        # server.py has restored run/ but leaves the copy of the world it made; one that was there before is not ours.
+        if not existed and accept_world(stag).exists():
+            tool('server.py', 'delete-world', '--tag', stag)
+        return None
     transcript = ['# server start %.0f s' % (time.time() - t0)]
-    p = dict(placed, functional=placed['functional'])
     s = session()
     world = Path(s['world'])
-    result = dict(tag=args.tag, server_tag=stag)
-    client = rcon_client()
+    result = dict(server_tag=stag, player=player, player_joined=False, joined_uuid=None)
+    client, playing = None, False
     try:
+        client = rcon_client()
         run_commands(client, ['tick freeze'], transcript)
+        # SatelliteSavedData is read only when something asks for it (SatelliteSavedData.java:77-79) and is dirty once read
+        # (:25-27), so this makes the save rewrite data/satellites.dat; otherwise the snapshot holds the copied old file, unread.
+        result['satellites_reply'] = run_commands(client, ['ntmsatellites list'], transcript)[0]
 
         def dirty(chunks):
             # y = -63 is dirt in the flat preset; changing it and back marks the chunk unsaved, so the save rewrites every block entity.
@@ -884,33 +1012,69 @@ def cmd_load(args):
         shutil.copytree(world, loaded, ignore=shutil.ignore_patterns('session.lock'))
         run_commands(client, ['save-on'], transcript)
         run_commands(client, ['data get block %d %d %d' % tuple(pos) for pos in [i['pos'] for i in placed['injected']]], transcript)
-        if args.player:
+        if player:
             client.close()
-            remove_client_jar(work, args.tag)
-            joined = tool('client.py', 'start', args.player, '--server', '%s:%d' % (common.LOOPBACK, s['port']), '--wait-join', '--mute') == 0
+            client = None
+            if client_tag:
+                remove_client_jar(work, client_tag)
+            playing = True
+            joined = tool('client.py', 'start', player, '--server', '%s:%d' % (common.LOOPBACK, s['port']), '--wait-join', '--mute') == 0
             result['player_joined'] = joined
+            # The dev client joins offline: the name fixes the UUID, which is the stem of the playerdata file it rewrites.
+            result['joined_uuid'] = common.offline_uuid(player) if joined else None
             time.sleep(3)
-            tool('client.py', 'stop', args.player)
+            tool('client.py', 'stop', player)
+            playing = False
             client = rcon_client()
             run_commands(client, ['save-all flush'], transcript)
-            src = world / 'playerdata'
-            if src.is_dir():
-                (loaded / 'playerdata').mkdir(exist_ok=True)
-                for f in src.glob('*.dat'):
-                    shutil.copy2(f, loaded / 'playerdata' / f.name)
-        result['checks'] = functional_checks(client, p, transcript)
+        # `loaded` holds the playerdata the server world had before any join (the old files, copied with the world): only a
+        # file a join rewrote belongs in it, otherwise an old file would be compared with itself (with no player named, none).
+        src, snapshot = world / 'playerdata', loaded / 'playerdata'
+        rewritten = []
+        if player and src.is_dir():
+            for f in src.glob('*.dat'):
+                before = snapshot / f.name
+                if not before.is_file() or before.stat().st_mtime_ns != f.stat().st_mtime_ns or before.read_bytes() != f.read_bytes():
+                    rewritten.append(f)
+        if snapshot.exists():
+            shutil.rmtree(snapshot)
+        if rewritten:
+            snapshot.mkdir()
+            for f in rewritten:
+                shutil.copy2(f, snapshot / f.name)
+        result['checks'] = functional_checks(client, placed, transcript)
     finally:
-        client.close()
-    (work / 'logs').mkdir(parents=True, exist_ok=True)
-    (work / 'logs' / ('load-%s-rcon.txt' % args.tag)).write_text('\n'.join(transcript) + '\n', encoding='utf-8')
-    stopped, logs, s = stop_server(work, 'load-' + args.tag)
-    tool('server.py', 'delete-world', '--tag', stag)
-    result.update(stop_exit=stopped, logs=[common.rel(x) for x in logs], wall_s=round(time.time() - t0, 1),
-                  loaded=common.rel(loaded), rcon=common.rel(work / 'logs' / ('load-%s-rcon.txt' % args.tag)))
+        if client:
+            client.close()
+        if playing:
+            tool('client.py', 'stop', player)
+        (work / 'logs').mkdir(parents=True, exist_ok=True)
+        (work / 'logs' / ('%s-rcon.txt' % label)).write_text('\n'.join(transcript) + '\n', encoding='utf-8')
+        stopped, logs, s = stop_server(work, label)
+        tool('server.py', 'delete-world', '--tag', stag)
+        result.update(stop_exit=stopped, logs=[common.rel(x) for x in logs], wall_s=round(time.time() - t0, 1),
+                      loaded=common.rel(loaded), rcon=common.rel(work / 'logs' / ('%s-rcon.txt' % label)))
+    return result
+
+
+def cmd_load(args):
+    work = work_of(args)
+    world_dir = work / ('world-' + args.tag)
+    placed = common.read_json(world_dir / 'placed.json')
+    if not placed:
+        raise SystemExit('no %s' % common.rel(world_dir / 'placed.json'))
+    if args.player and args.player != placed.get('player'):
+        # another name would rewrite only its own new file: no old player's data would be compared
+        raise SystemExit('--player must be the player of the world (%s), not %s' % (placed.get('player') or 'none', args.player))
+    result = load_world(work, world_dir, work / ('loaded-' + args.tag), placed, 'g32g-load-' + key_of(args.tag), 'load-' + args.tag,
+                        args.player, args.timeout, client_tag=args.tag, allow_meteors=args.allow_meteors)
+    if result is None:
+        return 1
+    result['tag'] = args.tag
     common.write_json(work / ('functional-%s.json' % args.tag), result)
     print(json.dumps({k: v for k, v in result.items() if k != 'checks'}, indent=1))
     print({k: c['verdict'] for k, c in result['checks'].items()})
-    return 0 if stopped == 0 else 1
+    return 0 if result['stop_exit'] == 0 else 1
 
 
 def cmd_control(args):
@@ -919,7 +1083,7 @@ def cmd_control(args):
     work = work_of(args)
     stag = 'g32g-control'
     t0 = time.time()
-    if tool('server.py', 'start', '--tag', stag, '--timeout', str(args.timeout)) != 0:
+    if tool('server.py', 'start', '--tag', stag, '--timeout', str(args.timeout), *meteor_args(args.allow_meteors)) != 0:
         keep_logs(work, 'control', stag)
         return 1
     p = plan('v0.31.0')
@@ -969,12 +1133,23 @@ def cmd_fixture(args):
     world_dir = work / ('world-' + args.tag)
     if not (world_dir / 'level.dat').is_file():
         raise SystemExit('no world at %s' % common.rel(world_dir))
-    if not re.fullmatch(r'v[\d.]+-goal32g-oldworld\.zip', args.name):
-        raise SystemExit('--name like v0.30-goal32g-oldworld.zip')
-    target = common.REPO / 'migration' / 'fixtures' / args.name
+    expected = 'v%s-oldworld.zip' % args.tag.lstrip('v')
+    name = fixture_name(expected)
+    if not name or name['legacy'] or name['version'] != version(args.tag):
+        raise SystemExit('--tag %s gives no fixture name (v<major>.<minor>.<patch>-oldworld.zip, no leading zeros)' % args.tag)
+    if args.name != expected:
+        raise SystemExit('--name must be %s for --tag %s (one name per release), not %s' % (expected, args.tag, args.name))
+    target = FIXTURES / args.name
     if target.exists():
         raise SystemExit('%s exists' % common.rel(target))
-    top = 'g32g-oldworld-' + args.tag
+    placed = common.read_json(world_dir / 'placed.json')
+    readings = (placed or {}).get('readings')
+    if not placed or not isinstance(readings, dict) or not isinstance(readings.get('nonempty'), dict) or not placed.get('data_kinds'):
+        raise SystemExit('%s has no recorded saved-data readings (generate writes them)' % common.rel(world_dir / 'placed.json'))
+    empty = oc.empty_kinds(placed)
+    if empty:
+        raise SystemExit('the saved world holds none of: %s (placed.json readings); no fixture is made' % ', '.join(empty))
+    top = 'oldworld-' + args.tag
     with zipfile.ZipFile(target, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in sorted(p for p in world_dir.rglob('*') if p.is_file() and p.name != 'session.lock'):
             info = zipfile.ZipInfo('%s/%s' % (top, f.relative_to(world_dir).as_posix()), date_time=(2026, 1, 1, 0, 0, 0))
@@ -982,12 +1157,103 @@ def cmd_fixture(args):
             info.external_attr = 0o644 << 16
             z.writestr(info, f.read_bytes())
     digest = common.sha256(target)
-    placed = common.read_json(world_dir / 'placed.json')
     common.write_json(work / ('fixture-%s.json' % args.tag), dict(zip=common.rel(target), sha256=digest, top=top))
     print('%s sha256 %s' % (common.rel(target), digest))
     print('README entry inputs: world %s, %s %s, generated %s, rcon %s' % (top, placed['mode'], placed.get('source'),
                                                                            placed.get('generated'), placed.get('rcon')))
     return 0
+
+
+def unpack_fixture(zip_path, dest):
+    """Unpack a fixture zip into dest, a new directory outside migration/fixtures/. Every member must lie under one top
+    directory, with no absolute path, no '..' and no link; the top directory must hold level.dat. Returns the world directory."""
+    dest = Path(dest).resolve()
+    fixtures = FIXTURES.resolve()
+    if dest == fixtures or fixtures in dest.parents:
+        raise SystemExit('refusing to unpack into %s' % common.rel(dest))
+    if dest.exists():
+        raise SystemExit('%s exists' % common.rel(dest))
+    with zipfile.ZipFile(zip_path) as z:
+        infos = z.infolist()
+        tops = set()
+        for info in infos:
+            parts = PurePosixPath(info.filename).parts
+            if not parts or info.filename.startswith('/') or '\\' in info.filename or '..' in parts or ':' in parts[0]:
+                raise SystemExit('unsafe member in %s: %r' % (Path(zip_path).name, info.filename))
+            if stat.S_ISLNK(info.external_attr >> 16):
+                raise SystemExit('link member in %s: %r' % (Path(zip_path).name, info.filename))
+            tops.add(parts[0])
+        if len(tops) != 1:
+            raise SystemExit('%s: expected one top directory, found %s' % (Path(zip_path).name, sorted(tops)[:5]))
+        top = tops.pop()
+        if top + '/level.dat' not in z.namelist():
+            raise SystemExit('%s has no %s/level.dat' % (Path(zip_path).name, top))
+        dest.mkdir(parents=True)
+        for info in infos:
+            target = dest.joinpath(*PurePosixPath(info.filename).parts)
+            if info.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(info) as src, open(target, 'wb') as out:
+                shutil.copyfileobj(src, out)
+    return dest / top
+
+
+def open_base(work, stem):
+    """<work>/open-<stem>: the disposable directory of one open, which must lie under build/migration/accept/."""
+    state = common.STATE.resolve()
+    if state not in work.parents and work != state:
+        raise SystemExit('--work must be under %s for open' % common.rel(state))
+    return work / ('open-' + stem)
+
+
+def cmd_open(args):
+    """A fixture opened with the current build: unpacked into <work>/open-<name>/fixture/, loaded by load_world, compared under
+    the criteria; the report <work>/open-<name>.json/.md and the logs stay, the unpacked and the loaded world are deleted
+    (--keep leaves them)."""
+    work = work_of(args)
+    fixture = common.resolve(args.fixture).resolve()
+    if not fixture_name(fixture.name):
+        raise SystemExit('%s is no fixture name (v<major>.<minor>.<patch>-oldworld.zip or one of %s)' % (fixture.name, LEGACY_FIXTURES))
+    if not fixture.is_file():
+        raise SystemExit('no fixture at %s' % common.rel(fixture))
+    stem = fixture.name[:-len('.zip')]
+    base = open_base(work, stem)
+    if base.exists():
+        raise SystemExit('%s exists (a run with --keep, or an interrupted one): inspect it, then delete it' % common.rel(base))
+    world_dir = unpack_fixture(fixture, base / 'fixture')
+    try:
+        placed = common.read_json(world_dir / 'placed.json')
+        if not placed:
+            raise SystemExit('%s has no placed.json: the comparison needs the plan that built the world' % fixture.name)
+        if args.player and args.player != placed.get('player'):
+            # Another name joins under another UUID: the fixture player's file would be copied back unread, so P1 could not test it.
+            raise SystemExit('--player %s is not the fixture\'s player (%s): the fixture\'s player data is read only when that '
+                             'player joins' % (args.player, placed.get('player') or 'none'))
+        if placed.get('player') and not args.player:
+            print('note: the fixture holds the data of player %s; without --player %s P1 is not run' % (placed['player'], placed['player']))
+        result = load_world(work, world_dir, base / 'loaded', placed, 'g32g-open-' + key_of(stem), 'open-' + stem, args.player,
+                            args.timeout, allow_meteors=args.allow_meteors)
+        if result is None:
+            return 1
+        logs = [common.resolve(x) for x in result['logs'] if x.endswith('.log') and not x.endswith('-latest.log')]
+        log_text = '\n'.join(p.read_text(encoding='utf-8', errors='replace') for p in logs if p.is_file()) if logs else None
+        control = common.resolve(args.control_log).read_text(encoding='utf-8', errors='replace') if args.control_log else None
+        out = oc.compare(world_dir, base / 'loaded', placed, log_text, control, result)
+        out.update(fixture=common.rel(fixture), fixture_sha256=common.sha256(fixture), build=current_version(),
+                   commit=git('rev-parse', 'HEAD').strip(), load=result, control_log=args.control_log, worlds_kept=bool(args.keep),
+                   criteria_sha256=common.sha256(common.REPO / 'migration' / 'goal32g-oldworld-criteria.md'))
+        report = Path(str(base) + '.json')
+        common.write_json(report, out)
+        Path(str(base) + '.md').write_text(oc.markdown(out, 'Fixture %s opened with %s' % (fixture.name, out['build'])), encoding='utf-8')
+        print('%s: %s (%s, .md)' % (fixture.name, out['counts'], common.rel(report)))
+        print('saved-data readings old %s, new %s' % (out['readings']['old']['nonempty'], out['readings']['new']['nonempty']))
+        failed = any(c['verdict'] == 'fail' for c in out['checks'].values())
+        return 1 if failed or result['stop_exit'] != 0 else 0
+    finally:
+        if not args.keep and base.is_dir():
+            shutil.rmtree(base)
 
 
 def cmd_cleanup(args):
@@ -1016,6 +1282,10 @@ def cmd_cleanup(args):
     return 0
 
 
+METEORS_HELP = ('server.py start --allow-meteors: leave run/config/hbmsntm-common.toml as it is (meteors as configured) instead of '
+                'switching them off; needed when the config lacks the two meteor switches, as an old release\'s can')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--work', default=str(DEFAULT_WORK), help='working directory under build/ (default %(default)s)')
@@ -1029,6 +1299,7 @@ def main(argv=None):
     p = sub.add_parser('trial-jar')
     p.add_argument('--tag', required=True)
     p.add_argument('--timeout', type=int, default=900)
+    p.add_argument('--allow-meteors', action='store_true', help=METEORS_HELP)
     p.set_defaults(func=cmd_trial_jar)
     p = sub.add_parser('prepare-client')
     p.add_argument('--tag', required=True)
@@ -1042,18 +1313,23 @@ def main(argv=None):
     p.set_defaults(func=cmd_plan)
     p = sub.add_parser('generate')
     p.add_argument('--tag', required=True)
-    p.add_argument('--mode', choices=('jar', 'source'), required=True)
-    p.add_argument('--player', help='an old-version client joins (prepare-client first; path A only)')
+    p.add_argument('--mode', choices=('jar', 'source', 'current'), required=True,
+                   help='current: this checkout\'s dev build, --tag its version (the fixture of the release being made)')
+    p.add_argument('--player', help='a client joins: the old-version client (prepare-client first; path A) or, with --mode current, '
+                                    'this checkout\'s dev client; required when the plan has player steps (from v1.0.0)')
     p.add_argument('--rad-seconds', type=int, default=20, help='wall seconds the gas runs before the freeze')
     p.add_argument('--timeout', type=int, default=2400, help='seconds for the server to reach Done (path B compiles)')
+    p.add_argument('--allow-meteors', action='store_true', help=METEORS_HELP)
     p.set_defaults(func=cmd_generate)
     p = sub.add_parser('load')
     p.add_argument('--tag', required=True)
     p.add_argument('--player', help='the same player joins the current build (its old-version JAR is removed first)')
     p.add_argument('--timeout', type=int, default=1200)
+    p.add_argument('--allow-meteors', action='store_true', help=METEORS_HELP)
     p.set_defaults(func=cmd_load)
     p = sub.add_parser('control')
     p.add_argument('--timeout', type=int, default=1200)
+    p.add_argument('--allow-meteors', action='store_true', help=METEORS_HELP)
     p.set_defaults(func=cmd_control)
     p = sub.add_parser('compare')
     p.add_argument('--tag', required=True)
@@ -1063,6 +1339,15 @@ def main(argv=None):
     p.add_argument('--tag', required=True)
     p.add_argument('--name', required=True)
     p.set_defaults(func=cmd_fixture)
+    p = sub.add_parser('open')
+    p.add_argument('--fixture', required=True, help='a fixture zip, for example migration/fixtures/v0.32-goal32close-oldworld.zip')
+    p.add_argument('--player', help='this checkout\'s dev client joins under this name; it must be the fixture\'s own player '
+                                    '(placed.json), whose data P1 compares')
+    p.add_argument('--control-log')
+    p.add_argument('--keep', action='store_true', help='leave the unpacked and the loaded world in <work>/open-<name>/')
+    p.add_argument('--timeout', type=int, default=1200)
+    p.add_argument('--allow-meteors', action='store_true', help=METEORS_HELP)
+    p.set_defaults(func=cmd_open)
     p = sub.add_parser('cleanup')
     p.add_argument('--tag', required=True)
     p.add_argument('--worlds', action='store_true', help='also delete world-<tag> and loaded-<tag> (needs the fixture zip)')

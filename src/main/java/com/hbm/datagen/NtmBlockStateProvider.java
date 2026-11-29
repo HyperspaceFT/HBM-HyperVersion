@@ -99,7 +99,6 @@ public class NtmBlockStateProvider extends BlockStateProvider {
         this.simpleCubeAllBlock(NtmBlocks.ORE_SULFUR);
         this.simpleCubeAllBlock(NtmBlocks.ORE_SULFUR_DEEPSLATE);
         this.simpleCubeAllBlock(NtmBlocks.ORE_LIGNITE);
-        this.simpleCubeAllBlock(NtmBlocks.ORE_LIGNITE_DEEPSLATE);
         this.simpleCubeAllBlock(NtmBlocks.ORE_SCHRABIDIUM);
         this.simpleCubeAllBlock(NtmBlocks.ORE_NETHER_URANIUM);
         this.simpleCubeAllBlock(NtmBlocks.ORE_NETHER_URANIUM_SCORCHED);
@@ -167,7 +166,8 @@ public class NtmBlockStateProvider extends BlockStateProvider {
 
         this.particleOnlyBlock(NtmBlocks.BOBBLEHEAD, modLoc("block/block_steel"));
         this.particleOnlyBlock(NtmBlocks.PLUSHIE, modLoc("block/block_fiberglass_side"));
-        this.simpleCubeAllBlock(NtmBlocks.PLANT_FLOWER);
+        // BlockNTMFlower renders hemp as a cross (render type 1) tinted by colorMultiplier, hence tinted_cross
+        this.simpleBlock(NtmBlocks.PLANT_HEMP.get(), this.models().withExistingParent("plant_hemp", mcLoc("block/tinted_cross")).renderType("cutout").texture("cross", modLoc("block/plant_hemp")));
 
         this.simpleCubeAllBlock(NtmBlocks.GRAVEL_OBSIDIAN);
         this.simpleCubeAllBlock(NtmBlocks.GRAVEL_DIAMOND);

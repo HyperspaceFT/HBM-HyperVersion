@@ -92,7 +92,6 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.ORE_METEOR_RARE.get());
         // Original BlockOre.java:90-92,121,132-140: one lignite with the ore fortune bonus
         this.add(NtmBlocks.ORE_LIGNITE.get(), block -> this.oreDrop(block, NtmItems.LIGNITE.get()));
-        this.add(NtmBlocks.ORE_LIGNITE_DEEPSLATE.get(), block -> this.oreDrop(block, NtmItems.LIGNITE.get()));
         this.add(NtmBlocks.ORE_RARE.get(), block -> this.oreDrop(block, NtmItems.RARE_EARTH_ORE_CHUNK.get()));
         this.add(NtmBlocks.ORE_RARE_DEEPSLATE.get(), block -> this.oreDrop(block, NtmItems.RARE_EARTH_ORE_CHUNK.get()));
         this.add(NtmBlocks.ORE_SULFUR.get(), block -> this.oreDrop(block, NtmItems.SULFUR.get(), 2, 4));
@@ -108,11 +107,11 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         // for any ore that does not drop itself; silk touch keeps the ore
         this.add(NtmBlocks.ORE_NETHER_SULFUR.get(), block -> this.oreDrop(block, NtmItems.SULFUR.get(), 2, 4));
         this.add(NtmBlocks.ORE_NETHER_FIRE.get(), block -> this.createSilkTouchDispatchTable(block, AlternativesEntry.alternatives(
-                LootItem.lootTableItem(NtmItems.INGOT_PHOSPHORUS.get())
+                this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.INGOT_PHOSPHORUS.get())
                         .when(LootItemRandomChanceCondition.randomChance(0.1F))
-                        .apply(ApplyBonusCount.addOreBonusCount(this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE))),
-                LootItem.lootTableItem(NtmItems.POWDER_FIRE.get())
-                        .apply(ApplyBonusCount.addOreBonusCount(this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE))))));
+                        .apply(ApplyBonusCount.addOreBonusCount(this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE)))),
+                this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.POWDER_FIRE.get())
+                        .apply(ApplyBonusCount.addOreBonusCount(this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE)))))));
         this.add(NtmBlocks.ORE_NETHER_COBALT.get(), block -> this.oreDrop(block, NtmItems.FRAGMENT_COBALT.get(), 5, 12));
         // Original BlockNetherCoal extends BlockOutgas extends BlockOre: one infernal coal with the ore fortune bonus
         this.add(NtmBlocks.ORE_NETHER_COAL.get(), block -> this.oreDrop(block, NtmItems.COAL_INFERNAL.get()));
@@ -165,10 +164,8 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.DECO_STEEL.get());
         this.dropSelf(NtmBlocks.DECO_RBMK.get());
         this.dropSelf(NtmBlocks.DECO_RBMK_SMOOTH.get());
-        this.dropSelf(NtmBlocks.DECO_ALUMINIUM.get());
         this.dropSelf(NtmBlocks.DECO_RUSTY_STEEL.get());
         this.dropSelf(NtmBlocks.DECO_TITANIUM.get());
-        this.dropSelf(NtmBlocks.DECO_ALUMINIUM.get());
         this.dropSelf(NtmBlocks.DECO_TUNGSTEN.get());
         this.dropSelf(NtmBlocks.DECO_ASBESTOS.get());
 
@@ -205,7 +202,7 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
 
         this.dropSelf(NtmBlocks.BOBBLEHEAD.get());
         this.dropSelf(NtmBlocks.PLUSHIE.get());
-        this.dropSelf(NtmBlocks.PLANT_FLOWER.get());
+        this.dropSelf(NtmBlocks.PLANT_HEMP.get());
 
         this.dropSelf(NtmBlocks.GRAVEL_OBSIDIAN.get());
         this.dropSelf(NtmBlocks.GRAVEL_DIAMOND.get());
@@ -239,9 +236,12 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.GLASS_QUARTZ.get());
         this.dropSelf(NtmBlocks.SAND_BORON.get());
         this.dropSelf(NtmBlocks.SAND_LEAD.get());
-        // The original glass (BlockBreakable) drops nothing without silk touch; dropSelf follows the NEO GLASS_QUARTZ precedent.
-        this.dropSelf(NtmBlocks.GLASS_BORON.get());
-        this.dropSelf(NtmBlocks.GLASS_LEAD.get());
+        // Original BlockNTMGlass.java:13,25-28,41-44 (ModBlocks.java:1645-1646): nothing without silk touch, the block with it. The quartz
+        // glass and the reinforced laminate pass doesDrop = true (ModBlocks.java:1651,1476) and drop themselves.
+        this.add(NtmBlocks.GLASS_BORON.get(), block -> this.createSilkTouchOnlyTable(block));
+        this.add(NtmBlocks.GLASS_LEAD.get(), block -> this.createSilkTouchOnlyTable(block));
+        // Original BlockNoDrop.java:16-18 (ModBlocks.java:2196): no drop, but the 1.7.10 silk touch path still gives the block
+        this.add(NtmBlocks.OIL_PIPE.get(), block -> this.createSilkTouchOnlyTable(block));
 
         this.dropSelf(NtmBlocks.ANVIL.get());
 
@@ -266,8 +266,8 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         // Original WasteLog.java:46-79: one burnt bark in 1,000 breaks and nothing else, otherwise 2-4 charcoal; no fortune; silk
         // touch gives the log
         this.add(NtmBlocks.WASTE_LOG.get(), block -> this.createSilkTouchDispatchTable(block, AlternativesEntry.alternatives(
-                LootItem.lootTableItem(NtmItems.BURNT_BARK.get()).when(LootItemRandomChanceCondition.randomChance(0.001f)),
-                LootItem.lootTableItem(Items.CHARCOAL).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 4))))));
+                this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.BURNT_BARK.get()).when(LootItemRandomChanceCondition.randomChance(0.001f))),
+                this.applyExplosionDecay(block, LootItem.lootTableItem(Items.CHARCOAL).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 4)))))));
         this.add(NtmBlocks.WASTE_LEAVES.get(), BlockLootSubProvider::createShearsOnlyDrop);
         // Original BlockOre.java:66-74,121,132-140,145: waste planks drop charcoal, frozen dirt and planks a snowball, with the ore
         // fortune bonus; WasteEarth.java:68-70,76-78 and WasteLog.java:50-53,70-73: frozen grass one snowball, frozen log 2-4, no
@@ -301,12 +301,6 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.SEMTEX.get());
         this.dropSelf(NtmBlocks.C4.get());
         this.dropSelf(NtmBlocks.FISSURE_BOMB.get());
-
-        this.dropSelf(NtmBlocks.MINE_AP.get());
-        this.dropSelf(NtmBlocks.MINE_HE.get());
-        this.dropSelf(NtmBlocks.MINE_SHRAP.get());
-        this.dropSelf(NtmBlocks.MINE_FAT.get());
-        this.dropSelf(NtmBlocks.MINE_NAVAL.get());
 
         this.dropSelf(NtmBlocks.DET_CORD.get());
         this.dropSelf(NtmBlocks.DET_CHARGE.get());
@@ -440,14 +434,14 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.MACHINE_ROTARY_FURNACE.get());
         // BlockTallPlant.java:61-66,344-349: every part gives back one sapling, the mature upper half also 3-6 leaves
         this.add(NtmBlocks.PLANT_MUSTARD_WILLOW.get(), block -> LootTable.lootTable()
-                .withPool(LootPool.lootPool().setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1)).add(LootItem.lootTableItem(block)))
+                .withPool(this.applyExplosionCondition(block, LootPool.lootPool().setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1)).add(LootItem.lootTableItem(block))))
                 .withPool(LootPool.lootPool().setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
                                 .setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties()
                                         .hasProperty(com.hbm.blocks.generic.MustardWillowBlock.AGE, 4)
                                         .hasProperty(com.hbm.blocks.generic.MustardWillowBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER)))
-                        .add(LootItem.lootTableItem(NtmItems.PLANT_ITEM_MUSTARDWILLOW.get())
-                                .apply(net.minecraft.world.level.storage.loot.functions.SetItemCountFunction.setCount(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.between(3, 6))))));
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.PLANT_ITEM_MUSTARDWILLOW.get())
+                                .apply(net.minecraft.world.level.storage.loot.functions.SetItemCountFunction.setCount(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.between(3, 6)))))));
         this.dropSelf(NtmBlocks.MACHINE_CATALYTIC_CRACKER.get());
         this.dropSelf(NtmBlocks.MACHINE_FRACTION_TOWER.get());
         this.dropSelf(NtmBlocks.MACHINE_COMPRESSOR.get());
@@ -597,11 +591,13 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
                 .add(LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(ConstantValue.exactly(count)))));
     }
 
+    // Every item drop decays in an explosion like the vanilla ore tables: 1.7.10 Block.dropBlockAsItemWithChance keeps each dropped
+    // item with chance 1 / explosion size (see depthOreDrop).
     private LootTable.Builder oreDrop(Block block, Item item, int min, int max) {
-        return this.createSilkTouchDispatchTable(block, LootItem.lootTableItem(item)
+        return this.createSilkTouchDispatchTable(block, this.applyExplosionDecay(block, LootItem.lootTableItem(item)
                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))
                 .apply(ApplyBonusCount.addOreBonusCount(
-                        this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE))));
+                        this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE)))));
     }
 
     // Depth ores can only be mined with a depth rock tool or blown up. The original drops every item as its own stack through the
@@ -625,11 +621,11 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
     }
 
     private LootTable.Builder oreDropNoFortune(Block block, Item item) {
-        return this.createSilkTouchDispatchTable(block, LootItem.lootTableItem(item));
+        return this.createSilkTouchDispatchTable(block, this.applyExplosionDecay(block, LootItem.lootTableItem(item)));
     }
 
     private LootTable.Builder oreDropNoFortune(Block block, Item item, int min, int max) {
-        return this.createSilkTouchDispatchTable(block, LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max))));
+        return this.createSilkTouchDispatchTable(block, this.applyExplosionDecay(block, LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))));
     }
 
     private LootTable.Builder meteorTreasureDrop(Block block) {
@@ -640,19 +636,19 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
                         // Original BlockMeteoriteTreasure.getDrops: 1 + rand.nextInt(3) draws
                         .setRolls(UniformGenerator.between(1, 3))
                         .when(this.doesNotHaveSilkTouch())
-                        .add(LootItem.lootTableItem(NtmItems.COBALT_PICKAXE.get()).setWeight(10))
-                        .add(LootItem.lootTableItem(NtmItems.INGOT_ZIRCONIUM.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 16))))
-                        .add(LootItem.lootTableItem(NtmItems.INGOT_NIOBIUM.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 16))))
-                        .add(LootItem.lootTableItem(NtmItems.INGOT_COBALT.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 16))))
-                        .add(LootItem.lootTableItem(NtmItems.INGOT_BORON.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 16))))
-                        .add(LootItem.lootTableItem(NtmItems.INGOT_STARMETAL.get()).setWeight(5))
-                        .add(LootItem.lootTableItem(NtmItems.CRYSTAL_GOLD.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 4))))
-                        .add(LootItem.lootTableItem(NtmItems.CIRCUIT_VACUUM_TUBE.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(4, 8))))
-                        .add(LootItem.lootTableItem(NtmItems.CIRCUIT_MICROCHIP.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 4))))
-                        .add(LootItem.lootTableItem(NtmItems.LAUNCH_CODE_PIECE.get()).setWeight(5))
-                        .add(LootItem.lootTableItem(NtmItems.GEM_ALEXANDRITE.get()).setWeight(1))
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.COBALT_PICKAXE.get()).setWeight(10)))
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.INGOT_ZIRCONIUM.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 16)))))
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.INGOT_NIOBIUM.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 16)))))
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.INGOT_COBALT.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 16)))))
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.INGOT_BORON.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 16)))))
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.INGOT_STARMETAL.get()).setWeight(5)))
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.CRYSTAL_GOLD.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 4)))))
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.CIRCUIT_VACUUM_TUBE.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(4, 8)))))
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.CIRCUIT_MICROCHIP.get()).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 4)))))
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.LAUNCH_CODE_PIECE.get()).setWeight(5)))
+                        .add(this.applyExplosionDecay(block, LootItem.lootTableItem(NtmItems.GEM_ALEXANDRITE.get()).setWeight(1)))
                         // Original POOL_METEORITE_TREASURE (ItemPoolsSingle.java:112): the discover blueprint booklet
-                        .add(NtmChestLootTableProvider.blueprintFolder(BlueprintFolderItem.Type.DISCOVER).setWeight(1))
+                        .add(this.applyExplosionDecay(block, NtmChestLootTableProvider.blueprintFolder(BlueprintFolderItem.Type.DISCOVER).setWeight(1)))
                 );
     }
 

@@ -7,6 +7,7 @@ import com.hbm.items.tools.ToolAbilityItem;
 import com.hbm.registry.NtmSoundEvents;
 import com.hbm.network.toserver.CompoundTagItemControl;
 import com.hbm.util.TagsUtil;
+import com.hbm.util.i18n.I18nUtil;
 import com.hbm.util.Tuple.Pair;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
@@ -141,13 +142,13 @@ public class ToolAbilityScreen extends Screen {
             tooltipValue = abilitiesHarvest.get(hoverIdxHarvest).ability.getFullName(level);
         } else if (hoverIdxExtraBtn != -1) {
             tooltipValue = switch (hoverIdxExtraBtn) {
-                case 0 -> "Reset all presets";
-                case 1 -> "Delete current preset";
-                case 2 -> "Add new preset";
-                case 3 -> "Select first preset";
-                case 4 -> "Next preset";
-                case 5 -> "Previous preset";
-                case 6 -> "Close window";
+                case 0 -> I18nUtil.resolveKey("tool.ability.preset.reset");
+                case 1 -> I18nUtil.resolveKey("tool.ability.preset.delete");
+                case 2 -> I18nUtil.resolveKey("tool.ability.preset.add");
+                case 3 -> I18nUtil.resolveKey("tool.ability.preset.first");
+                case 4 -> I18nUtil.resolveKey("tool.ability.preset.next");
+                case 5 -> I18nUtil.resolveKey("tool.ability.preset.previous");
+                case 6 -> I18nUtil.resolveKey("tool.ability.preset.close");
                 default -> tooltipValue;
             };
         }

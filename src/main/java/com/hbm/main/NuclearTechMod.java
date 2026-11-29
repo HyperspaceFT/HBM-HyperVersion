@@ -22,6 +22,7 @@ import com.hbm.world.gen.NtmWorldgenCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
@@ -34,7 +35,7 @@ import java.io.File;
 public class NuclearTechMod {
     public static final String MODID = "hbmsntm";
     public static ResourceLocation withDefaultNamespace(String path) { return ResourceLocation.fromNamespaceAndPath(MODID, path); }
-    public static final String VERSION = "198A";
+    public static String version() { return ModList.get().getModContainerById(MODID).orElseThrow().getModInfo().getVersion().toString(); }
     public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
 
     public static ServerProxy proxy;

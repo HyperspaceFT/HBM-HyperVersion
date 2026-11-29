@@ -1,0 +1,19 @@
+# data tags
+[block]
+hbmsntm:ore
+c:ores/iron hbmsntm:ore_iron
+c:ores/iron hbmsntm:ore_iron_deep
+c:ores/iron hbmsntm:x
+
+[damage_type]
+hbmsntm:bypass
+minecraft:is_fire hbmsntm:radiation
+
+[fluid]
+minecraft:water hbmsntm:brine
+
+[item]
+minecraft:logs hbmsntm:pink_log
+
+[worldgen/structure]
+minecraft:on_map #minecraft:village

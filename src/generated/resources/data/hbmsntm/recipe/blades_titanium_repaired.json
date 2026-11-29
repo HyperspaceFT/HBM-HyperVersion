@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbmsntm:blades_titanium"
+    },
+    "P": {
+      "item": "hbmsntm:plate_titanium"
+    }
+  },
+  "pattern": [
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hbmsntm:blades_titanium"
+  }
+}

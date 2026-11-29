@@ -13,8 +13,8 @@ public class HazardModifierFuelRadiation extends HazardModifier {
         this.target = target;
     }
 
-    // The original read Item.getDurabilityForDisplay, which also covers the research reactor fuel plates
-    // (HazardRegistry.java:265-271); only the ZIRNOX rod's depletion is handled here, other stacks keep their level.
+    // The original reads Item.getDurabilityForDisplay; its only users are the ZIRNOX rods (HazardRegistry.java:232-241 at
+    // 9889c8e8f), so only the ZIRNOX rod's depletion is handled here, other stacks keep their level.
     @Override
     public float modify(ItemStack stack, LivingEntity holder, float level) {
         if(!(stack.getItem() instanceof ZirnoxRodItem)) return level;

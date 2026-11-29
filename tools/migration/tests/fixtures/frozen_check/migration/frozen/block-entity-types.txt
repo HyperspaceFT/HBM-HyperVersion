@@ -1,0 +1,4 @@
+# block-entity-types
+[minecraft:item]
+hbmsntm:a
+hbmsntm:b

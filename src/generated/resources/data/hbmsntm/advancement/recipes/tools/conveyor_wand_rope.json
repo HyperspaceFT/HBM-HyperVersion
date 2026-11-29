@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_plant_item": {
+    "has_plant_item_rope": {
       "conditions": {
         "items": [
           {
-            "items": "hbmsntm:plant_item"
+            "items": "hbmsntm:plant_item_rope"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_plant_item"
+      "has_plant_item_rope"
     ]
   ],
   "rewards": {

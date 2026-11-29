@@ -6,6 +6,7 @@ import argparse
 import importlib
 import json
 import re
+import shutil
 import sys
 import tempfile
 import threading
@@ -310,6 +311,282 @@ class DriveTests(unittest.TestCase):
         self.assertIn("check failed", run.sprints[-1]["error"])
 
 
+class DriveMeteorVolumeReportTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name).resolve()
+        saved = {k: getattr(common, k) for k in ("STATE", "RUN", "CLIENTS", "CONFIG_BACKUPS")}
+        common.STATE, common.RUN = self.dir / "state", self.dir / "run"
+        common.CLIENTS, common.CONFIG_BACKUPS = common.STATE / "clients", common.STATE / "config-backups"
+        self.addCleanup(lambda: [setattr(common, k, v) for k, v in saved.items()])
+        saved_jvm = client.jvm_of
+        client.jvm_of = lambda name: []
+        self.addCleanup(setattr, client, "jvm_of", saved_jvm)
+
+    def run_obj(self):
+        run = drive.Run(argparse.Namespace(out=str(self.dir / "run-out"), run="r", argv=None, option=[]))
+        run.capture = dict(drive.DEFAULT_CAPTURE)
+        run.current_lang = run.capture["lang"]
+        return run
+
+    def test_report_writes_evidence_of_any_shape(self):
+        run_dir = self.dir / "rep"
+        run_dir.mkdir()
+        exp = [dict(id="f.none", text="t", verdict="review", detail="", evidence=None),
+               dict(id="f.mixed", text="t", verdict="pass", detail="", evidence=["a.png", 3, None, {"k": 1}]),
+               dict(id="f.str", text="t", verdict="pass", detail="", evidence="one.png")]
+        common.write_json(run_dir / "results.json", dict(
+            run="rep", group="solo", clients=["c"], world=dict(name="w", meteors=dict(
+                c=dict(after_start=dict(enableMeteorStrikes="false", enableMeteorShowers="false")),
+                server=dict(after_start=dict(enableMeteorStrikes="true", enableMeteorShowers="false")))),
+            total_s=1.0, capture={}, failure=None, timings={}, step_stats={},
+            scenarios=[dict(ref="f/a", id="f.a", title="A", duration_s=1.0, error=None, expectations=exp)]))
+        drive.write_report(run_dir)
+        text = (run_dir / "results.md").read_text(encoding="utf-8")
+        self.assertIn('| a.png, 3, null, {"k": 1} |', text)
+        self.assertIn("| one.png |", text)
+        self.assertIn("c off, server NOT off", text)
+        ctx = drive.Context(self.run_obj(), fake_module("f/a", [], None), {"c": None})
+        ctx.review("f.s", "", "shot.png")
+        self.assertEqual(ctx.verdicts["f.s"]["evidence"], ["shot.png"])
+
+    def test_volume_is_set_back_after_the_scenario_before_the_modifier_release(self):
+        ch = drive.Channel("c", self.dir / "c")
+        ex = FakeExecutor(self.dir / "c", lambda spec: dict(status="ok", old="0.75") if spec["op"] == "option" else dict(status="ok"))
+        ex.start()
+        self.addCleanup(setattr, ex, "stop", True)
+
+        def body(ctx):
+            ctx.volume(0)
+            ctx.volume(0.5)
+            ctx.check("f.one", True)
+        drive.run_scenarios(self.run_obj(), [fake_module("f/a", ["one"], body)], {"c": ch})
+        ops = [s for s in ex.seen if s["op"] in ("option", "mod")]
+        self.assertEqual(ops[:4], [dict(op="option", sound="master", value=0.0), dict(op="option", sound="master", value=0.5),
+                                   dict(op="option", sound="master", value=0.75), dict(op="mod", shift=False, control=False, alt=False)])
+
+    def test_client_meteors_off_restores_a_leftover_and_checks_after_hello(self):
+        config_dir = common.CLIENTS / "acc_a" / "config"
+        config_dir.mkdir(parents=True)
+        original = b"[explosion]\n\tenableMeteorStrikes = true\n\tenableMeteorShowers = true\n"
+        (config_dir / common.COMMON_CONFIG).write_bytes(original)
+        # a run that died left its backup and the rewritten file behind
+        common.backup_config("acc_a", config_dir)
+        common.write_meteors_off(config_dir / common.COMMON_CONFIG)
+        record = drive.client_meteors_off("acc_a")
+        self.assertTrue(record["leftover_restored"]["ok"])
+        self.assertEqual(record["before"], {"enableMeteorStrikes": "true", "enableMeteorShowers": "true"})
+        run = self.run_obj()
+        run.meteors["acc_a"] = record
+        drive.check_client_meteors(run, "acc_a")
+        self.assertTrue(common.meteors_off(run.meteors["acc_a"]["after_start"]))
+        self.assertTrue(common.restore_config("acc_a")["ok"])
+        self.assertEqual((config_dir / common.COMMON_CONFIG).read_bytes(), original)
+        with self.assertRaises(drive.ClientGone):
+            drive.check_client_meteors(run, "acc_a")
+        # a file without the switch lines stops the start and leaves nothing pending
+        (config_dir / common.COMMON_CONFIG).write_bytes(b"[explosion]\n")
+        with self.assertRaises(drive.ClientGone):
+            drive.client_meteors_off("acc_a")
+        self.assertFalse((common.CONFIG_BACKUPS / "acc_a.json").exists())
+        self.assertEqual((config_dir / common.COMMON_CONFIG).read_bytes(), b"[explosion]\n")
+
+    def test_allowed_meteors_leave_the_client_config_as_it_is(self):
+        config_dir = common.CLIENTS / "acc_a" / "config"
+        config_dir.mkdir(parents=True)
+        original = b"[explosion]\n\tenableMeteorStrikes = true\n\tenableMeteorShowers = true\n"
+        (config_dir / common.COMMON_CONFIG).write_bytes(original)
+        record = drive.client_meteors_off("acc_a", allow=True)
+        self.assertTrue(record["allowed"])
+        self.assertEqual(record["before"], {"enableMeteorStrikes": "true", "enableMeteorShowers": "true"})
+        self.assertEqual((config_dir / common.COMMON_CONFIG).read_bytes(), original)
+        self.assertFalse((common.CONFIG_BACKUPS / "acc_a.json").exists())
+        run = self.run_obj()
+        run.meteors["acc_a"] = record
+        drive.check_client_meteors(run, "acc_a")     # on after the start is no failure when allowed
+        self.assertEqual(run.meteors["acc_a"]["after_start"], record["before"])
+        run_dir = self.dir / "rep-allowed"
+        run_dir.mkdir()
+        common.write_json(run_dir / "results.json", dict(
+            run="rep", group="solo", clients=["acc_a"], world=dict(name="w", meteors=run.meteors), total_s=1.0, capture={},
+            failure=None, timings={}, step_stats={}, scenarios=[]))
+        drive.write_report(run_dir)
+        self.assertIn("acc_a allowed", (run_dir / "results.md").read_text(encoding="utf-8"))
+        # nothing is backed up for an allowed start, so nothing is pending for it
+        self.assertIsNone(common.restore_config("acc_a"))
+
+    def test_the_mp_run_passes_allow_meteors_on_to_the_server_start(self):
+        calls = []
+        saved = drive.tool
+        drive.tool = lambda script, *argv: calls.append((script, argv)) or 1
+        self.addCleanup(setattr, drive, "tool", saved)
+        for allow in (True, False):
+            args = argparse.Namespace(scenarios=[], out=str(self.dir / ("mp-%s" % allow)), run="r", argv=None, option=[], window="854x480",
+                                      gui_scale=2, lang="zh_cn", fov=70, group="mp", tag="t", players=["a", "b"], allow_meteors=allow)
+            self.assertEqual(drive.cmd_run(args), 1)
+        self.assertEqual([("--allow-meteors" in argv) for script, argv in calls if script == "server.py"], [True, False])
+
+    def test_a_vanished_client_directory_does_not_stop_the_next_start(self):
+        client_dir = common.CLIENTS / "acc_a"
+        config_dir = client_dir / "config"
+        config_dir.mkdir(parents=True)
+        (config_dir / common.COMMON_CONFIG).write_bytes(b"[explosion]\n\tenableMeteorStrikes = true\n\tenableMeteorShowers = true\n")
+        common.backup_config("acc_a", config_dir)
+        common.write_meteors_off(config_dir / common.COMMON_CONFIG)
+        shutil.rmtree(client_dir)                    # killed run, then client.py clean
+        record = drive.client_meteors_off("acc_a")
+        self.assertTrue(record["leftover_restored"]["ok"])
+        self.assertTrue(common.meteors_off(record["written"]))
+        self.assertTrue(common.restore_config("acc_a")["ok"])
+
+    def test_a_backup_that_cannot_be_read_is_a_client_gone_naming_the_marker(self):
+        config_dir = common.CLIENTS / "acc_a" / "config"
+        config_dir.mkdir(parents=True)
+        (config_dir / common.COMMON_CONFIG).write_bytes(b"[explosion]\n\tenableMeteorStrikes = true\n\tenableMeteorShowers = true\n")
+        pending = common.backup_config("acc_a", config_dir)
+        common.write_meteors_off(config_dir / common.COMMON_CONFIG)
+        shutil.rmtree(pending["backup"])
+        with self.assertRaises(drive.ClientGone) as caught:
+            drive.client_meteors_off("acc_a")
+        self.assertIn("acc_a.json", str(caught.exception))
+
+    def patched(self, obj, **values):
+        for key, value in values.items():
+            self.addCleanup(setattr, obj, key, getattr(obj, key))
+            setattr(obj, key, value)
+
+    def test_a_client_name_that_leaves_the_checkout_writes_nothing(self):
+        run = self.run_obj()
+        common.CONFIG_BACKUPS.mkdir(parents=True)
+
+        def snapshot():
+            return sorted(p.relative_to(self.dir).as_posix() for p in self.dir.rglob("*"))
+        before = snapshot()
+        for name in ("../../../../run", "../evil", "ab", "a b"):
+            with self.assertRaises(drive.ClientGone):
+                drive.client_meteors_off(name)
+            with self.assertRaises(drive.ClientGone):
+                drive.start_client(run, name, dict(drive.DEFAULT_CAPTURE))
+            with self.assertRaises(SystemExit):
+                common.backup_config(name, common.CLIENTS / "acc_a" / "config")
+            with self.assertRaises(SystemExit):
+                common.restore_config(name)
+        self.assertEqual(snapshot(), before)
+
+    def mp_run(self, join, stop_client, players=("alice", "bob")):
+        stopped, calls = [], []
+        self.patched(common, SESSION=common.STATE / "server-session.json")
+        common.write_json(common.SESSION, dict(meteors=dict(after_start=dict(enableMeteorStrikes="false", enableMeteorShowers="false"))))
+        self.patched(drive, join=join, tool=lambda script, *argv: calls.append((script, argv)) or 0,
+                     stop_client=lambda name, channel: stopped.append(name) or stop_client(name, channel))
+        args = argparse.Namespace(scenarios=[], out=str(self.dir / "mp"), run="r", argv=None, option=[], window="854x480", gui_scale=2,
+                                  lang="zh_cn", fov=70, group="mp", tag="t", players=list(players), allow_meteors=False, timeout=1)
+        return drive.cmd_run(args), stopped, calls, json.loads((self.dir / "mp" / "results.json").read_text(encoding="utf-8"))
+
+    def test_teardown_leaves_a_client_alone_whose_start_was_refused(self):
+        def join(run, name, channels, old=None):
+            if name == "bob":
+                raise drive.ClientGone("bob is already running")
+            channels[name] = types.SimpleNamespace(log=[])
+            return 1.0
+        code, stopped, calls, data = self.mp_run(join, lambda name, channel: dict(ok=True, mismatched=[]))
+        self.assertEqual(code, 1)
+        self.assertEqual(stopped, ["alice"])
+        self.assertEqual(data["clients"], ["alice"])
+        self.assertIn("bob is already running", data["failure"])
+        self.assertIn(("server.py", ("stop",)), calls)
+
+    def test_a_client_that_started_and_then_failed_is_torn_down(self):
+        def join(run, name, channels, old=None):
+            channels[name] = types.SimpleNamespace(log=[])
+            if name == "bob":
+                raise drive.ClientGone("bob did not reach the world")
+            return 1.0
+        code, stopped, calls, data = self.mp_run(join, lambda name, channel: dict(ok=True, mismatched=[]))
+        self.assertEqual(code, 1)
+        self.assertEqual(stopped, ["alice", "bob"])
+        self.assertEqual(data["clients"], ["alice", "bob"])
+
+    def test_a_name_given_twice_is_torn_down_once(self):
+        def join(run, name, channels, old=None):
+            if name in channels:
+                raise drive.ClientGone("%s is already running" % name)
+            channels[name] = types.SimpleNamespace(log=[])
+            return 1.0
+        code, stopped, calls, data = self.mp_run(join, lambda name, channel: dict(ok=True, mismatched=[]), players=("alice", "alice"))
+        self.assertEqual(code, 1)
+        self.assertEqual(stopped, ["alice"])
+        self.assertEqual(data["clients"], ["alice"])
+
+    def test_a_config_write_that_fails_after_the_backup_is_put_back_at_once(self):
+        config_dir = common.CLIENTS / "acc_a" / "config"
+        config_dir.mkdir(parents=True)
+        original = b"[explosion]\n\tenableMeteorStrikes = true\n\tenableMeteorShowers = true\n"
+        (config_dir / common.COMMON_CONFIG).write_bytes(original)
+
+        def half_written(path):
+            Path(path).write_bytes(b"[explosion]\n\tenableMeteorStrikes = fa")
+            raise OSError("disk full")
+        self.patched(common, write_meteors_off=half_written)
+        with self.assertRaises(drive.ClientGone):
+            drive.client_meteors_off("acc_a")
+        self.assertEqual((config_dir / common.COMMON_CONFIG).read_bytes(), original)
+        self.assertFalse((common.CONFIG_BACKUPS / "acc_a.json").exists())
+
+    def test_a_failed_start_whose_restore_raises_is_still_the_start_failure(self):
+        run = self.run_obj()
+        self.patched(drive, client_meteors_off=lambda name, allow=False: {}, tool=lambda script, *argv: 1)
+
+        def refuse(name):
+            raise SystemExit("refusing to restore over a link")
+        self.patched(common, restore_config=refuse)
+        with self.assertRaises(drive.ClientGone):
+            drive.start_client(run, "acc_a", dict(drive.DEFAULT_CAPTURE))
+        self.assertFalse(run.meteors["acc_a"]["restored"]["ok"])
+        self.assertIn("refusing", run.meteors["acc_a"]["restored"]["note"])
+
+    def test_a_failing_restore_does_not_skip_the_rest_of_the_teardown(self):
+        def join(run, name, channels, old=None):
+            channels[name] = types.SimpleNamespace(log=[])
+            return 1.0
+
+        def stop_client(name, channel):
+            raise OSError("disk gone")
+        code, stopped, calls, data = self.mp_run(join, stop_client)
+        self.assertEqual(code, 1)
+        self.assertEqual(stopped, ["alice", "bob"])
+        self.assertEqual(data["failure"].count("teardown failed: disk gone"), 2)
+        self.assertIn(("server.py", ("stop",)), calls)
+        self.assertIn(("server.py", ("delete-world", "--tag", "t")), calls)
+
+    def test_a_restore_that_raises_is_a_failed_report_not_an_exception(self):
+        config_dir = common.CLIENTS / "acc_a" / "config"
+        config_dir.mkdir(parents=True)
+        (config_dir / common.COMMON_CONFIG).write_bytes(b"[explosion]\n\tenableMeteorStrikes = true\n\tenableMeteorShowers = true\n")
+        common.backup_config("acc_a", config_dir)
+        (common.CONFIG_BACKUPS / "acc_a.json").write_text("{damaged", encoding="utf-8")
+        report = drive.stop_client("acc_a", None)
+        self.assertFalse(report["ok"])
+        self.assertIn("config restore failed", report["note"])
+        # a restore that refuses (a link in the way) fails the same way and the backup stays pending
+        common.backup_config("acc_a", config_dir)
+        target = config_dir / common.COMMON_CONFIG
+        target.unlink()
+        target.symlink_to(self.dir / "elsewhere")
+        report = drive.stop_client("acc_a", None)
+        self.assertFalse(report["ok"])
+        self.assertIn("refusing", report["note"])
+        self.assertTrue((common.CONFIG_BACKUPS / "acc_a.json").is_file())
+
+    def test_hello_runs_the_after_hello_check(self):
+        calls = []
+        ch = drive.Channel("c", self.dir / "c", after_hello=lambda: calls.append(1))
+        common.write_json(self.dir / "c" / "hello.json", dict(mod="hbmaccept"))
+        self.assertEqual(ch.hello(2)["mod"], "hbmaccept")
+        self.assertEqual(calls, [1])
+
+
 class ReadingTests(unittest.TestCase):
     def test_snbt_values_tanks_and_power(self):
         lib = importlib.import_module("_lib")
@@ -480,6 +757,12 @@ def shaped(result, key):
 
 
 class ClosureTests(unittest.TestCase):
+    def test_mod_jar_is_the_one_gradle_properties_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder)
+            (repo / "gradle.properties").write_text("# mod_version=0\nmod_id=mod\nmod_version = 2.5\n", encoding="utf-8")
+            self.assertEqual(repo / "build" / "libs" / "mod-2.5.jar", closure.mod_jar(repo))
+
     def test_ingredients_tags_and_meta(self):
         tags = {"c:ingots/x": ["hbmsntm:ingot_x", "#c:ingots/y"], "c:ingots/y": ["hbmsntm:ingot_y", "#c:ingots/x"]}
         self.assertEqual(closure.resolve_tag(tags, "c:ingots/x"), {"hbmsntm:ingot_x", "hbmsntm:ingot_y"})
@@ -839,6 +1122,112 @@ class StationTests(unittest.TestCase):
         for s in module.STATIONS:
             self.assertLessEqual(len(s["short"]), 3)
             self.assertTrue(all(len(line) <= 15 for line in s["short"]))
+
+
+class StationsBuildTests(unittest.TestCase):
+    """stations.cmd_build writes the meteor records and the config restore into stations.json; a restore that does not match fails it."""
+
+    def build(self, restored, refused=False, option=(), sound=False, **extra):
+        self.stopped = []
+        self.run_options = []
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        out = Path(tmp.name)
+        module = types.SimpleNamespace(REF="s/x", SCENARIO=dict(id="s.x", feature="s", station=True),
+                                       STATIONS=[dict(id="s.one", short=["S"], todo="t", expect="e", sound=sound, build=lambda ctx, x, z: None)])
+        channel = types.SimpleNamespace(hello=lambda timeout: {})
+        saved = {k: getattr(drive, k) for k in ("load", "start_client", "stop_client", "Context")}
+        saved_stations = {k: getattr(stations, k) for k in ("build_station", "reset_check")}
+        self.addCleanup(lambda: [setattr(drive, k, v) for k, v in saved.items()])
+        self.addCleanup(lambda: [setattr(stations, k, v) for k, v in saved_stations.items()])
+        drive.load = lambda ref: module
+
+        def start_client(run, name, capture, server=None):
+            self.run_options.append(list(run.args.option))
+            if refused:
+                raise drive.ClientGone("%s is already running" % name)
+            run.meteors[name] = dict(allowed=False, written=dict(enableMeteorStrikes="false", enableMeteorShowers="false"))
+            return channel
+        drive.start_client = start_client
+        drive.stop_client = lambda name, ch: self.stopped.append(name) or restored
+        drive.Context = lambda run, mod, channels: types.SimpleNamespace(
+            step=lambda kind, **kw: dict(status="ok", messages=[dict(text='"S0" "S1"  clone ')]))
+        stations.build_station = lambda ctx, number, station, dy: dict(
+            number=number, id=station["id"], sign=[0, 0, 0], reset_block=[0, 0, 0], todo="t", expect="e", sound=bool(station.get("sound")))
+        stations.reset_check = lambda ctx, r: dict(same_as_template=True)
+        args = argparse.Namespace(scenarios=["s/x"], run="r", out=str(out), client="nosuchclient", world="accept-nosuchworld",
+                                  argv=None, lang="zh_cn", timeout=1, option=list(option), **extra)
+        code = stations.cmd_build(args)
+        self.out = out
+        return code, json.loads((out / "stations.json").read_text(encoding="utf-8"))
+
+    def test_the_restore_report_and_the_meteors_are_recorded(self):
+        report = dict(ok=True, backup="b", restored=["hbmsntm-common.toml"], removed=[], mismatched=[])
+        code, data = self.build(report)
+        self.assertEqual(code, 0)
+        self.assertEqual(data["meteors"]["nosuchclient"]["restored"], report)
+        self.assertEqual(data["meteors"]["nosuchclient"]["allowed"], False)
+        self.assertIsNone(data["failure"])
+
+    def test_option_is_passed_on_to_the_client_start(self):
+        report = dict(ok=True, backup="b", restored=[], removed=[], mismatched=[])
+        self.build(report, option=["soundCategory_master:1.0", "fov:0.5"])
+        self.assertEqual(self.run_options, [["soundCategory_master:1.0", "fov:0.5"]])
+        self.build(report)
+        self.assertEqual(self.run_options, [[]])
+
+    def test_the_option_flag_is_on_the_command_line(self):
+        seen = []
+        saved = stations.cmd_build
+        stations.cmd_build = lambda args: seen.append(args) or 0
+        self.addCleanup(setattr, stations, "cmd_build", saved)
+        self.assertEqual(stations.main(["build", "--run", "r", "--option", "soundCategory_master:1.0", "--option", "fov:0.5", "s/x"]), 0)
+        self.assertEqual(stations.main(["build", "--run", "r", "s/x"]), 0)
+        self.assertEqual([a.option for a in seen], [["soundCategory_master:1.0", "fov:0.5"], []])
+
+    def test_a_sound_station_row_asks_for_the_master_volume_and_the_intro_says_how_to_unmute(self):
+        report = dict(ok=True, backup="b", restored=[], removed=[], mismatched=[])
+        self.build(report, sound=True)
+        text = (self.out / "STATIONS.md").read_text(encoding="utf-8")
+        self.assertIn("soundCategory_master:1.0", text)
+        row = next(l for l in text.splitlines() if l.startswith("| S1 "))
+        self.assertIn(stations.SOUND_NOTE, row)
+        self.build(report)
+        row = next(l for l in (self.out / "STATIONS.md").read_text(encoding="utf-8").splitlines() if l.startswith("| S1 "))
+        self.assertNotIn(stations.SOUND_NOTE, row)
+
+    def test_the_opening_is_one_route_for_the_users_own_instance(self):
+        report = dict(ok=True, backup="b", restored=[], removed=[], mismatched=[])
+        self.build(report)
+        text = (self.out / "STATIONS.md").read_text(encoding="utf-8")
+        opening = text.split("| \u7ad9\u70b9 |")[0]
+        self.assertIn(stations.JAR, opening)
+        self.assertIn(stations.JAR_SHA256, opening)
+        self.assertIn("8bb4c4291baa9296a7c056b7bece403e48596dffba442877e9b7e4ae5349ae8b", opening)
+        for needle in ("JEI", "\u7b80\u4f53\u4e2d\u6587", "soundCategory_master", "soundCategory_block", "enableMeteorStrikes", "config/hbmsntm-common.toml"):
+            self.assertIn(needle, opening)
+        self.assertIn("client.py start <\u540d\u5b57> --world accept-nosuchworld --lang zh_cn --option soundCategory_master:1.0", opening)
+
+    def test_the_jar_and_its_hash_can_be_replaced_for_a_later_batch(self):
+        self.build(dict(ok=True, backup="b", restored=[], removed=[], mismatched=[]), jar="build/x/other.jar", jar_sha256="ab" * 32)
+        opening = (self.out / "STATIONS.md").read_text(encoding="utf-8")
+        self.assertIn("build/x/other.jar", opening)
+        self.assertIn("ab" * 32, opening)
+        self.assertNotIn(stations.JAR_SHA256, opening)
+
+    def test_a_refused_start_stops_and_restores_nothing(self):
+        code, data = self.build(dict(ok=True, backup="b", restored=[], removed=[], mismatched=[]), refused=True)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.stopped, [])
+        self.assertIn("already running", data["failure"])
+        self.assertNotIn("nosuchclient", data["meteors"])
+
+    def test_a_restore_that_does_not_match_fails_the_build(self):
+        code, data = self.build(dict(ok=False, backup="b", restored=[], removed=[], mismatched=["hbmsntm-common.toml"]))
+        self.assertEqual(code, 1)
+        self.assertFalse(data["reload_ok"])
+        self.assertIn("config not restored", data["failure"])
+        self.assertIn("hbmsntm-common.toml", data["failure"])
 
 
 if __name__ == "__main__":

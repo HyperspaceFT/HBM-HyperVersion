@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    [
+      {
+        "item": "hbmsntm:powder_ash_wood"
+      },
+      {
+        "item": "hbmsntm:powder_ash_coal"
+      },
+      {
+        "item": "hbmsntm:powder_ash_misc"
+      }
+    ],
+    {
+      "item": "hbmsntm:powder_fire"
+    },
+    {
+      "item": "hbmsntm:niter"
+    },
+    {
+      "item": "hbmsntm:sulfur"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "hbmsntm:powder_fertilizer"
+  }
+}

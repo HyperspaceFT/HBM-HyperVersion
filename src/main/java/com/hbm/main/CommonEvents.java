@@ -1,6 +1,7 @@
 package com.hbm.main;
 
 import com.hbm.items.tools.ConveyorWandItem;
+import com.hbm.items.tools.FertilizerItem;
 import com.hbm.items.tools.SettingsToolItem;
 import com.hbm.blockentity.bomb.LaunchPadBaseBlockEntity;
 import com.hbm.blockentity.machine.MachineRadarBlockEntity;
@@ -27,12 +28,15 @@ import com.hbm.inventory.recipes.GasCentrifugeRecipes;
 import com.hbm.inventory.recipes.loader.SerializableRecipe;
 import com.hbm.inventory.screens.*;
 import com.hbm.items.IEquipReceiver;
+import com.hbm.items.NtmItems;
 import com.hbm.items.weapon.sedna.GunBaseNTItem;
 import com.hbm.saveddata.satellite.XSatelliteRegistry;
 import com.hbm.util.ArmorUtil;
 import com.hbm.util.DamageResistanceHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -49,6 +53,7 @@ import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
@@ -103,6 +108,16 @@ public class CommonEvents {
 
             MachineRadarBlockEntity.registerEntityClasses();
             MachineRadarBlockEntity.registerConverters();
+
+            // Original DispenserBehaviorHandler.java:54-74: fertilizes in front of the dispenser, the failure click when nothing grew
+            DispenserBlock.registerBehavior(NtmItems.POWDER_FERTILIZER, new OptionalDispenseItemBehavior() {
+                @Override
+                protected ItemStack execute(BlockSource source, ItemStack stack) {
+                    BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                    this.setSuccess(FertilizerItem.useFertilizer(stack, source.level(), pos));
+                    return stack;
+                }
+            });
         });
     }
 

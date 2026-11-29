@@ -63,6 +63,10 @@ MANIFEST_DEFAULTS = {"compare": False, "records": [], "optional_records": [], "n
                      "deleted": [], "deleted_earlier": [], "optional": [], "carried": {}, "groups": {}, "gametests_new": [],
                      "gametests_changed": {}, "status_changes": [], "language_keys_removed": False, "scope": "", "evidence": "", "gametest_note": "",
                      "radiation_note": "", "meltdown_note": ""}
+# README "版本与工作单元的命名": goal33f style until 1.0.0, v1.1a and v1.0.0-close style, sync-<original short hash>.
+BATCH_NAME = re.compile(r"[a-z][a-z0-9]*|v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))?(?:[a-z]|-close)?|sync-[0-9a-f]{7,40}")
+RESERVED_BATCH_NAMES = {"releases", "accept", "datagen", "localization", "sync", "masterlist", "logs", "publication", "retired", "verifier"}
+RELEASE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 MANIFEST_REQUIRED = ("batch", "previous", "task_book", "source_head", "start_head", "snapshot")
 
 
@@ -174,10 +178,24 @@ def jar_name(root: Path) -> str:
     return f"{properties['mod_id'].strip()}-{properties['mod_version'].strip()}.jar"
 
 
+def check_batch_name(name: str) -> None:
+    """A batch name is a file-name part (manifest, data files, work and release directories) and the package name suffix."""
+    if not isinstance(name, str) or not BATCH_NAME.fullmatch(name):
+        raise MigrationError(f"Batch names are goal33f style (lower-case letters and digits), v1.1a style (v<major>.<minor>[.<patch>][a-z|-close]) "
+                             f"or sync-<original commit hash, 7-40 hex digits>: {name!r}")
+    if name in RESERVED_BATCH_NAMES:
+        raise MigrationError(f"{name!r} is a directory name the migration tools use under build/migration/ (or the prefix of sync-<hash>), not a batch name")
+
+
+def check_release_name(name: str) -> None:
+    """The name of an earlier release directory, which may be older than the batch-name rules: only a plain directory name."""
+    if not isinstance(name, str) or not RELEASE_NAME.fullmatch(name):
+        raise MigrationError(f"A release name is a plain directory name under build/migration/releases/: {name!r}")
+
+
 class Batch:
     def __init__(self, root: Path, source: Path, name: str, manifest: Path | None = None, work_dir: Path | None = None):
-        if not re.fullmatch(r"[a-z][a-z0-9]*", name):
-            raise MigrationError(f"Batch names are lower-case letters and digits: {name!r}")
+        check_batch_name(name)
         self.root, self.source, self.name = root.resolve(), source.resolve(), name
         self.manifest_path = (manifest or self.root / f"migration/{name}-batch.toml").resolve()
         self.manifest = load_manifest(self.manifest_path, name)
@@ -189,11 +207,22 @@ class Batch:
         self.release = self.releases / name
         self.release_name = f"{self.jar.stem}-{name}.jar"
         previous = self.manifest["previous"]
-        self.previous_jar = self.releases / previous / f"{self.jar.stem}-{previous}.jar"
-        self.previous_receipt = self.previous_jar.with_name("release.json")
-        self.previous_sums = self.previous_jar.with_name("SHA256SUMS.txt")
-        self.record_pattern = re.compile(rf"migration/({re.escape(name)}-[^/]+|{re.escape(name.upper())}(-[^/]+)?\.md)")
+        check_release_name(previous)
+        self.previous_release = self.releases / previous
+        self.previous_receipt = self.previous_release / "release.json"
+        self.previous_sums = self.previous_release / "SHA256SUMS.txt"
+        # A name that another batch's name starts with (v1.0.1 and v1.0.1-close) must not claim that batch's files.
+        lower, upper = ("", "") if name.endswith("-close") else ("(?!close-)", "(?!CLOSE[-.])")
+        self.record_pattern = re.compile(rf"migration/({re.escape(name)}-{lower}[^/]+|{re.escape(name.upper())}(-{upper}[^/]+)?\.md)")
         self.ownership_record = f"migration/{name}-resource-ownership.json"
+
+    @property
+    def previous_jar(self) -> Path:
+        """The previous package's JAR as it was released: its name carries the mod_version of that time, not the current one."""
+        jars = sorted(self.previous_release.glob("*.jar"))
+        if len(jars) != 1:
+            raise MigrationError(f"Previous release file missing: {self.rel(self.previous_release)} holds {len(jars)} JARs, expected one")
+        return jars[0]
 
     def rel(self, path: Path) -> str:
         path = path.resolve()
@@ -235,7 +264,7 @@ def delivered_tree(batch: Batch, receipt: dict) -> dict:
 
 
 def previous_release_state(batch: Batch) -> tuple[dict, dict]:
-    for path in (batch.previous_jar, batch.previous_receipt, batch.previous_sums):
+    for path in (batch.previous_receipt, batch.previous_sums, batch.previous_jar):
         if not path.is_file():
             raise MigrationError(f"Previous release file missing: {batch.rel(path)}")
     receipt = read_json(batch.previous_receipt)
@@ -460,7 +489,7 @@ def chain_steps(batch: Batch, tools_changed: bool) -> list[tuple[str, str, list[
         command = python + [str(TOOLS / "migration.py"), "--source", str(batch.source), "--target", str(batch.root), *arguments[name]]
         steps.append((name, log, command + (["--output", str(batch.final / output)] if output else []), "records"))
     # README "批次验证链" item 2: the frozen-name lists of migration/frozen/, in the records segment after the GameTests.
-    steps.append(("frozen", "frozen-check.log", python + [str(TOOLS / "frozen_check.py"), "--root", str(batch.root)], "records"))
+    steps.append(("frozen", "frozen-check.log", python + [str(TOOLS / "frozen_check.py"), "--root", str(batch.root), "--gametest-log", str(batch.final / "gametest.log")], "records"))
     for suite, extra in EVERGREEN_SUITES:
         steps.append((suite, f"suite-{suite}.log", python + [str(TOOLS / f"{suite}.py"), *extra], "suite"))
     if tools_changed:
@@ -969,13 +998,17 @@ def cmd_package(batch: Batch, check: bool, gametest_log: str | None) -> int:
 def cmd_verify_delivery(batch: Batch) -> int:
     """What a planner checks before the next batch starts; lists every path changed after the package."""
     root, problems = batch.root, []
-    files = {name: batch.release / name for name in (batch.release_name, "SHA256SUMS.txt", "release.json")}
+    files = {name: batch.release / name for name in ("SHA256SUMS.txt", "release.json")}
     missing = sorted(name for name, path in files.items() if not path.is_file())
     if missing:
         raise MigrationError(f"{batch.name} is not packaged: {batch.rel(batch.release)} lacks {missing}")
     receipt = read_json(files["release.json"])
-    digest = sha(files[batch.release_name])
-    if not (digest == receipt["sha256"] and files["SHA256SUMS.txt"].read_bytes() == f"{digest}  {batch.release_name}\n".encode("ascii")):
+    delivered_name = receipt["file"]
+    files[delivered_name] = batch.release / delivered_name
+    if not files[delivered_name].is_file():
+        raise MigrationError(f"{batch.name} is not packaged: {batch.rel(batch.release)} lacks {[delivered_name]}")
+    digest = sha(files[delivered_name])
+    if not (digest == receipt["sha256"] and files["SHA256SUMS.txt"].read_bytes() == f"{digest}  {delivered_name}\n".encode("ascii")):
         problems.append("the release JAR, release.json and SHA256SUMS.txt disagree")
     state = repository_state(batch)
     if state["target_head"] != receipt["target_head_at_packaging"]:
@@ -983,8 +1016,8 @@ def cmd_verify_delivery(batch: Batch) -> int:
     if state["source_head"] != receipt["source_commit"] or state["source_status"]:
         problems.append(f"the original is at {state['source_head']}{' and dirty' if state['source_status'] else ''}, the package was made against {receipt['source_commit']}")
     for path in batch.manifest["names_package"]:
-        if not (root / path).is_file() or batch.release_name not in (root / path).read_text(encoding="utf-8-sig", errors="replace"):
-            problems.append(f"{path} does not name {batch.release_name}")
+        if not (root / path).is_file() or delivered_name not in (root / path).read_text(encoding="utf-8-sig", errors="replace"):
+            problems.append(f"{path} does not name {delivered_name}")
     task_book = root / batch.manifest["task_book"]
     if not task_book.is_file() or "交付记录" not in task_book.read_text(encoding="utf-8-sig", errors="replace"):
         problems.append(f"{batch.manifest['task_book']} has no 交付记录 section")
@@ -1010,7 +1043,7 @@ def main(argv: list[str] | None = None) -> int:
     parsers = {}
     for name, text in commands.items():
         parsers[name] = sub.add_parser(name, help=text)
-        parsers[name].add_argument("--batch", required=True, help="Batch name, e.g. goal30c")
+        parsers[name].add_argument("--batch", required=True, help="Batch name, e.g. goal30c, v1.1a, sync-9889c8e8f or v1.0.0-close")
         parsers[name].add_argument("--manifest", type=Path, help="Default: TARGET/migration/<batch>-batch.toml")
         parsers[name].add_argument("--work-dir", type=Path, help="Default: TARGET/build/migration/<batch>; chain and compare need it under TARGET/build/migration")
     parsers["freeze"].add_argument("--dry", action="store_true", help="Print the start report and write nothing")

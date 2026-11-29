@@ -1,4 +1,5 @@
-# Budget inputs for the Goal 32 master list. Numbers given by the task book (GOAL32G.md:15,69;
+# Budget inputs for the Goal 33 master list (the budget tables keep Goal 32's structure: eleven stages, the dedicated-server session table, the 12 stations).
+# The numbers below are Goal 32's measurements and estimates unless a line says Goal 33. Given by the Goal 32 task books: Numbers given by the task book (GOAL32G.md:15,69;
 # GOAL32E.md:126-134; GOAL32F.md:144-150,276-291) and prose for the budget, session and
 # authorization sections. Per-scenario times are read from results.json by the generator.
 
@@ -7,9 +8,18 @@ solo_start_s = 15            # client start to executor, GOAL32E.md:136 ("约 14
 mp_session_overhead_s = 55   # 32F final runs: wall minus scenario time 45.7 (mpn-35) .. 60.6 (mpm-7) s
 mp_final_walls = [146, 183, 183, 170, 186, 490, 182, 608, 385]
 mp_scenario_only_s = 1700
-stations_count = 13
-stations_measured = "13 站（站 S1–S13）加出生点前的 S0 牌子（单人超平坦世界）；搭建、存档、重开与探针一次 144.4 s（g32u-stations，13 站探针与复位都过）；人走一遍按 solo-report 估计 29.5 分钟（每站 1.5–4 分钟）加沿 190 格走路约 1 分钟，约 30.5 分钟，没有实测；S0 牌子不另占时间；两人清单（migration/goal32u-two-person.md）用户一侧约 10 分钟，没有实测；用户一侧合计约 40.5 分钟"
-stations_measured_note = "站数排得进 25 站；13 站约 30.5 分钟，比 30 分钟约超 0.5 分钟。用户 2026-11-18 定（缺口账 G-49）：13 站照走，两人清单另坐一次（约 10 分钟），不计进站点的 30 分钟"
+stations_count = 12
+stations_measured = "{count} 站（站 S1–S12）加出生点前的 S0 牌子（单人超平坦世界）。Goal 32 的数：搭建、存档、重开与探针一次 144.4 s（g32u-stations，13 站探针与复位都过；站 S13 在补修里砍掉）。人走一遍：各站 {per_station} 分钟，合计 {sum_min} 分钟，加沿站点世界走路约 {walk_min} 分钟，约 {total_min} 分钟；Goal 33 统一验收用户实测 15 分钟（2026-11-28 22:00–22:15，在 Windows 上自己的实例里用被验的 JAR 走，一次走完）。Goal 33 没有净增站点内容：粉碎机站（S3）只是文字改成每轮两声、吊车站（S12）的模板挪到 256 格之外、JEI 拖放高亮并进 S6，都是替换。两人清单（migration/goal33g-two-person.md）用户一侧约 {two_min} 分钟（开关声 2、拥堵爆炸声 3、AZ-5 警报 2、ZIRNOX 碎片 4），Goal 33 统一验收用户实测约 9 分钟（2026-11-28 22:27–22:36）；用户一侧合计约 {all_min} 分钟"
+stations_measured_note = "站数排得进 25 站；{count} 站约 {total_min} 分钟，对 {limit_min} 分钟：{fit}（补修清单的取舍表，用户 2026-11-26 定：本 Goal 走 12 站，砍掉站 S13，JEI 拖放高亮并进 S6）。Goal 32 用户 2026-11-18 定（缺口账 G-49）、Goal 33 决定 12 沿用：两人清单另坐一次，不计进站点的 30 分钟；这次请统一验收会话记下起止时间。用户在自己的实例里走站点世界：把世界解压进 `saves`，模组只放被验的 JAR 与 JEI，语言选简体中文，主音量与“方块”音量不为 0（声音站 S1、S3、S5、S7、S10、S11 听不到时先查这两项），`config/hbmsntm-common.toml` 里把 `enableMeteorStrikes` 关掉（开发客户端是工具替它关的，自己的实例默认开着，站被砸了就按复位按钮）；备选是开发客户端：`client.py start <名字> --world <世界名> --lang zh_cn --option soundCategory_master:1.0`"
+station_walk_min = 1         # walking along the station world
+station_extra_min = 0        # no station has an extra step: the plushie squeak volume is read by bobbleheads-plushies.plushie-squeak-volume (0.25)
+stations_limit_min = 30
+two_person_min = 11          # migration/goal33g-two-person.md: switch 2, cram 3, AZ-5 2, ZIRNOX debris 4
+opening_min = 10
+review_min = 45               # unmeasured reserve; Goal 32's unified acceptance spent 8.1 min on review and about 10 min on write-back (planning session, 2026-11-26)
+main_run_limit_min = 150     # the agent side of the unified acceptance, 2.5 hours
+solo_limit_min = 47          # the single-player stage line plus the 32U files; 45 before the planning session's 2026-11-26 decision
+mp_limit_min = 25            # the dedicated-server group; 20 before the planning session's 2026-11-26 decision (the user accepted about 24 min on 2026-11-18)
 
 mp_compat = [
   "**核能非熔毁五个文件**（`rbmk-crane/mp_players`、`rbmk-autoloader/mp_autoloader`、`rtg-power/mp_rtg`、`purex-reprocessing/mp_purex`、`rbmk-console/mp_console`）可以同一次启停：`g32f-mpn-21`、`-25`、`-26`、`-27` 都是五个一起跑完的（541、482、541、541 s）；`g32g-mpfix-group` 把控制台、吊车、RTG、PUREX 四个放在一次会话里跑（413 s）；`g32u-console-crane` 把控制台、吊车放在一次会话里跑（263 s，`rbmk-crane.mp-crane-drive` 通过）。",
@@ -18,24 +28,24 @@ mp_compat = [
   "**稳定性短版**（stability 道，12 格矩阵）：`power-transmission/mp_stability_unload` 与 `mp_stability_restart` 两个文件一次会话跑完 12 格（`g32g-matrix2` 实测墙钟 393 s；本表按两个文件的现用运行 180＋306 s 加 55 s 估 541 s）。32U 的停服重启文件里每次要停服重启两次，场景约 298–306 s，整次约 340–348 s（`g32u-stab-restart1` 至 `restart6`）；走开卸载文件 180 s、整次 225 s（`g32u-stab-unload`）。它要等区块卸载与停服重启，不宜并进别的会话（stability short-version.md）。区块辐射改正之后重启文件连跑六次，`restart4`、`5`、`6` 三次连续全部通过；改成停服后、开服前读区域文件并按衰减下限判之后，`g32u-stab-restart-b1`、`b2`、`b3` 三次连续全部通过（整次 336–343 s）。`rbmk-reactor/mp_overpressure` 要改配置、长时间运行按 G-25，都只在批次里跑，不在本表。",
 ]
 
-mp_suggest_note = "用户 2026-11-18 定（缺口账 G-49，对规划会话的推荐答复“照推荐办”）：上表六项（自动化、坏 NBT 配方、ZIRNOX 碎片与污染、RBMK 熔毁、无线电火把自毁）与停服重启文件只在批次里跑，走开卸载文件留在统一验收里；它们在表里的组写“只在批次里跑（预算，用户 2026-11-18；G-49）”，证据是各自的批次运行。舍前专服组按现用运行估计 2,491 s（41.5 分钟）；舍后按留下的会话重算约 1,309 s（21.8 分钟，本表上面的“专服组”一行），超出 20 分钟约 1.8 分钟；用户接受的是规划时估的约 24.0 分钟、超出约 4 分钟，那个数按上表最后一行“只留停服重启、舍走开卸载”的估法算，取的是留走开卸载（场景 180 s）、舍停服重启（约 306 s）这一种，所以实际更短。没有舍的：吊车、装料机、RTG、PUREX、控制台与雷达的各行（Goal 23–25 欠了很久的多人项与 32T 修过的两处缺陷，风险最高）、两个熔毁世界里各留的一个文件、走开卸载文件。"
+mp_suggest_note = "用户 2026-11-18 定（缺口账 G-49，对规划会话的推荐答复“照推荐办”）：上表六项（自动化、坏 NBT 配方、ZIRNOX 碎片与污染、RBMK 熔毁、无线电火把自毁）与停服重启文件只在批次里跑，走开卸载文件留在统一验收里；它们在表里的组写“只在批次里跑（预算，用户 2026-11-18；G-49）”，证据是各自的批次运行。舍前专服组按现用运行估计 2,491 s（41.5 分钟，Goal 32 的数）；舍后按留下的会话重算约 {mp_wall_s} s（{mp_wall_min} 分钟，本表上面的“专服组”一行；`conveyor-cranes/multiplayer` 本批已在 `g33g-mp` 里跑过，放回“只在批次里跑”，不在这个数里），{mp_fit}；用户接受的是规划时估的约 24.0 分钟、超出约 4 分钟，那个数按上表最后一行“只留停服重启、舍走开卸载”的估法算，取的是留走开卸载（场景 180 s）、舍停服重启（约 306 s）这一种，所以实际更短。没有舍的：吊车、装料机、RTG、PUREX、控制台与雷达的各行（Goal 23–25 欠了很久的多人项与 32T 修过的两处缺陷，风险最高）、两个熔毁世界里各留的一个文件、走开卸载文件。专服组的上限由 20 分钟改成 25 分钟（规划会话 2026-11-26 定，不用问用户）：补修为守住 20 分钟曾把 `rbmk-autoloader/mp_autoloader`、`rtg-power/mp_rtg`、`rbmk-console/mp_console` 挪去只在批次里跑，现在放回统一验收的核能共用会话。"
 
 solo_suggest = [
-  "单人一侧：用户 2026-11-18 定（缺口账 G-49）冒烟（`world-generation/default_terrain_smoke`）只在批次里跑（证据 `g32u-smoke3`），合计约 2,596 s（43.3 分钟），排得进 45 分钟。构成：十个阶段（不含阶段 4）现用运行 2,341 s（阶段 5–11 用 32G 的重跑），加 32U 补的八个脚本文件（`单人·32U 补的脚本行`）场景 240 s 加一次启动约 15 s 共约 255 s。八个文件的场景秒数：`recipe-completion/jei_pages` 40.5、`press/press_bar` 17.7、`materials/outgas_visible` 29.9、`materials/survival_hand` 88.2、`settings-tool/adventure_tool` 8.0、`conveyor-cranes/screwdriver_wear` 11.1、`localization-zh-cn/zh_messages` 27.7、`localization-zh-cn/death_message` 17.3。阶段表（`[stages]`）是任务书给的 32E、32F 各阶段最终试跑的墙钟，不含阶段 4 合计 2,396 s；2,341 s 是现用运行之和，差的 55 s 来自 32S 至 32G 的重跑（阶段 7、8、10 各快 9、23、13 s 等）与逐项取整，主清单预算表里两列都列着。语言扫描（7.2 分钟）与三个旧文件（5.4 分钟）在各自的预算行里，不在这 45 分钟里。",
+  "单人一侧：用户 2026-11-18 定（缺口账 G-49）冒烟（`world-generation/default_terrain_smoke`）只在批次里跑（证据 `g33g-terrain`，Goal 32 的 `g32u-smoke3` 在“此前”里）；十个阶段（不含阶段 4）加 32U 补的八个脚本文件合计约 {solo_total_s} s（{solo_total_min} 分钟），对 {solo_limit_min} 分钟的限额：{solo_fit}。构成：十个阶段（不含阶段 4）现用运行 {lat_no4_s} s（各阶段现引的运行见预算表），加 32U 补的八个脚本文件（`单人·32U 补的脚本行`）场景 {extra_s} s 与一次启动约 15 s。八个文件的场景秒数：{extra_list}。单人阶段线的限额由 45 分钟改成 47 分钟（规划会话 2026-11-26 定，不用问用户）：补修曾把 `materials/survival_hand` 与 `press/press_bar` 挪去只在批次里跑，现在放回 32U 补的脚本行。阶段表（`[stages]`）是任务书给的 32E、32F 各阶段最终试跑的墙钟，不含阶段 4 合计 {given_no4_s} s；现用运行之和 {lat_no4_s} s，差的部分来自重跑之后用时变化的阶段，主清单预算表里两列都列着。语言扫描（{lang_min} 分钟）与三个旧文件（{old3_min} 分钟）在各自的预算行里，不在这个数里。",
   "阶段 4 已由用户定为只在批次里跑（GOAL32.md:159）：它的 38 条在表里写“只在批次里跑”，证据是 `g32s-s4`（37 通过、1 待人看），32E 的 `g32e-final3-s4` 在“此前”里。",
   "无线电火把潜行右键（`radio-torch/sneak_use`，g32g-radio 整次 33 s，5 条通过）不在预算表的哪一格里；放在单人组里一次启动的话约加 18 s 场景。",
 ]
 
 known_issues = [
   "**D6**：传走玩家、原处卸载、传回、随即停服时专服偶发卡住。开发环境里复现不了（缺口账 G-27，32C 试过）；卡死路径上没有本模组的代码（堆转储）。用户 2026-11-15 答复不阻断 1.0.0；不列行，触发条件与规避办法照 Goal 31 的说明写进发布说明。本批 stability 道的运行里没有出现（stability report.md 第 2 节）。",
-  "stations 道的观察（未定为缺陷）：粉碎机声音的节奏与音高同原版不同（站 S3）；离心机循环音的距离原版 10、NEO 15；生成的 `en_us.json:166` 写 `Ducrete Brick`，原版是 `Ducrete Bricks`（站 S4）。",
-  "oldworld 道：比对口径 `migration/goal32g-oldworld-criteria.md` 里 R1 的理由（每秒约 1%）写错，实际约 5%；本批窗口 1.2 s，判定不受影响，口径文件待另行更正（oldworld report.md 开放问题 1）。路 B 构建时 `downloadAssets` 打印了下载资源索引的行，是否真的联网未能确定（同上，开放问题 2）。",
+  "stations 道 Goal 32 的三条观察都已照原版改，站点文字照新的期望写：粉碎机每 60 刻两声矿车声（第 1、51 刻，音高 0.75，不循环；33E，原版 `TileEntityMachineShredder.java:245-266`），离心机循环音的距离 10（小修之二十，原版 `TileEntityMachineCentrifuge.java:291`），杜克雷特砖的英文名 `Ducrete Bricks`（小修之十九）；三处在游戏里都还没有人看过（站 S3、S4）。",
+  "oldworld 道：比对口径 `migration/goal32g-oldworld-criteria.md` 里 R1 的理由写的是内圈的辐射总量每秒约少 5%（`goal32g-oldworld-criteria.md:39`）；本批窗口 1.2 s，判定不受影响。路 B 构建时 `downloadAssets` 打印了下载资源索引的行，是否真的联网未能确定（oldworld report.md 开放问题 2）。",
   "32G 收掉的旧账：`conveyor-cranes.bare-hand-belt` 改照原版后通过（g32g-survival2）；`conveyor-cranes.splitter-break` 改计数后通过（g32g-sorter2）；`rbmk-reactor.mp-meltdown-chunk` 按算式定等待（不放气的概率 9.51e-10）后通过（g32g-mpfix-chunk）；阶段 10 的两条重载行改名为 `rbmk-fuel.reload-stage10`、`rbmk-recycling.reload-stage10`，与阶段 9 不再重名。仍重名的是 `chemical-plant.peroxide`、`chemical-plant.reload`（阶段 4 与 7），表里按文件限定。",
   "32F 的观察：功率计在区块重新加载后约 6 秒读 0，本批 stability 道没有复现（读 0 一次，8 个游戏刻后非零，`power-transmission.mp-unload-gauge-zero`）；螺丝刀的寿命可能比原版少一次（32D 审阅 F7，未核实）。",
 ]
 
 unplaced = [
-  "**32U 第五节的 18 行占位行**（32G 主清单里写“未建站”的 `station.*` 行，逐行去向见 report.md“占位行的去向”）：15 行写成脚本场景并跑过（`单人·32U 补的脚本行`），1 行（`station.ore-outgas-visible`）是脚本加代理看图（`materials/outgas_visible`，三行“look”由代理判定），2 行进用户站点：玄武岩精准放置成站 S13（`materials.station-basalt-precise-place`），中文界面观感成站点世界出生点前的 S0 牌子（`localization-zh-cn.station-zh-ui-look`）。stations 道现在是 13 站加 S0 牌子（`*/stations_g32.py`，g32u-stations），编号 S1–S13 同牌子；机器循环音的两站（站 S1 装配机、站 S3 粉碎机与离心机）是 stations 道新定的期望，其余循环音（化工厂、结晶器、PUREX、锅炉、柴油与燃烧发电机、涡扇、气体离心机、电热器）没有站。`station.az5-alarm-heard` 与 G-42 的另三行（`power-control.mp-switch-sound`、`conveyors.mp-cram-explosion-sound`、`rbmk-console.mp-console-set-depth`）留在表里，指向两人清单（migration/goal32u-two-person.md）。三行没有改的说明：`station.explosion-info-tooltip` 的原前提“钢块 30”不对（钢块的物品两边都没有爆炸抗性一行），场景改查四个有 BlastInfo 的方块；伤害抗性类别那一行只是字串级证据（G-46）；`station.belt-cable-hand` 的皮带一半是已有的 `conveyor-cranes.bare-hand-belt`。",
+  "**32U 第五节的 18 行占位行**（32G 主清单里写“未建站”的 `station.*` 行，逐行去向见 report.md“占位行的去向”）：15 行写成脚本场景并跑过（`单人·32U 补的脚本行`），1 行（`station.ore-outgas-visible`）是脚本加代理看图（`materials/outgas_visible`，三行“look”由代理判定），2 行进用户站点：玄武岩精准放置成站 S13（`materials.station-basalt-precise-place`，补修里站 S13 砍掉，用户 2026-11-26，行改成 Goal 32 已看、本 Goal 未改的记录），中文界面观感成站点世界出生点前的 S0 牌子（`localization-zh-cn.station-zh-ui-look`）。stations 道现在是 12 站加 S0 牌子（`*/stations_g32.py`，g33g2-stations2；用户 2026-11-26 定：本 Goal 走 12 站，站 S13 已砍），编号 S1–S12 同牌子；机器声音的两站（站 S1 装配机的循环音、站 S3 粉碎机的两声与离心机的循环音）是 stations 道新定的期望，其余循环音（化工厂、结晶器、PUREX、锅炉、柴油与燃烧发电机、涡扇、气体离心机、电热器）没有站。`station.az5-alarm-heard` 与 G-42 的另三行（`power-control.mp-switch-sound`、`conveyors.mp-cram-explosion-sound`、`rbmk-console.mp-console-set-depth`）留在表里，指向两人清单（Goal 33 起是 migration/goal33g-two-person.md，`rbmk-console.mp-console-set-depth` 不再在里面，执行器有了 type 步骤后回到脚本道）。三行没有改的说明：`station.explosion-info-tooltip` 的原前提“钢块 30”不对（钢块的物品两边都没有爆炸抗性一行），场景改查四个有 BlastInfo 的方块；伤害抗性类别那一行只是字串级证据（G-46）；`station.belt-cable-hand` 的皮带一半是已有的 `conveyor-cranes.bare-hand-belt`。",
   "32S 候选 3 的“地表有泥土与沙子的油迹和漏油口”：32U 在冒烟里加了一段油泡截图（`oil-extraction.sand-oil-bubble-look`，代理看图判通过，G-43 已收）；竖井底那一层很暗，认作漏油口靠扫描位置与原版几何，不是贴图比对。",
   "32D 候选 13 的后半“化工厂 `chem.ducrete` 的产物是光滑的那一种”：阶段 4 的线里没有这条配方；没有放进行。名字与外观放在站点 S4。",
   "GOAL32G 第三节列的站点类别里“输入法与系统快捷键”：站 S2（配方选择界面的输入法与字母 e）是唯一的一站；“机器的循环音”见上面第一条。",
@@ -47,7 +57,7 @@ unplaced = [
 what = "`machine-item-capability/mp_automation` 只在批次里跑"
 ids = "`machine-item-capability.mp-*` 12 条（32B 候选 1、3–7 的客户端一面）"
 saves = "约 210 s（场景）"
-risk = "每台机器的规则都有 GameTest（`Goal32BAutomationGameTests`）；统一验收里不再看两个客户端在真实专服上读到的物品数一致与重启保留。32B 之后没有批次改这些规则。"
+risk = "每台机器的规则都有 GameTest（`Goal32BAutomationGameTests`）；统一验收里不再看两个客户端在真实专服上读到的物品数一致与重启保留。32B 之后 33D 改了 `FluidLoaderStandard.convertedStack`，小修之二十一改了燃油加热器的自动化；`mp-barrel`、`mp-fluid-tank` 等行靠的是这两处改动之前的运行（g32f-mpm-5），规划会话静态读下来结果不变（GOAL33G.md 补修清单第 10 条）。"
 
 [[mp_suggest]]
 what = "`goal30-fixes/mp_item_nbt_string` 只在批次里跑"
@@ -108,24 +118,39 @@ if_not = "这 5 条记“未执行”，或按上面的建议改为只在批次�
 
 [[authorizations]]
 what = "临时把 `run/config/hbmsntm-common.toml` 的 `dialEnableMeltdownOverpressure` 改成 true 并还原"
-rows = "`rbmk-reactor/mp_overpressure` 的 6 行（只在批次里跑；stability 道 g32g-overpressure4 已在用户 2026-11-17 的同意下做过）与 `rbmk-reactor.mp-overpressure-observe`"
-if_not = "只有用户要它进统一验收时才需要；不授权时这一行只有批次证据。"
+rows = "`rbmk-reactor/mp_overpressure` 的 6 行（只在批次里跑；g33g2-overpressure 在用户 2026-11-26 的同意下跑过，stability 道 g32g-overpressure4 在用户 2026-11-17 的同意下跑过）；原 `rbmk-reactor.mp-overpressure-observe` 行已退掉，它问的三件事由 `mp-overpressure-unloaded`、`-errors`、`-lag` 在判"
+if_not = "用户 2026-11-26 同意（“过压试验：同意。补修时临时打开 dialEnableMeltdownOverpressure 跑一次，跑完恢复”）：g33g2-overpressure 5 行通过、lag 判通过，配置文件前后 SHA-256 相同，dial 为 false；原 `mp-overpressure-observe` 行在 mp_meltdown 里是无条件的 not_run（`mp_meltdown.py:349`），没有观察，已退掉并记成由那三行替代。每次再跑都要用户当时同意。"
 
 [[authorizations]]
 what = "把站点世界放进用户自己的游戏实例（写用户的存档目录）"
-rows = "站点世界的 13 站（站 S1–S13）与 S0 牌子"
-if_not = "站点改在开发客户端里走；真实客户端一面（GOAL32 决定 8：由用户在自己的实例里走站点世界兼任）没有覆盖。"
+rows = "站点世界的 12 站（站 S1–S12）与 S0 牌子"
+if_not = "站点改在开发客户端里走（命令 `client.py start <名字> --world <世界名> --lang zh_cn --option soundCategory_master:1.0`）；真实客户端一面（GOAL32 决定 8：由用户在自己的实例里走站点世界兼任）没有覆盖。"
 
 [[authorizations]]
-what = "专服站点：用户的客户端连开发专服（回环），与执行器的一个客户端同在"
-rows = "专服人工站点（两人清单，migration/goal32u-two-person.md）：`power-control.mp-switch-sound`、`conveyors.mp-cram-explosion-sound`、`station.az5-alarm-heard`、`rbmk-console.mp-console-set-depth`"
-if_not = "这 4 行记“未执行”，G-38 与 G-31 留在账上；世界与清单已备（`build/migration/acceptance-runs/g32u-two-person/accept-g32u2p.zip`）；用户 2026-11-18 定两人清单另坐一次，不计进站点的 30 分钟。"
+what = "专服站点：用户的客户端连开发专服（回环），与执行器的一个客户端同在；两个客户端同在一台机器上时，只有一方该听到的行要先把另一方的客户端静音，再听"
+rows = "专服人工站点（两人清单，migration/goal33g-two-person.md）：`power-control.mp-switch-sound`、`conveyors.mp-cram-explosion-sound`、`station.az5-alarm-heard`、`zirnox-reactor.mp-debris-smooth`"
+if_not = "这 4 行记“未执行”，G-38 留在账上；Goal 32 的世界与清单（`build/migration/acceptance-runs/g32u-two-person/accept-g32u2p.zip`）要用当前构建重搭；两人清单另坐一次，不计进站点的 30 分钟（用户 2026-11-18 定，Goal 33 沿用）。"
 
 [[gaps]]
 id = "G-49（已记）"
 item = "统一验收预算超出时定为只在批次里跑的文件（专服组 20 分钟、单人 45 分钟、用户 30 分钟）"
 why = "预算取舍：用户 2026-11-18 定，单人一侧冒烟、专服一侧六个文件与停服重启文件只在批次里跑，用户一侧两人清单另坐一次"
-next = "已写进缺口账 G-49 与 LOG（规划补记之二十八）；表里这些文件的组写“只在批次里跑（预算，用户 2026-11-18；G-49）”"
+next = "已写进缺口账 G-49 与 LOG（规划补记之二十八）；表里这些文件的组写“只在批次里跑（预算，用户 2026-11-18；G-49）”。规划会话 2026-11-26 定（不用问用户）：代理审阅 55→45 分钟、专服组 20→25 分钟、单人阶段线 45→47 分钟，合计在 150 分钟之内"
+
+# minutes the user spends per station (GOAL33G.md 补修清单, trade-off table); checked against the station rows
+[station_minutes]
+S1 = 2.5
+S2 = 1.5
+S3 = 2.5
+S4 = 2.0
+S5 = 2.5
+S6 = 4.0
+S7 = 2.0
+S8 = 2.0
+S9 = 1.5
+S10 = 1.5
+S11 = 2.5
+S12 = 2.5
 
 [stages]
 "1" = 317
@@ -152,3 +177,46 @@ next = "已写进缺口账 G-49 与 LOG（规划补记之二十八）；表里�
 "9" = "rbmk-reactor/mainline_stage9"
 "10" = "spent-fuel/mainline_stage10"
 "11" = "hazard-system/mainline_stage11"
+
+[text]
+# Wording that belongs to one Goal's list and that gen_masterlist.py does not own; every key is optional and has a
+# Goal-free default in the generator. A Goal that reuses these inputs rewrites the keys.
+final_run_prefixes = ["g33g2-", "g33acc-", "g33fix-", "g33g-s9", "g33g-s11", "g33g-automation"]   # runs on the final code: the second-round small fixes (LOG.md 2026-11-26), the unified acceptance and the fix-and-rerun round after it, and three g33g runs holding only files the user's no-rerun rule of 2026-11-27 exempts (README 实机验收的准入与分道 第 8 条); passes from older runs wait for the unified acceptance to rerun them
+final_ids = [
+  # rtg-power/mp_rtg (run g33g-mp) and localization-zh-cn/death_message (run g33g-solo-focus): files the no-rerun rule of 2026-11-27 exempts; their runs also hold batch-only files, so the run name cannot separate them
+  "rtg-power.mp-rtg-both-open",
+  "rtg-power.mp-rtg-sync",
+  "rtg-power.mp-rtg-simultaneous-take",
+  "rtg-power.mp-rtg-break",
+  "rtg-power.mp-rtg-restart",
+  "localization-zh-cn.death-message-weapon",
+  # power-control/mp_sounds (run g32f-mpm-5, which also holds the batch-only mp_automation): the two sound rows were judged by the user on 2026-11-28 in the unified acceptance's two-person list, on the final code
+  "power-control.mp-switch-sound",
+  "conveyors.mp-cram-explosion-sound",
+]
+group_solo_extra = "单人·32U 补的脚本行"
+total_note = "补修新写的 12 个场景（单人 11 个、专服 1 个）已在 g33g2-new 等运行里跑过，用时已算进去（单人一组各加一次启动，专服一次会话加一次启停）。本表是规划用的估计；Goal 33 统一验收（按验过的不重跑缩了范围）实测脚本 3,428 s（57.1 分钟）、独立审阅约 15.5 分钟、最后的写回约 4 分钟，合计约 77 分钟；统一验收之后 2026-11-28 的补修与补跑七次运行（`g33fix-*`）合计 1,335 s（22.3 分钟）（migration/acceptance-runs/2026-11-27-goal33-unified.md）"
+opening_cell = "实测约 3.2 分钟（Goal 33 统一验收 2026-11-27 12:14:06–12:17:18，不计入主运行）"
+btab_opening = "起点核对与发布形态检查（真实专服）都在这段里"
+review_cell = "实测：独立审阅约 15.5 分钟，最后的写回约 4 分钟（Goal 33 统一验收，约 19.5 分钟）"
+budget_label = "（预算数）"
+intro = "2026-11-25 生成，2026-11-26 按补修与续修更新，2026-11-27 至 28 按 Goal 33 统一验收（运行 `g33acc-*`）更新，2026-11-28 按统一验收之后的补修与补跑（运行 `g33fix-*`）更新。按 Goal33G（[GOAL33G](GOAL33G.md)）第三、四、六节把 Goal 32 主清单的输入改成 Goal 33 的：Goal 32 的统一验收主清单（[GOAL32G-ACCEPTANCE](GOAL32G-ACCEPTANCE.md)）里没结的 27 行逐行处置，33A–33F 各批“主清单候选”进表，每行归到功能名下。试跑与重跑的运行是 33F 的 `g33f-*` 与 33G 的 `g33g-*`（`g33g-s2`、`-s7`、`-s9`、`-s11`、`-terrain`、`-solo-focus`、`-screens2`、`-looks2`、`-automation`、`-mp`），补修轮在最后的代码上又跑了一批 `g33g2-*`（`g33g2-looks`、`-screens-b`、`-s8`、`-late`、`-outgas-b`、`-smoke-muted`、`-new` 至 `-new-e`、`-mp`、`-overpressure`、`-s2`、`-s3`、`-s5`、`-s6`、`-s7`、`-radio`、`-new2`、`-new3`、`-new4`、`-stations2`、`-export`、`-two-person`），统一验收在被验的 JAR 的同一份代码上重跑了没有被“验过的不重跑”免掉的文件（`g33acc-s1`、`-s10`、`-filters`、`-paste`、`-u8`、`-supp`、`-lang-zh`、`-lang-en`、`-mp-core`、`-mp-radar`、`-mp-stab`、`-mp-chunk`、`-mp-chunk2`、`-mp-zmelt`、`-mp-autoload2`、`-mp-purex3`），之后的补修与补跑是 `g33fix-*`（`g33fix-mp-core`、`-mp-chunk`、`-mp-rmelt`、`-mp-zcont`、`-mp-zdeb`、`-mp-zmelt`、`-supp`），33G 没有重跑的文件仍引 Goal 32 的运行。每条期望一行、一条道；规则见 [README](README.md)“实机验收的准入与分道”，预算沿用 [GOAL32](GOAL32.md) 的预算表并按 [GOAL33](GOAL33.md) 决定 12：用户一侧站点不超过 25 站、30 分钟，代理不超过 2.5 小时，新增的站点内容只替换、不净增。"
+gametest_extra = "打包时 `package` 用同一份 `build/migration/goal33close/final/gametest.log` 复核；`gametest.33g-*` 各行是 Goal33G 新写或登记的测试，`gametest.33g2-*` 五行是补修第二轮小修的 `Goal33G2GameTests`。"
+header_notes = [
+  "- **验过的不重跑**（用户 2026-11-27，[README](README.md)“实机验收的准入与分道”第 8 条）：Goal 33 统一验收没有重跑引 `g33g2-*` 运行的文件，也没有重跑引 `g33g-*` 运行的五个文件（`rbmk-reactor/mainline_stage9`、`hazard-system/mainline_stage11`、`rtg-power/mp_rtg`、`machine-item-capability/automation`、`localization-zh-cn/death_message`，82 行）；这五个文件的运行早于补修第二轮，按这条规则与在最后的代码上跑过的一样计：`g33g-s9`、`g33g-s11`、`g33g-automation` 的运行名列进“已在最后的代码上跑过”；`mp_rtg`（`g33g-mp`）的 5 行与 `death_message`（`g33g-solo-focus`）的 1 行所在的运行里还有只在批次里跑的文件，所以这 6 行按期望编号列进去。两人清单的开关声与拥堵爆炸声 2 行（`power-control/mp_sounds`，`g32f-mpm-5`）的判定是 2026-11-28 统一验收的两人清单在最后的代码上做的（写进 `g32f-mpm-5` 的 `judgments.json`），所在的运行里同样有只在批次里跑的 `mp_automation`，也按期望编号列进去。统一验收的运行以 `g33acc-` 开头，之后 2026-11-28 的补修与补跑以 `g33fix-` 开头，结果与用时见 [2026-11-27-goal33-unified](acceptance-runs/2026-11-27-goal33-unified.md)。",
+  "- **D6**（传走、卸载、传回后立即停服时专服卡住）不列行：开发环境里做不到复现（缺口账 G-27），用户 2026-11-15 答复不阻断 1.0.0，留在已知问题里。",
+  "- **证据**：`build/migration/acceptance-runs/<运行名>/` 与 `build/migration/goal32t/scenarios/<运行名>/`；Goal 33 的运行名以 `g33f-`（33F 试跑）、`g33g-`（33G 试跑）、`g33g2-`（补修重跑）、`g33acc-`（统一验收，在被验的 JAR 的同一份代码上）与 `g33fix-`（统一验收之后的补修与补跑，在工作树上）开头，没有被 Goal 33 重跑的文件仍引 Goal 32 的运行（`g32acc-`、`g32g-`、`g32u-` 等，出处与“此前”里写明）；所有运行都是开发客户端（854×480，界面缩放 2）与回环开发专服、一次性世界，没有覆盖真实网络与两人以上；安装版服务端只由发布形态检查 `release-form.real-server` 覆盖（真实专服、被验的 JAR、电炉短线），场景都没有在它上面跑；旧存档行是 oldworld 道的比对（Goal 32 的在一次性超平坦世界上，`v0.32` 夹具是 `build/migration/goal33g/oldworld/open-v0.32-goal32close-oldworld.json`），不是玩家的真实存档；站点行的“站点试跑”只说明站点建得起来、探针通过、复位与模板一致，人的那一半在统一验收里做。",
+  "- **判定写在哪里**：场景行的判定只能来自运行目录里的 `results.json` 与 `judgments.json`（`inputs/` 里的覆盖改不了判定）；用户的答复、代理看图的判定与“记录”项都要写进对应运行的 `judgments.json` 才显示成“（判定）”，没写之前这些行仍显示运行当时的“待人看”，说明在行的批次结果里。",
+]
+source_family = "(32C、32D 候选|32[A-Z] (?:阶段 \\d+|冒烟|专服组|候选|第[^节]*节)|32[A-Z]|33[A-G] (?:候选|第[^节]*节)|33[A-G]|Goal 31 场景|GOAL32[^ ；（]*|GOAL29C[^ ；]*|用户 2026-11-21[^；]*)"
+fills_intro = "按各场景文件最终的运行重新生成（Goal 33 的重跑标 `33F`、`33G`，统一验收的 `g33acc-*`，之后的补修与补跑 `g33fix-*`；没有重跑的仍引 Goal 32 的运行）；判定取自各运行的 `results.json` 与 `judgments.json`，旧存档行取自 `build/migration/goal32u/oldworld/compare-*.json`（Goal 32）与 `build/migration/goal33g/oldworld/open-v0.32-goal32close-oldworld.json`（`v0.32` 夹具），站点行取自 `build/migration/acceptance-runs/g33g2-stations2/stations.json`（站点试跑，不是人的判定）。"
+budget_intro = "任务书给定的数是 32E、32F 各阶段最终试跑的墙钟（含启动客户端）；“现用运行”是本表采用的那次运行（Goal 33 里阶段 1、10 是统一验收的 `g33acc-s1`、`g33acc-s10`，阶段 2、3、5、6、7、8 是补修轮的 `g33g2-*`，阶段 4 是 33F 的 `g33f-s4b`，阶段 9、11 是 33G 的 `g33g-s9`、`g33g-s11`，这两个文件按“验过的不重跑”没有重跑）。"
+stage_total_note = "（任务书写 2,971：32F 五个阶段取整后之和 1,201，任务书写 1,200；Goal 33 沿用这一栏）"
+lang_row = "中文一遍整次 {lang_wall} s（现用运行），`items` 一个文件里已有中、英两种语言的键名检查（`items-zh-keys`、`items-en-keys`），英文界面一遍（`screens`）没有实测，按中文 {scr_s} s 加一次启动估计，合计约 {total_s} s（{total_min} 分钟）"
+mp_walls = "32F 专服组九次最终试跑的墙钟（任务书，Goal 32 的数）：{walls} 秒，合计 {total} 秒（{total_min} 分钟）；场景本身约 {scenario_only} 秒。下表按现用运行的场景用时与每次会话约 {overhead} 秒的启停（32F 最终试跑里墙钟减场景用时，45–61 秒）估算；Goal 33 的 g33f-mp 整次 536 s。"
+group_old3 = "单人·Goal 31 三个文件"
+group_lang = "单人·语言扫描（中文、英文各一遍）"
+btab_stages = "阶段 4 只在批次里跑（用户 2026-11-17）。冒烟另计，见下"
+btab_old3 = "三个文件同一个世界顺序跑（g32c-base-solo2 就是这样跑的）；Goal 33 里过滤文件引统一验收的 g33acc-filters、自动化文件引 g33g-automation（按“验过的不重跑”没有重跑）、设定工具粘贴引统一验收的 g33acc-paste"
+btab_review = "图片基准不可用（G-28，1.0.0 之后），截图由审阅逐张看；Goal 33 统一验收的独立审阅（reviewer，Opus high）实测约 15.5 分钟"
+mp_compat_intro = "**哪些文件能并进同一次启停**（依据是 32F 与 33F 实际一起跑过的会话；Goal 33 的 `g33f-mp` 把装料机、控制台与传送带吊车多人文件放在同一次会话里）："

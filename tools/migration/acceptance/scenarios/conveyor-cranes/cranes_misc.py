@@ -88,6 +88,11 @@ def data(ctx, x, y, z, path=''):
     return ' '.join(m['text'] for m in r.get('messages', []))
 
 
+def stored(text, item):
+    """how many of the item an `Items` reply lists"""
+    return sum(int((re.search(r'count:\s*(\d+)', entry) or [0, 1])[1]) for entry in re.findall(r'\{[^{}]*id:\s*"%s"[^{}]*\}' % re.escape(item), text))
+
+
 def run(ctx):
     lang = ctx.capture['lang']
     _lib.setup_world(ctx, freeze=False)
@@ -180,16 +185,21 @@ def run(ctx):
                 texts, after_right != before, after_left != before))
         ctx.step('close')
     # comparators: fill the first buffer slots, read the comparator
-    readings = {}
+    readings, filled = {}, {}
     for i, c in enumerate(CRANES):
         if c == 'crane_extractor':
             continue
         x = 300 + 6 * i
         ctx.step('cmd', command='setblock %d %d 1 minecraft:comparator[facing=north]' % (x, Y))
-        slot = 0
-        ctx.step('cmd', command='item replace block %d %d 0 container.%d with minecraft:cobblestone 64' % (x, Y, slot), allow_error=True)
+        # the grabber has no buffer (slots 0-8 are its phantom filter, 9 and 10 the upgrades): every slot is filled, so that
+        # a missing signal cannot be put down to the one slot written to
+        slots = range(11) if c == 'crane_grabber' else [0]
+        for slot in slots:
+            ctx.step('cmd', command='item replace block %d %d 0 container.%d with minecraft:cobblestone 64' % (x, Y, slot), allow_error=True)
         ctx.step('wait', ticks=6)
+        filled[c] = stored(data(ctx, x, Y, 0, 'Items'), 'minecraft:cobblestone')
         readings[c] = data(ctx, x, Y, 1, 'OutputSignal')
     level = {c: int((re.findall(r'(\d+)\s*$', r) or ['-1'])[0]) for c, r in readings.items()}
-    ok = all(level[c] > 0 for c in ('crane_inserter', 'crane_boxer', 'crane_unboxer')) and level['crane_grabber'] == 0
-    ctx.check('conveyor-cranes.comparator', ok, 'comparator OutputSignal replies %s' % readings)
+    ok = (all(level[c] > 0 for c in ('crane_inserter', 'crane_boxer', 'crane_unboxer')) and level['crane_grabber'] == 0
+          and filled['crane_grabber'] == 11 * 64 and all(filled[c] >= 64 for c in filled))
+    ctx.check('conveyor-cranes.comparator', ok, 'cobblestone stored in the crane (all eleven slots of the grabber) %s; comparator OutputSignal replies %s' % (filled, readings))

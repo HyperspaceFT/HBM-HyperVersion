@@ -51,6 +51,7 @@ def _console_probe(ctx, x, z):
 STATIONS = [
     dict(id='rbmk-console.station-az5-console', short=['RBMK CONSOLE', 'lid, AZ-5', 'listen'],
          stands_for=['rbmk-console.mp-console-az5', 'rbmk-console.mp-console-visual'],
+         sound=True,
          todo='站在控制台前右键打开界面。先看网格里的两根控制棒；点屏幕类型键（左上的小按钮）切换几次，看图标和面前控制台模型上的屏幕有没有跟着变。然后在界面左下找 AZ-5：第一下点盖子（掀开），第二下点红色按钮。听两下的声音。再点屏幕类型键，看网格。要重做先按复位按钮。',
          expect='界面里网格画出三根柱子（两根控制棒、中间一根空白柱），悬停有提示；屏幕类型键点一下图标与网格换样子，控制台模型上的屏幕随之改画，没有错位或闪烁；点盖子响一声轻的“咔”，点 AZ-5 响一声明显的关机警报声，只在点按钮的你这里响（这一格里只有你一个人；“旁人听不到”要两名玩家，不在本站）；界面没有英文键名或乱码。',
          build=_console, probe=_console_probe, size=(9, 4, 12)),

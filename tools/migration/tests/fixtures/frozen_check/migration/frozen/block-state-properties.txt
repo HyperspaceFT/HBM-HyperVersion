@@ -1,0 +1,7 @@
+# block state properties
+[hbmsntm:machine]
+facing=west,south,north,east
+powered=false,true
+
+[hbmsntm:crop]
+age=0,1,2

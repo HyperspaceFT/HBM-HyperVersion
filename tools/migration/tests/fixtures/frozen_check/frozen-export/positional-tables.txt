@@ -1,0 +1,7 @@
+[mixer:hot_crude_oil]
+0 base
+1 cracked
+
+[satellite]
+0 SCANNER
+1 MAPPER

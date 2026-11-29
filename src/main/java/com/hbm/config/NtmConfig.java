@@ -52,8 +52,6 @@ public class NtmConfig {
 
     public static boolean enable528MachineGravity() { return NtmConfig.COMMON.ENABLE_528.get() && NtmConfig.COMMON.ENABLE_528_MACHINE_GRAVITY.get(); }
 
-    public static boolean enableLBSM() { return !NtmConfig.COMMON.ENABLE_528.get() && NtmConfig.COMMON.ENABLE_LBSM.get(); }
-
     // Potion sickness. Original PotionConfig.java:40-45 (parse) and VersatileConfig.java:17-28 (apply / has).
     /** 1 for "NORMAL", 2 for "TERRARIA" (case-insensitive), anything else (default "OFF") 0 = potion sickness is turned off. */
     public static int potionSickness() {

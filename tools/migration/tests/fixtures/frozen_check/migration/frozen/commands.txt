@@ -1,0 +1,4 @@
+# commands
+[commands]
+hbm giveall
+hbm rad <amount>

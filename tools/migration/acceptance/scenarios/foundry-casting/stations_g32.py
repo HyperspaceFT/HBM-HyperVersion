@@ -55,6 +55,7 @@ def _molds_probe(ctx, x, z):
 STATIONS = [
     dict(id='foundry-casting.station-mold-sound', short=['MOLD PLUG', 'mold in hand', 'right-click'],
          stands_for=[],
+         sound=True,
          todo='箱子里有一个小模具（锭模）和一个大模具（多锭模）。拿出小模具拿在手里，右键左边较矮的“铸模台”；再拿大模具右键右边较宽的“铸造盆”。听每一下。然后试错的：拿大模具右键铸模台（小块），再拿小模具右键铸造盆。最后空手把准星对着铸模台，看黑色选取框。（要重做先按复位按钮；已放进去的模具用螺丝刀可以取出。）',
          expect='模具放进尺寸对得上的块时响一声清脆的“咔”（插头声，与升级插件的声音一样），一次一声；尺寸对不上时没有声音、模具也进不去；铸模台的选取框是一个实心的半格高方框（不是只有一圈边的空盆形状）。',
          build=_molds, probe=_molds_probe, size=(6, 1, 5)),

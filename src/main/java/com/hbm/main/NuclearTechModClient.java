@@ -107,6 +107,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -133,6 +134,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -639,6 +642,11 @@ public class NuclearTechModClient {
                 NtmBlocks.RED_CABLE_PAINTABLE.get(),
                 NtmBlocks.FLUID_DUCT_PAINTABLE.get()
         );
+        // Original BlockNTMFlower.colorMultiplier (:219-238): hemp takes the foliage colour averaged around it
+        event.register(
+                (state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageFoliageColor(level, pos) : FoliageColor.getDefaultColor(),
+                NtmBlocks.PLANT_HEMP.get()
+        );
     }
 
     @SubscribeEvent
@@ -699,6 +707,8 @@ public class NuclearTechModClient {
                 },
                 NtmItems.BOLT.get()
         );
+        // Original BlockNTMFlower.getRenderColor (:208-212): the hemp item is grass coloured
+        event.register((stack, tintIndex) -> 0xFF000000 | GrassColor.get(0.5D, 1.0D), NtmBlocks.PLANT_HEMP.get());
         // Original ItemDepletedFuel.getColorFromItemStack (:31-35): hot waste is tinted, cool waste is not.
         event.register(
                 (stack, tintIndex) -> tintIndex == 0 && DepletedFuelItem.isHot(stack) ? 0xFFFFBFA5 : 0xFFFFFFFF,

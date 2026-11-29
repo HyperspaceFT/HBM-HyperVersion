@@ -1328,8 +1328,8 @@ public class OverworldWorldgenGameTests {
                         for(int i = 0; same && i < got.length; i++) same = got[i].is(rare.get(i).getItem()) && got[i].getCount() == rare.get(i).getCount();
                         check(same, BuiltInRegistries.BLOCK.getKey(b) + " centrifuges to " + List.of(got) + ", original " + rare);
                     }
-                    check(CentrifugeRecipes.getJeiRecipes().size() == 88 && CentrifugeRecipes.getDefaultRecipes().size() == 88, "the centrifuge table has " + CentrifugeRecipes.getJeiRecipes().size() + " / "
-                            + CentrifugeRecipes.getDefaultRecipes().size() + " rows, expected 88 (80 + 3 schist + 3 rare earth + 2 Sellafield diamond / emerald)");
+                    check(CentrifugeRecipes.getJeiRecipes().size() == 87 && CentrifugeRecipes.getDefaultRecipes().size() == 87, "the centrifuge table has " + CentrifugeRecipes.getJeiRecipes().size() + " / "
+                            + CentrifugeRecipes.getDefaultRecipes().size() + " rows, expected 87 (79 + 3 schist + 3 rare earth + 2 Sellafield diamond / emerald)");
 
                     // gas shale holds petroleum gas and leaves nothing behind
                     ItemStack shale = new ItemStack(NtmBlocks.ORE_GNEISS_GAS.get());
@@ -1346,7 +1346,7 @@ public class OverworldWorldgenGameTests {
                     }
                     check(found == 1, "gas shale is registered " + found + " times");
                     for(FluidType other : List.of(Fluids.OIL, Fluids.GAS, Fluids.WATER)) check(FluidContainerRegistry.getFluidContent(shale, other) == 0, "gas shale holds " + other.getInternalName());
-                    LOGGER.info("{} processing: smelting 5 (0.7 xp), shredder (3 depth ore rows), acidizer 60 rows, centrifuge 88 rows, gas shale {} mB petroleum gas", TAG, want);
+                    LOGGER.info("{} processing: smelting 5 (0.7 xp), shredder (3 depth ore rows), acidizer 60 rows, centrifuge 87 rows, gas shale {} mB petroleum gas", TAG, want);
                 }))
                 .thenExecute(() -> LOGGER.info("{} {} passed", TAG, "processing"))
                 .thenSucceed();

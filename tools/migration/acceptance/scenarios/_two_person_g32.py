@@ -16,6 +16,10 @@ Arrangements (flat world, feet at y = G = -60; the spawn is set to (0, G, -10), 
 3. the cram ring of conveyors/stations_g31.py at x = 12 .. 14 (conveyors/cram.py's ring): two extractors with the Mk.III ejector
    held by a lever; flipped, the ring crams and pops with the tiny explosion's sound (original ServerConfig.java:29-30,
    EntityMovingConveyorObject.java:88-97; NEO MovingConveyorObject.java:173-187).
+4. no arrangement is built by `build` for the ZIRNOX row: the `zirnox-melt` act builds its rig itself, at (40, 40) far from the arrangements
+   above, in the running world (the rig of zirnox-reactor/mp_meltdown.py: one reactor placed by hand, 24 natural uranium rods, no water
+   and no CO2, switched on in a frozen world, melted at tick 37 into 72 debris), with the executor client alone: the user's own client
+   has no executor, so nothing is asked of it by step.
 
 Run from the NEO root, against a server session started for it (both names opped):
   python3 -B -X utf8 tools/migration/acceptance/server.py start --tag g32u2p --op acc_a
@@ -31,7 +35,10 @@ act      the executor's part of a row, printed as JSON: depth-watch (opens the c
          reads the server, its own client copy and grid, takes a screenshot), switch (flips the switch on and off), az5 (opens the
          console, lid and AZ-5, records its own sounds), sounds N [--near console|switch|ring] (records its sounds for N client
          ticks while the user acts),
-         cram-reset (rebuilds the ring and its feed).
+         cram-reset (rebuilds the ring and its feed), zirnox-melt (builds the ZIRNOX rig and melts it in the frozen world, the executor
+         ending FAR blocks east of the core; the world stays frozen; exit 1 and no zirnox.json when the melt did not go as arranged), zirnox-melt --fly (unfreezes the world for 120 ticks while the
+         executor records the debris in flight, freezes it again, moves the executor NEAR blocks from the core, waits 80 ticks and records the
+         debris at rest, no picture; the user watches from FAR blocks west of the core and then NEAR blocks from it).
 leave    quits the executor client.
 Nothing here starts a server or the user's client; standard library only.
 """
@@ -63,6 +70,8 @@ def _load(name, rel):
 
 G, H = S.G, S.H
 SPAWN = (0, G, -10)
+ZIRNOX_SITE = (40, 40)           # the block the reactor item is used on is (x, G - 1, z): clear of the arrangements, as mp_meltdown.SITE
+FLY_TICKS = 120
 CONSOLE_ROW = (-4, 0)            # first column (x, z); the row runs east
 SWITCH = (6, G, 2)
 RING = (12, 0)                   # conveyors/stations_g31.py _cram(ctx, x, z)
@@ -271,7 +280,70 @@ def act_cram_reset(ctx, rec, args):
     return dict(belts=len([b for b in d['blocks'] if b['block'] == H + 'conveyor']))
 
 
-ACTS = {'depth-watch': act_depth_watch, 'az5': act_az5, 'switch': act_switch, 'sounds': act_sounds, 'cram-reset': act_cram_reset}
+def zirnox_melt(ctx, who, mp, site=ZIRNOX_SITE):
+    """mp_meltdown.build_and_melt for the executor client alone (the user's client has no executor, so no step is sent to a second client):
+    the reactor is placed by hand and loaded with 24 rods by shift-clicks, the world is frozen, the control button switches it on, the
+    executor goes FAR blocks east of the core, then 36 ticks (intact, heat 99,000) and one more (meltdown). The world stays frozen."""
+    x, z = site
+    ctx.rcon('gamemode creative %s' % who, 'clear %s' % who)
+    core = mp.place_by_hand(ctx, who, H + 'machine_zirnox', x, z, H + 'machine_zirnox', ((x - 6, G, z - 8), (x + 6, G + 5, z + 2)))
+    cx, cy, cz = core
+    hud = mp.open_screen(ctx, who, (cx, cy, cz + 2), 'south', [cx + 0.5, G, cz + 5.5], 'ReactorZirnoxScreen')
+    ctx.rcon('give %s %srod_zirnox 24' % (who, H))
+    ctx.step('wait', client=who, ticks=10)
+    for slot in range(24):  # player slots 0-23 hold one rod each; menu: 28 reactor slots, main 28-54, hotbar 55-63
+        mp.shift_click(ctx, who, _lib.menu_slot(28, slot))
+    data = _lib.block_data(ctx, core)
+    rods = sum(1 for it in data.get('Items', []) if it.get('Slot', 99) < 24 and it.get('id') == H + 'rod_zirnox')
+    ctx.server('tick freeze')
+    mp.click_at(ctx, who, hud, 151, 42)  # ReactorZirnoxScreen.mouseClicked: the control button at (144, 35), 14 x 14
+    on = _lib.block_data(ctx, core).get('isOn')
+    ctx.step('close', client=who)
+    ctx.step('view', client=who, pos=[cx + mp.FAR + 0.5, G + 4, cz + 0.5], look_at=[cx + 0.5, G + 4, cz + 0.5], fly=True, hide_gui=False)
+    ctx.step('wait', client=who, ticks=20)
+    t0 = ctx.server()['game_time']
+    _lib.server_steps(ctx, mp.STEPS_BEFORE)
+    before = _lib.block_data(ctx, core)
+    intact = mp.block_is(ctx, core, H + 'machine_zirnox')
+    t1 = ctx.server()['game_time']
+    _lib.server_steps(ctx, 1)
+    melted = mp.block_is(ctx, core, H + 'zirnox_destroyed')
+    kinds = mp.debris_by_type(ctx)
+    total = mp.entity_count(ctx, '@e[type=%szirnox_debris]' % H)
+    ok = (rods == 24 and bool(on) and t1 - t0 == mp.STEPS_BEFORE and before.get('heat') == mp.STEPS_BEFORE * mp.HEAT_PER_TICK
+          and before.get('pressure') == 0 and intact and melted and kinds == mp.DEBRIS and total == 72)
+    return dict(core=list(core), ok=ok, rods=rods, is_on=on, heat_after_36=before.get('heat'), intact_after_36=intact, destroyed=melted,
+                debris_by_type=kinds, debris_total=total, watch_from=dict(east=mp.FAR, west=-mp.FAR))
+
+
+def act_zirnox_melt(ctx, rec, args):
+    mp = _load('zirnox_mp_meltdown', 'zirnox-reactor/mp_meltdown.py')
+    path = ctx.run.dir / 'zirnox.json'
+    if not args.fly:
+        out = zirnox_melt(ctx, args.player, mp)
+        if not out['ok']:
+            raise SystemExit('zirnox-melt: the reactor did not melt as arranged, zirnox.json is not written: ' + json.dumps(out, ensure_ascii=False))
+        common.write_json(path, out)
+        return out
+    state = common.read_json(path)
+    if not state:
+        raise SystemExit('no zirnox.json in %s: run `act zirnox-melt` first' % common.rel(ctx.run.dir))
+    who, (cx, cy, cz) = args.player, state['core']
+    above = (cx + 0.5, cy + 4, cz + 0.5)
+    ctx.server('tick unfreeze')
+    flight = mp.client_entities(ctx, who, above, 90, H + 'zirnox_debris', ticks=FLY_TICKS)
+    ctx.server('tick freeze')
+    ctx.step('view', client=who, pos=[cx + mp.NEAR + 0.5, G + 4, cz + 0.5], look_at=[cx + 0.5, G + 4, cz + 0.5], fly=True, hide_gui=False)
+    ctx.step('wait', client=who, ticks=80)
+    server_pos = mp.server_positions(ctx, '@e[type=%szirnox_debris]' % H)
+    rest = mp.client_entities(ctx, who, above, 200, H + 'zirnox_debris')
+    return dict(fly_ticks=FLY_TICKS, flight_max_step=round(max((e['max_step'] for e in flight), default=0), 3),
+                flight_reversals=sum(e['reversals'] for e in flight), flight_debris=len(flight), server_debris=len(server_pos),
+                client_debris_at_rest=len(rest), world='frozen')
+
+
+ACTS = {'depth-watch': act_depth_watch, 'az5': act_az5, 'switch': act_switch, 'sounds': act_sounds, 'cram-reset': act_cram_reset,
+        'zirnox-melt': act_zirnox_melt}
 
 
 def cmd_act(args):
@@ -299,6 +371,7 @@ def main(argv=None):
             p.add_argument('name', choices=sorted(ACTS))
             p.add_argument('ticks', nargs='?', type=int, default=600, help='sounds: client ticks to record')
             p.add_argument('--near', choices=('console', 'switch', 'ring'), help='sounds: stand 4 blocks south of it first')
+            p.add_argument('--fly', action='store_true', help='zirnox-melt: the flight and the debris at rest, after the melt')
         p.add_argument('--run', required=True)
         p.add_argument('--out')
         p.add_argument('--tag', default='g32u2p')

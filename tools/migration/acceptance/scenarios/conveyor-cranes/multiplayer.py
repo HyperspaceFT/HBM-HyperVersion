@@ -96,6 +96,24 @@ def aside(ctx, who):
     ctx.rcon('tp %s %d %d 14' % (who, X0 + 4, G))
 
 
+def client_flag(ctx, who, pos, key):
+    """One boolean of the block entity as `who`'s client holds it (the dump saves the client-side block entity): 1, 0 or None."""
+    blocks = ctx.step('dump', client=who, **{'from': list(pos), 'to': list(pos)})['blocks']
+    m = re.search(r'\b%s:\s*(\d)b' % key, (blocks[0].get('nbt') or '') if blocks else '')
+    return int(m.group(1)) if m else None
+
+
+def holds_tool(ctx, who, item):
+    """Whether the player carries the item anywhere (hotbar, inventory, both hands), from the server; None when a reply cannot be read."""
+    found = []
+    for slots in ('hotbar.*', 'inventory.*', 'weapon.*'):
+        reply = (ctx.rcon('execute if items entity %s %s %s' % (who, slots, item)) or [''])[0].lower()
+        if 'passed' not in reply and 'failed' not in reply:
+            return None
+        found.append('passed' in reply)
+    return any(found)
+
+
 def server_value(ctx, pos, path):
     r = ctx.rcon(('data get block %d %d %d %s' % (pos[0], pos[1], pos[2], path)).strip())
     return r[0] if r else ''
@@ -156,6 +174,7 @@ def run(ctx):
     ctx.rcon('tick freeze')
     if ka:
         px, py, pz = ka[0]['pos']
+        _lib.focused(ctx, client=a)  # a lost focus ends the scenario: the rows not yet decided are not run, not failed
         ctx.step('view', client=a, eye=[px, py + 1.8, pz + 1.8], look_at=[px, py + 0.2, pz], fly=True, hide_gui=False)
         ctx.step('attack', client=a, target=dict(pos=[int(px), G, int(pz)], face='up', offset=[px - int(px) - 0.5, -0.75, pz - int(pz) - 0.5]), any_hit=True, after=6)
     ctx.step('wait', client=b, ticks=6)
@@ -292,8 +311,11 @@ def run(ctx):
         ctx.step('hover', client=b, at=[hud['gui_left'] + 16, hud['gui_top'] + 25], frames=3)
         seen['router_down'] = tips(ctx, b)[:1]
         ctx.step('close', client=b)
+    # the whitelist switch is drawn as a texture, not text: bob's own copy of the block entity is what his screen would draw
+    seen['whitelist'] = client_flag(ctx, b, ex2, 'isWhitelist')
     server = dict(whitelist=server_value(ctx, ex2, 'isWhitelist'), max_eject=server_value(ctx, ex2, 'maxEject'), destroyer=server_value(ctx, ins, 'destroyer'))
     ok = (seen.get('filter') == [T['wild']] and seen.get('max_eject') and seen['max_eject'][0].endswith(T['on'])
+          and seen['whitelist'] == 1 and strip_pos(dict(v=server['whitelist']))['v'].strip() == '1b'
           and seen.get('destroyer') and seen['destroyer'][0].endswith(T['off']) and seen.get('router_down') == [T['modes'][2]])
     ctx.check('conveyor-cranes.mp-screen-sync', bool(ok), 'bob reads %s; server %s' % (seen, server))
     # 9.6: settings tool copy and paste across clients; hint only on alice
@@ -306,10 +328,15 @@ def run(ctx):
     ctx.step('key', client=a, key='key.keyboard.left.shift', action='release', after=3)
     # the hint lists the copied entries (copytool.filter, copytool.orientation); the chat line naming the extractor is not it
     hint_a = [x['text'] for x in ctx.step('hud', client=a, frames=5)['texts'] if x['text'] in T['hint']]
-    # bob looks at the same extractor without the tool: no hint may be drawn for him
+    # bob looks at the same extractor without the tool: no hint may be drawn for him (alice steps out of his line of sight first)
+    aside(ctx, a)
     ctx.step('view', client=b, pos=[ex2[0] + 0.5, G + 1, 9.5], look_at=[ex2[0] + 0.5, G + 0.5, 6.5], fly=True, hide_gui=False)
     ctx.step('wait', client=b, ticks=4)
-    hint_b = [x['text'] for x in ctx.step('hud', client=b, frames=5)['texts'] if x['text'] in T['hint']]
+    hud_b = ctx.step('hud', client=b, frames=5)
+    hint_b = [x['text'] for x in hud_b['texts'] if x['text'] in T['hint']]
+    # the empty result only counts when bob really looks at that extractor and carries no settings tool anywhere
+    b_looks = hud_b.get('hit') == list(ex2)
+    b_tool = holds_tool(ctx, b, 'hbmsntm:settings_tool')
     ctx.step('view', client=a, pos=[ex3[0] + 0.5, G, 8.5], look_at=[ex3[0] + 0.5, G + 0.5, 6.5], fly=False, hide_gui=False)
     ctx.step('use', client=a, target=dict(pos=list(ex3), face='south'), after=6)
     aside(ctx, a)
@@ -322,7 +349,9 @@ def run(ctx):
     filt = server_value(ctx, ex3, 'Items[{Slot:0b}].id')
     ctx.check('conveyor-cranes.mp-settings-copy-paste', any(T['iron'] in l for l in pasted) and 'minecraft:iron_ingot' in filt,
               'bob hovers filter slot 0 of the pasted extractor: %s; server filter slot 0 %s' % (pasted, filt))
-    ctx.check('conveyor-cranes.mp-settings-hint-own', bool(hint_a) and not hint_b, 'hint entries drawn: on %s %s, on %s (same extractor, no tool) %s' % (a, hint_a, b, hint_b))
+    ctx.check('conveyor-cranes.mp-settings-hint-own', bool(hint_a) and not hint_b and b_looks and b_tool is False,
+              'hint entries drawn: on %s %s, on %s (same extractor, no tool) %s; %s looks at %s (extractor %s), carries the tool: %s' % (
+                  a, hint_a, b, hint_b, b, hud_b.get('hit'), list(ex2), b_tool))
     # 9.6d: the sorter screen closes when alice is moved away
     ctx.rcon('item replace entity %s weapon.mainhand with minecraft:air' % a)
     far = 'the sorter screen never opened'

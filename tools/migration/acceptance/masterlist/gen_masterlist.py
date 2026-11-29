@@ -1,52 +1,84 @@
 #!/usr/bin/env python3
-"""Build the Goal 32 unified-acceptance master list (migration/GOAL32G-ACCEPTANCE.md).
+"""Build a unified-acceptance master list, its generation report and a per-feature summary.
 
 How to rerun (from the NEO root /Users/ft2x/IdeaProjects/HBMCode/HBM-HyperVersion):
 
-    python3 -B -X utf8 tools/migration/acceptance/masterlist/gen_masterlist.py
+    python3 -B -X utf8 tools/migration/acceptance/masterlist/gen_masterlist.py \
+        --label "Goal N" --gametest-log build/migration/<chain>/final/gametest.log \
+        --out migration/<LIST>.md --report build/migration/<batch>/masterlist/report.md \
+        --features-out build/migration/<batch>/masterlist/features.md
 
     # after a lane of this batch reruns a scenario file, point the file at the new run and drop
     # its pending mark (repeatable; the run is looked up under build/migration/acceptance-runs/
-    # and build/migration/goal32t/scenarios/, or give a full directory path):
-    python3 -B -X utf8 tools/migration/acceptance/masterlist/gen_masterlist.py \
-        --map oil-extraction/mainline_stage5=g32g-s5 --map rbmk-console/mp_console=g32g-mp-console
+    # and under each `run_roots` entry of mapping.toml or --run-root, or give a full directory path):
+    ... --map oil-extraction/mainline_stage5=<run> --map rbmk-console/mp_console=<run>
 
-    # write somewhere else / check only:
-    ... --out /tmp/x.md --report /tmp/r.md      ... --check   (exit 1 on problems, writes nothing)
+    # check only (exit 1 on problems, writes nothing); another inputs directory / GameTest source tree:
+    ... --check      ... --inputs DIR      ... --gametest-src DIR
 
-Inputs (next to this script):
+The label, every output path and the GameTest log come from parameters; without --out, --report and
+--features-out the three files go to build/migration/masterlist/ (masterlist.md, report.md, features.md). A
+list that was generated once is a historical record: give the next Goal its own --out and never regenerate the old one.
+
+Inputs (inputs/ next to this script, or --inputs):
     inputs/mapping.toml     scenario file -> run directory, with source, lane, group, pending
     inputs/candidates.toml  hand-placed rows (candidate sections, GameTest rows, stations,
                             stability, release form), annotations and overrides
-    inputs/budget.toml      measured stage and session times given by the task book
+    inputs/budget.toml      measured stage and session times given by the task book, and a [text] table with the
+                            wording that belongs to one Goal (intro, header notes, provenance regex, ...); without
+                            [stages] and [stage_refs] the budget sections are left out
 Lane results of this batch: a [[run]] or [[row]] may carry `filled_by` (the lane of this batch that produced it) and
 `note` (appended to the result); a candidate [[row]] may carry `verdict` (pass/fail/review/not-run/record, used only
-for the counts). [[replaced]] in candidates.toml records where a placeholder row went (old id -> new ids, lane, why);
+for the counts; a candidate without one is rendered as a dash and listed in the report and on stdout). [[replaced]] in candidates.toml records where a placeholder row went (old id -> new ids, lane, why);
 the generator checks that every new id is a row and that the old id is gone, or still there when the entry has
 `kept = true` or no new ids (the row stays, the reason is in `why`). Groups starting with "只在批次里跑" are left
 out of the dedicated-server session table.
-GameTest rows are checked against src/main/java/com/hbm/gametest/ and the final-chain log
-(default build/migration/goal32u/final/gametest.log when it exists, otherwise --gametest-log is required;
-the goal32g chain log is build/migration/goal32g/final/gametest.log).
+A candidate [[row]] may name a `check_log` (a path under the NEO root) and a `check_ok` regex: the row passes when the
+log exists and matches, fails when it exists and does not, and is not run (and pending on the log) while it is missing.
+`final_chain = true` on a candidate row marks a row that was redone on the final build (its passing counts as ran on the final code).
+Passing rows are split in the counts by where their result comes from: runs whose name starts with an entry of
+[text] `final_run_prefixes`, rows whose expectation id is in [text] `final_ids` (rows the user's no-rerun rule exempts
+whose run also holds other rows) and GameTest or check-log rows ran on the final code; passing rows of the batch-only groups
+are batch evidence; the others are waiting for the unified acceptance to rerun them. A row that is pending is counted
+as pending, whatever its last verdict was. [text] `group_solo_extra` names the single-player group of the extra script
+files that the stage line adds up with; budget.toml `station_minutes` (station -> minutes, checked against the station
+rows), `station_walk_min`, `station_extra_min`, `two_person_min`, `opening_min`, `review_min`, `main_run_limit_min`, `mp_limit_min` (dedicated group, default 20) and `solo_limit_min` (default 45)
+build the station and total lines of the budget table.
+GameTest rows are checked against src/main/java/com/hbm/gametest/ (--gametest-src) and the final-chain log
+(--gametest-log, required).
 
-Outputs: migration/GOAL32G-ACCEPTANCE.md and build/migration/goal32u/masterlist/report.md.
-The script reads results only; it starts nothing and changes nothing else.
+Feature ownership: every row has a feature. A scenario row takes the prefix of its expectation id (before the
+first dot) unless its [[run]] or an [[override]] names a `feature`; a candidate [[row]] takes its `feature` field, or
+its id prefix when that is a feature of --features (default migration/features.json). GameTest, station and
+outside-the-game rows therefore name their feature in candidates.toml. features.md lists per feature its rows
+and verdicts; a row without a feature, a feature without rows and a name that is not in --features are listed, never
+dropped. The lane of a scenario row is set by its [[run]] in mapping.toml or an [[override]] in candidates.toml; the
+lane of a candidate row by its [[row]].
+
+The script reads results only; it starts nothing and changes nothing but the three output files.
 """
 import argparse
 import collections
 import fnmatch
 import json
 import re
+import shlex
 import sys
 import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]  # .../HBM-HyperVersion
-RUN_ROOTS = [ROOT / "build/migration/acceptance-runs", ROOT / "build/migration/goal32t/scenarios"]
+RUN_ROOTS = [ROOT / "build/migration/acceptance-runs"]  # extended by mapping.toml `run_roots` and --run-root
 GT_DIR = ROOT / "src/main/java/com/hbm/gametest"
+INPUTS = HERE / "inputs"
+FEATURES_JSON = ROOT / "migration/features.json"
+OUT_DIR = ROOT / "build/migration/masterlist"
 LANES = ["只留 GameTest（规则 2）", "脚本（单人）", "脚本（专服）", "用户站点", "游戏外脚本"]
 VERDICT = {"pass": "通过", "fail": "不通过", "review": "待人看", "not-run": "未执行", "record": "记录"}
+VKEYS = ["通过", "不通过", "待人看", "未执行", "记录", "待重跑／待定", "—"]
+VKEY_LABEL = {"—": "没有判定"}
+PASS_CLASSES = ["已在最后的代码上跑过", "等统一验收重跑", "批次证据（统一验收不重跑）"]
 
 
 def rel(p):
@@ -104,8 +136,9 @@ def verdict_of(exp, judg):
 
 # ---------------------------------------------------------------- GameTest check
 class GameTestIndex:
-    def __init__(self, log_path):
+    def __init__(self, log_path, src_dir=GT_DIR):
         self.log_path = log_path
+        self.src_dir = src_dir
         self.log = log_path.read_text(encoding="utf-8", errors="replace") if log_path.is_file() else ""
         m = re.search(r"All (\d+) required tests passed", self.log)
         self.all_passed = m.group(0) if m else None
@@ -113,7 +146,7 @@ class GameTestIndex:
 
     def methods(self, cls):
         if cls not in self.sources:
-            files = list(GT_DIR.rglob(cls + ".java"))
+            files = list(self.src_dir.rglob(cls + ".java"))
             if not files:
                 self.sources[cls] = None
             else:
@@ -132,7 +165,7 @@ class GameTestIndex:
         cls, _, pat = ref.partition(".")
         ms = self.methods(cls)
         if ms is None:
-            return False, f"{ref}：类不在 src/main/java/com/hbm/gametest/"
+            return False, f"{ref}：类不在 {rel(self.src_dir)}/"
         names = [n for n in ms if fnmatch.fnmatchcase(n, pat)]
         if not names:
             return False, f"{ref}：方法不存在"
@@ -153,11 +186,38 @@ class GameTestIndex:
 
 
 # ---------------------------------------------------------------- build rows
+def under_root(p):
+    p = Path(p)
+    return p if p.is_absolute() else ROOT / p
+
+
+def load_inputs(args):
+    d = under_root(args.inputs)
+    read = lambda name: tomllib.loads((d / name).read_text(encoding="utf-8"))
+    return read("mapping.toml"), read("candidates.toml"), read("budget.toml")
+
+
+def known_features(path):
+    """Feature ids of migration/features.json (or --features), or None when the file is not there."""
+    p = under_root(path)
+    if not p.is_file():
+        return None
+    return {f["id"] for f in json.loads(p.read_text(encoding="utf-8")).get("features", [])}
+
+
+def id_prefix(expectation_id):
+    head, dot, _ = expectation_id.partition(".")
+    return head if dot else None
+
+
 def build(args):
-    mapping = tomllib.loads((HERE / "inputs/mapping.toml").read_text(encoding="utf-8"))["run"]
-    cand = tomllib.loads((HERE / "inputs/candidates.toml").read_text(encoding="utf-8"))
+    mapping_toml, cand, _ = load_inputs(args)
+    mapping = mapping_toml["run"]
+    RUN_ROOTS[:] = [ROOT / "build/migration/acceptance-runs"] + [under_root(r) for r in mapping_toml.get("run_roots", []) + args.run_root]
+    _cache.clear()
+    known = known_features(args.features)
     overrides_cli = dict(m.split("=", 1) for m in args.map)
-    gt = GameTestIndex(Path(args.gametest_log) if Path(args.gametest_log).is_absolute() else ROOT / args.gametest_log)
+    gt = GameTestIndex(under_root(args.gametest_log), under_root(args.gametest_src))
     problems, rows, timings = [], [], []
 
     for m in mapping:
@@ -190,7 +250,7 @@ def build(args):
                          "timing": f"{run}：场景 {s.get('duration_s') or 0:.0f} s，整次 {res.get('total_s') or 0:.0f} s",
                          "pending": pending, "verdict": e.get("verdict"), "shown": v, "kind": "scenario",
                          "stem": ref.split("/")[-1], "note": m.get("note"), "filled_by": m.get("filled_by"),
-                         "run": run})
+                         "run": run, "feature": m.get("feature") or id_prefix(e["id"])})
 
     # duplicate ids among scenario rows: qualify every occurrence with its scenario file
     cnt = collections.Counter(r["id"] for r in rows)
@@ -224,6 +284,8 @@ def build(args):
             r["note"] = "；".join(n for n in (r.get("note"), o["note"]) if n)
         if "filled_by" in o:
             r["filled_by"] = o["filled_by"]
+        if "feature" in o:
+            r["feature"] = o["feature"]
 
     for c in cand.get("row", []):
         result = c.get("result", "—")
@@ -242,18 +304,36 @@ def build(args):
             target = "；".join(texts if ok_all else gts) + "。" + c["target"]
         else:
             target = c["target"]
-        if c.get("pending"):
-            result = f"待定（{c['pending']}）" + ("" if result == "—" else f"；{result}")
-        group = c.get("group") or ("最终链（打包时在最终链的 GameTest 日志里复核，不计入 2.5 小时）" if gts else "—")
-        timing = c.get("timing") or ("最终链 GameTest" if gts else ("站点：未实测（stations 试跑后填）" if c["lane"] == "用户站点" else "未实测"))
         cv_ = c.get("verdict")
+        pending = c.get("pending")
         if gts:
             cv_ = "pass" if ok_all else "fail"
+        if c.get("check_log"):
+            lp = under_root(c["check_log"])
+            if lp.is_file():
+                log_text = lp.read_text(encoding="utf-8", errors="replace").strip()
+                last = log_text.splitlines()[-1] if log_text else ""
+                if re.search(c.get("check_ok", r"\b0 problems\b"), log_text):
+                    cv_, result = "pass", f"{c['check_log']}：{last}"
+                else:
+                    cv_, result = "fail", f"核对未过：{c['check_log']}：{last or '空文件'}"
+                    problems.append(f"{c['id']}：{c['check_log']} 不符合 {c.get('check_ok', '0 problems')}")
+            else:
+                cv_ = "not-run"
+                pending = pending or f"日志 {c['check_log']} 还不存在（最终链写它，写出之后重新生成）"
+        if pending:
+            result = f"待定（{pending}）" + ("" if result == "—" else f"；{result}")
+        group = c.get("group") or ("最终链（打包时在最终链的 GameTest 日志里复核，不计入 2.5 小时）" if gts else "—")
+        timing = c.get("timing") or ("最终链 GameTest" if gts else ("站点：未实测（stations 试跑后填）" if c["lane"] == "用户站点" else "未实测"))
+        feature = c.get("feature")
+        if feature is None and known and id_prefix(c["id"]) in known:
+            feature = id_prefix(c["id"])
         rows.append({"id": c["id"], "source": c["source"], "lane": c["lane"], "target": target,
-                     "result": result, "group": group, "timing": timing, "pending": c.get("pending"),
+                     "result": result, "group": group, "timing": timing, "pending": pending,
                      "verdict": cv_, "shown": VERDICT.get(cv_, "—") if cv_ else "—", "kind": "candidate",
+                     "final_chain": bool(gts) or (bool(c.get("check_log")) and cv_ == "pass") or bool(c.get("final_chain")),
                      "note": c.get("note"), "covers": c.get("covers", []), "filled_by": c.get("filled_by"),
-                     "run": c.get("run")})
+                     "run": c.get("run"), "feature": feature})
         for cv in c.get("covers", []):
             if cv not in by_id:
                 problems.append(f"{c['id']}：covers 指向的场景行 {cv} 不存在")
@@ -277,7 +357,7 @@ def build(args):
     for r in rows:
         if r["lane"] not in LANES:
             problems.append(f"{r['id']}：道 {r['lane']} 不在五条道里")
-    return rows, timings, problems, dups, gt
+    return rows, timings, problems, dups, gt, known
 
 
 # ---------------------------------------------------------------- budget
@@ -303,19 +383,29 @@ def fmt_s(s):
     return f"{s:,.0f} s（{s / 60:.1f} 分钟）"
 
 
+def fill(text, **kw):
+    for k, v in kw.items():
+        text = text.replace("{" + k + "}", str(v))
+    return text
+
+
 def write_doc(rows, timings, problems, dups, gt, args):
-    bud = tomllib.loads((HERE / "inputs/budget.toml").read_text(encoding="utf-8"))
+    bud = load_inputs(args)[2]
+    txt = bud.get("text", {})
+    report_rel = rel(args.report)
     T = {x["scenario"]: x for x in timings}
     lines = []
-    lines.append("# Goal 32 统一验收主清单\n")
-    lines.append("2026-11-17 起草，2026-11-18 按 Goal32G 的五条道（fixes-solo、fixes-mp、stability、oldworld、stations）与 Goal32U 的重跑（专服、单人、旧存档三道）的结果更新；Goal32G 第三节（[GOAL32G](GOAL32G.md)）、Goal32U 第五节（[GOAL32U](GOAL32U.md)）。Goal 32 的每条期望一行、一条道；规则见 [README](README.md)“实机验收的准入与分道”，预算见 [GOAL32](GOAL32.md) 的预算表与其下用户 2026-11-17 的决定。本表由脚本生成：`python3 -B -X utf8 tools/migration/acceptance/masterlist/gen_masterlist.py`（输入 `inputs/mapping.toml` 把场景文件对到运行目录，`inputs/candidates.toml` 是各批“主清单候选”与补行）；重跑之后改映射或加 `--map <场景>=<运行名>` 重新生成，不手改表格。\n")
+    lines.append("# " + (args.label + " " if args.label else "") + "统一验收主清单\n")
+    lines.append(txt.get("intro", "") + "本表由脚本生成：`python3 -B -X utf8 tools/migration/acceptance/masterlist/gen_masterlist.py`（输入 `inputs/mapping.toml` 把场景文件对到运行目录，`inputs/candidates.toml` 是各批“主清单候选”与补行）；重跑之后改映射或加 `--map <场景>=<运行名>` 重新生成，不手改表格。\n")
     lines.append("- **列**：出处是来源批次与节（一行同时是某批候选的客户端一面时两处都写）；编号是场景的期望编号，GameTest、站点与游戏外的行用描述性编号，`pending.` 开头的是本批各道还没定名的行；道只有五种：只留 GameTest（规则 2）、脚本（单人）、脚本（专服）、用户站点、游戏外脚本；批次结果是被采用的那次运行的判定与运行名，“此前”是同一文件更早一次运行判定不同的记录，“（判定）”是 `judgments.json` 里人或代理补的判定；统一验收的运行组是统一验收时在哪一次会话里跑，“只在批次里跑”的行不进统一验收的预算；用时来源是该行所在场景的场景用时与整次墙钟。")
     pend_labels = sorted({r["pending"] for r in rows if r["pending"]})
-    lines.append("- **待重跑／待定**：" + ("写着 " + "、".join(f"`{p}`" for p in pend_labels) + " 的行还没有本批的结果：" + ("待重跑行照录上次的结果，作为参考，不作为本批结果；" if any(r["result"].startswith("待重跑") for r in rows) else "") + "待定行的原因写在行里（场景行里“现用”之后是现有运行的结果），汇总见 `build/migration/goal32u/masterlist/report.md`“仍待定的行”。" if pend_labels else "无。"))
-    lines.append("- **只留 GameTest 的行**：测试名与 `文件:行` 由脚本在 `src/main/java/com/hbm/gametest/` 里找到，并在最终链 GameTest 日志里核对运行过、没有失败（现用 `" + rel(gt.log_path) + "`，“" + (gt.all_passed or "没有总结行") + "”）；`goal32g` 的最终链打包时用 `--gametest-log build/migration/goal32g/final/gametest.log` 复核。带客户端一面的候选拆成两行：逻辑留 GameTest，客户端一面写成场景行或站点行（场景已覆盖的，在场景行的出处里标出候选）。")
+    lines.append("- **待重跑／待定**：" + ("写着 " + "、".join(f"`{p}`" for p in pend_labels) + " 的行还没有本批的结果：" + ("待重跑行照录上次的结果，作为参考，不作为本批结果；" if any(r["result"].startswith("待重跑") for r in rows) else "") + "待定行的原因写在行里（场景行里“现用”之后是现有运行的结果），汇总见 `" + report_rel + "`“仍待定的行”。" if pend_labels else "无。"))
+    gt_head = "- **只留 GameTest 的行**：测试名与 `文件:行` 由脚本在 `" + rel(gt.src_dir) + "/` 里找到，并在最终链 GameTest 日志里核对运行过、没有失败（现用 `" + rel(gt.log_path) + "`，“" + (gt.all_passed or "没有总结行") + "”）"
+    gt_head += "；" + txt["gametest_extra"] if txt.get("gametest_extra") else "。"
+    lines.append(gt_head + "带客户端一面的候选拆成两行：逻辑留 GameTest，客户端一面写成场景行或站点行（场景已覆盖的，在场景行的出处里标出候选）。")
     lines.append("- **期望编号重名**：" + ("、".join(f"`{d}`" for d in dups) if dups else "无") + "，在两个阶段文件里各有一条；表里按场景文件限定写成 `编号@文件名`。")
-    lines.append("- **D6**（传走、卸载、传回后立即停服时专服卡住）不列行：开发环境里做不到复现（缺口账 G-27），用户 2026-11-15 答复不阻断 1.0.0，留在已知问题里。")
-    lines.append("- **证据**：`build/migration/acceptance-runs/<运行名>/` 与 `build/migration/goal32t/scenarios/<运行名>/`；所有运行都是开发客户端（854×480，界面缩放 2）与回环开发专服、一次性世界，没有覆盖真实网络、两人以上与安装版服务端；旧存档行是 oldworld 道在一次性超平坦世界上的比对（`build/migration/goal32g/oldworld/compare-*.json`），不是玩家的真实存档；站点行的“站点试跑”只说明站点建得起来、探针通过、复位与模板一致，人的那一半在统一验收里做。\n")
+    lines.extend(txt.get("header_notes", []))
+    lines[-1] += "\n"
 
     # main table
     order = {l: i for i, l in enumerate(LANES)}
@@ -328,7 +418,10 @@ def write_doc(rows, timings, problems, dups, gt, args):
 
     # counts
     lane_c = collections.Counter(r["lane"] for r in rows)
-    lines.append("**行数**：共 " + str(len(rows)) + " 行；" + "，".join(f"{l} {lane_c[l]}" for l in LANES) + "。各道与来源的明细见 `build/migration/goal32u/masterlist/report.md`。\n")
+    lines.append("**行数**：共 " + str(len(rows)) + " 行；" + "，".join(f"{l} {lane_c[l]}" for l in LANES) + "。各道与来源的明细见 `" + report_rel + "`。\n")
+    prefixes, final_ids = txt.get("final_run_prefixes", []), txt.get("final_ids", [])
+    lines.append("**判定数**：" + count_summary(rows, prefixes, final_ids)[2] + "。通过的行按结果的来源分：“已在最后的代码上跑过”是最终链的 GameTest 与检查日志、运行名以 "
+                 + ("、".join(f"`{p}`" for p in prefixes) or "（没有）") + " 开头的运行" + final_ids_clause(rows, final_ids) + "；“等统一验收重跑”是现在的通过来自更早的运行、统一验收还要重跑的行；“批次证据”是只在批次里跑的组，统一验收不重跑。待重跑／待定的行不按上次的判定数。\n")
 
     # budget
     lines.append("## 预算表（实测）\n")
@@ -341,9 +434,9 @@ def write_doc(rows, timings, problems, dups, gt, args):
         latest.append((k, ref, st[k], x["total"] if x else 0, x["run"] if x else "—", x["pending"] if x else None))
     lat_no4 = sum(l[3] for l in latest if l[0] != "4")
     smoke = T.get("world-generation/default_terrain_smoke")
-    lines.append("任务书给定的数是 32E、32F 各阶段最终试跑的墙钟（含启动客户端）；“现用运行”是本表采用的那次运行（32S、32T 重跑过的取重跑）。\n")
+    lines.append(txt.get("budget_intro", "任务书给定的数是各阶段最终试跑的墙钟（含启动客户端）；“现用运行”是本表采用的那次运行。") + "\n")
     trows = [[f"阶段 {k}", f"`{ref}`", f"{given:.0f}", f"{now:.0f}（{run}）" + (f"，{pend} 将重跑" if pend else "")] for k, ref, given, now, run, pend in latest]
-    trows.append(["十一个阶段合计", "", f"{s_all:,.0f}（任务书写 2,971：32F 五个阶段取整后之和 1,201，任务书写 1,200）", f"{sum(l[3] for l in latest):,.0f}"])
+    trows.append(["十一个阶段合计", "", f"{s_all:,.0f}" + txt.get("stage_total_note", ""), f"{sum(l[3] for l in latest):,.0f}"])
     trows.append(["不含阶段 4（只在批次里跑）", "", f"{s_no4:,.0f}（{s_no4/60:.1f} 分钟）", f"{lat_no4:,.0f}（{lat_no4/60:.1f} 分钟）"])
     if smoke:
         trows.append(["默认地形冒烟", "`world-generation/default_terrain_smoke`", f"{bud['smoke']:.0f}", f"{smoke['total']:.0f}（{smoke['run']}）"])
@@ -351,8 +444,8 @@ def write_doc(rows, timings, problems, dups, gt, args):
 
     def grp_total(gname, key):
         return sum(x[key] for x in timings if x["group"] == gname)
-    old3 = "单人·Goal 31 三个文件"
-    lang = "单人·语言扫描（中文、英文各一遍）"
+    old3 = txt.get("group_old3")
+    lang = txt.get("group_lang")
     old3_s = grp_total(old3, "duration")
     lang_s = grp_total(lang, "duration")
     lang_run = T.get("localization-zh-cn/items")
@@ -376,31 +469,85 @@ def write_doc(rows, timings, problems, dups, gt, args):
         mp_rows.append([g, "、".join(f"`{x['scenario']}`（{x['run']}，{x['duration']:.0f} s）" for x in xs), f"{scn:.0f}", f"{wall:.0f}"])
     mp_rows.append(["合计", "", f"{mp_scn:,.0f}", f"{mp_wall:,.0f}（{mp_wall/60:.1f} 分钟）"])
 
+    # the single-player groups of the main run besides the stage line, the three old files and the language scan: one start each
+    stage_scn = set(bud["stage_refs"].values())
+    other_groups = collections.OrderedDict()
+    for x in timings:
+        if x["lane"] == "脚本（单人）" and x["scenario"] not in stage_scn and not x["group"].startswith("只在批次里跑") and x["group"] not in (old3, lang):
+            other_groups.setdefault(x["group"], []).append(x)
+    other_s = sum(sum(y["duration"] for y in v) + bud["solo_start_s"] for v in other_groups.values())
+    old3_total = old3_s + bud["solo_start_s"] if old3_s else 0
+    lang_total = lang_wall + scr_s + bud["solo_start_s"] if lang_wall else 0
+    measured_s = lat_no4 + other_s + old3_total + lang_total + mp_wall
+    opening_s, review_s = bud.get("opening_min", 0) * 60, bud.get("review_min", 0) * 60
+    main_total_s = measured_s + opening_s + review_s
+    limit_min = bud.get("main_run_limit_min")
+    extra_g = txt.get("group_solo_extra")
+    extra_x = [x for x in timings if extra_g and x["group"] == extra_g]
+    extra_s = sum(x["duration"] for x in extra_x)
+    solo_total_s = lat_no4 + extra_s + bud["solo_start_s"]
+    solo_limit_min = bud.get("solo_limit_min", 45)
+    solo_limit_s = solo_limit_min * 60
+    mp_limit_min = bud.get("mp_limit_min", 20)
+    mp_limit_s = mp_limit_min * 60
+    fv = dict(mp_wall_s=f"{mp_wall:,.0f}", mp_wall_min=f"{mp_wall/60:.1f}", mp_over_min=f"{(mp_wall-mp_limit_s)/60:.1f}", mp_limit_min=f"{mp_limit_min:g}", solo_limit_min=f"{solo_limit_min:g}",
+              mp_fit=(f"超出 {mp_limit_min:g} 分钟约 {(mp_wall-mp_limit_s)/60:.1f} 分钟" if mp_wall > mp_limit_s else f"没有超出 {mp_limit_min:g} 分钟（余约 {(mp_limit_s-mp_wall)/60:.1f} 分钟）"),
+              lat_no4_s=f"{lat_no4:,.0f}", lat_no4_min=f"{lat_no4/60:.1f}", given_no4_s=f"{s_no4:,.0f}",
+              extra_s=f"{extra_s:.0f}", extra_list="、".join(f"`{x['scenario']}` {x['duration']:.1f}" for x in extra_x),
+              solo_total_s=f"{solo_total_s:,.0f}", solo_total_min=f"{solo_total_s/60:.1f}",
+              solo_fit="排得进" if solo_total_s <= solo_limit_s else f"超出 {(solo_total_s - solo_limit_s)/60:.1f} 分钟",
+              lang_min=f"{lang_total/60:.1f}", old3_min=f"{old3_total/60:.1f}")
+
+    # the station line: minutes per station from budget.toml, checked against the station rows
+    sm = bud.get("station_minutes")
+    stations_text, stations_note = bud.get("stations_measured", f"{bud['stations_count']} 站，未实测"), bud.get("stations_measured_note", "stations 道建站点世界并试跑后填")
+    if sm:
+        walk, extra_min, two = bud.get("station_walk_min", 0), bud.get("station_extra_min", 0), bud.get("two_person_min", 0)
+        st_sum = sum(sm.values())
+        st_total = st_sum + walk + extra_min
+        st_limit = bud.get("stations_limit_min", 30)
+        sv = dict(count=len(sm), sum_min=f"{st_sum:.1f}", walk_min=f"{walk:g}", extra_min=f"{extra_min:g}", total_min=f"{st_total:.1f}",
+                  two_min=f"{two:g}", all_min=f"{st_total + two:.1f}", limit_min=st_limit,
+                  fit="排得进" if st_total <= st_limit else f"超出 {st_total - st_limit:.1f} 分钟",
+                  per_station="、".join(f"{k} {v:.1f}" for k, v in sm.items()))
+        stations_text, stations_note = fill(stations_text, **sv), fill(stations_note, **sv)
+        row_stations = {m.group(1) for r in rows if r["lane"] == "用户站点" for m in [re.search(r"站 (S\d+)", r["group"])] if m}
+        if row_stations != set(sm):
+            problems.append(f"站点分钟表（station_minutes）与用户站点的行不一致：表里多 {sorted(set(sm) - row_stations)}，行里多 {sorted(row_stations - set(sm))}")
+
     btab = [
-        ["十一个阶段的整条线（单人，中文）", "不超过 45 分钟", f"不含阶段 4：任务书 {s_no4:,.0f} s（{s_no4/60:.1f} 分钟），现用运行 {lat_no4:,.0f} s（{lat_no4/60:.1f} 分钟）", "阶段 4 只在批次里跑（用户 2026-11-17）。冒烟另计，见下"],
+        ["十一个阶段的整条线（单人，中文）", f"不超过 {solo_limit_min:g} 分钟", f"不含阶段 4：任务书 {s_no4:,.0f} s（{s_no4/60:.1f} 分钟），现用运行 {lat_no4:,.0f} s（{lat_no4/60:.1f} 分钟）", txt.get("btab_stages", "")],
         ["默认地形冒烟", "预算表没有单列", f"任务书 {bud['smoke']:.0f} s；现用 {smoke['total']:.0f} s" if smoke else "—", (smoke["group"] + "；" if smoke and smoke["group"].startswith("只在批次里跑") else "") + "并进上一行时合计 " + (f"{lat_no4 + smoke['total']:,.0f} s（{(lat_no4 + smoke['total'])/60:.1f} 分钟）" if smoke else "—") + "，见建议"],
-        ["本 Goal 改到的功能的原有场景（过滤、自动化、设定工具粘贴）", "约 8 分钟", f"场景用时合计 {old3_s:.0f} s，加一次启动约 {old3_s + bud['solo_start_s']:.0f} s（{(old3_s + bud['solo_start_s'])/60:.1f} 分钟）", "三个文件同一个世界顺序跑（g32c-base-solo2 就是这样跑的）"],
-        ["语言两层扫描", "约 10 分钟", f"中文一遍整次 {lang_wall:.0f} s（g32d-lang1）；`items` 一个文件里已有中、英两种语言的键名检查（`items-zh-keys`、`items-en-keys`），英文界面一遍（`screens`）没有实测，按中文 {scr_s:.0f} s 加一次启动估计，合计约 {lang_wall + scr_s + bud['solo_start_s']:.0f} s（{(lang_wall + scr_s + bud['solo_start_s'])/60:.1f} 分钟）", "英文只跑这一项"],
-        ["专服组（旧欠账各子项、重启与卸载的短版）", "不超过 20 分钟", f"场景用时 {mp_scn:,.0f} s；按下面的共用会话每次另加约 {overhead:.0f} s 启停，约 {mp_wall:,.0f} s（{mp_wall/60:.1f} 分钟）" + ("，含稳定性短版" if stab_in else "，还没有算稳定性短版"), "**超出**，见下节" if mp_wall > 1200 else "排得进"],
-        ["用户站点", "不超过 25 站、30 分钟", bud.get("stations_measured", f"{bud['stations_count']} 站（S01–S14），未实测"), bud.get("stations_measured_note", "stations 道建站点世界并试跑后填")],
-        ["开场与收尾", "约 10 分钟", "未实测", "发布形态检查另计（一次性）"],
-        ["代理审阅与复查", "不超过 55 分钟", "未实测", "图片基准不可用（G-28），截图由审阅逐张看"],
+        ["本 Goal 改到的功能的原有场景（过滤、自动化、设定工具粘贴）", "约 8 分钟", f"场景用时合计 {old3_s:.0f} s，加一次启动约 {old3_s + bud['solo_start_s']:.0f} s（{(old3_s + bud['solo_start_s'])/60:.1f} 分钟）", txt.get("btab_old3", "")],
+        ["语言两层扫描", "约 10 分钟", fill(txt.get("lang_row", "中文一遍整次 {lang_wall} s；英文界面一遍（`screens`）没有实测，按中文 {scr_s} s 加一次启动估计，合计约 {total_s} s（{total_min} 分钟）"),
+             lang_wall=f"{lang_wall:.0f}", scr_s=f"{scr_s:.0f}", total_s=f"{lang_wall + scr_s + bud['solo_start_s']:.0f}", total_min=f"{(lang_wall + scr_s + bud['solo_start_s'])/60:.1f}"), "英文只跑这一项"],
+        ["专服组（旧欠账各子项、重启与卸载的短版）", f"不超过 {mp_limit_min:g} 分钟", f"场景用时 {mp_scn:,.0f} s；按下面的共用会话每次另加约 {overhead:.0f} s 启停，约 {mp_wall:,.0f} s（{mp_wall/60:.1f} 分钟）" + ("，含稳定性短版" if stab_in else "，还没有算稳定性短版"), "**超出**，见下节" if mp_wall > mp_limit_s else "排得进"],
+        ["用户站点", "不超过 25 站、30 分钟", stations_text, stations_note],
+        ["开场与收尾", "约 10 分钟", txt.get("opening_cell", "未实测"), txt.get("btab_opening", "发布形态检查另计（一次性）")],
+        ["代理审阅与复查", f"不超过 {bud.get('review_min', 55):g} 分钟", txt.get("review_cell", "未实测"), txt.get("btab_review", "")],
+        ["代理一侧合计（主运行）", f"不超过 {limit_min} 分钟" if limit_min else "预算没有单列",
+         f"实测部分 {measured_s:,.0f} s（{measured_s/60:.1f} 分钟）：阶段（不含阶段 4）{lat_no4:,.0f} s，其他单人脚本组 {other_s:,.0f} s（{'、'.join(other_groups) or '无'}，各加一次启动），三个旧文件 {old3_total:,.0f} s，语言两层 {lang_total:,.0f} s，专服组 {mp_wall:,.0f} s；"
+         f"加开场 {opening_s/60:g} 分钟与审阅 {review_s/60:g} 分钟{txt.get('budget_label', '（预算数，未实测）')}共 {main_total_s:,.0f} s（{main_total_s/60:.1f} 分钟）",
+         (("**超出** " + f"{main_total_s/60 - limit_min:.1f} 分钟" if main_total_s / 60 > limit_min else "排得进") + "；" if limit_min else "")
+         + "冒烟、阶段 4、两人清单与其他“只在批次里跑”的组不在其中" + ("；" + txt["total_note"] if txt.get("total_note") else "")],
     ]
     lines.append(md_table(["环节", "预算", "实测", "说明"], btab) + "\n")
-    lines.append(f"32F 专服组九次最终试跑的墙钟（任务书）：{', '.join(str(x) for x in bud['mp_final_walls'])} 秒，合计 {sum(bud['mp_final_walls']):,} 秒（{sum(bud['mp_final_walls'])/60:.1f} 分钟）；场景本身约 {bud['mp_scenario_only_s']:,} 秒。下表按现用运行的场景用时与每次会话约 {overhead:.0f} 秒的启停（32F 最终试跑里墙钟减场景用时，45–61 秒）估算。\n")
+    lines.append(fill(txt.get("mp_walls", "专服组最终试跑的墙钟（任务书）：{walls} 秒，合计 {total} 秒（{total_min} 分钟）；场景本身约 {scenario_only} 秒。下表按现用运行的场景用时与每次会话约 {overhead} 秒的启停估算。"),
+                      walls=", ".join(str(x) for x in bud["mp_final_walls"]), total=f"{sum(bud['mp_final_walls']):,}", total_min=f"{sum(bud['mp_final_walls'])/60:.1f}",
+                      scenario_only=f"{bud['mp_scenario_only_s']:,}", overhead=f"{overhead:.0f}") + "\n")
 
     lines.append("## 专服组：共用会话与建议\n")
-    lines.append("**哪些文件能并进同一次启停**（依据是 32F 实际一起跑过的会话）：\n")
+    lines.append(txt.get("mp_compat_intro", "**哪些文件能并进同一次启停**：") + "\n")
     for t_ in bud["mp_compat"]:
         lines.append(f"- {t_}")
     lines.append("")
     lines.append(md_table(["会话", "文件（现用运行，场景用时）", "场景（秒）", "估计墙钟（秒）"], mp_rows) + "\n")
-    lines.append(f"即使按上表最大限度共用，专服组也约 {mp_wall/60:.1f} 分钟，超出 20 分钟约 {(mp_wall-1200)/60:.1f} 分钟，" + ("稳定性短版（上表“专服·稳定性短版”）已算在内" if stab_in else "稳定性短版还没有算进去") + "。照任务书“排不进时不由本批自己舍”，下面只列建议，由用户在统一验收开卡之前定；定了之后才记进缺口账并在 LOG 记一行。\n")
+    lines.append(f"即使按上表最大限度共用，专服组也约 {mp_wall/60:.1f} 分钟，{fv['mp_fit']}，" + ("稳定性短版（上表“专服·稳定性短版”）已算在内" if stab_in else "稳定性短版还没有算进去") + "。照任务书“排不进时不由本批自己舍”，下面只列建议，由用户在统一验收开卡之前定；定了之后才记进缺口账并在 LOG 记一行。\n")
     lines.append(md_table(["建议", "涉及的期望", "省下（约）", "风险"], [[a["what"], a["ids"], a["saves"], a["risk"]] for a in bud["mp_suggest"]]) + "\n")
-    lines.append(bud["mp_suggest_note"] + "\n")
+    lines.append(fill(bud["mp_suggest_note"], **fv) + "\n")
     lines.append("**单人一侧的建议**（同样不由本批定）：\n")
     for t_ in bud["solo_suggest"]:
-        lines.append(f"- {t_}")
+        lines.append(f"- {fill(t_, **fv)}")
     lines.append("")
 
     lines.append("## 给统一验收卡片的简表：要用户届时单独授权的事项\n")
@@ -411,27 +558,35 @@ def write_doc(rows, timings, problems, dups, gt, args):
         lines.append(f"- {t_}")
     lines.append("")
     return "\n".join(lines), dict(mp_wall=mp_wall, mp_scn=mp_scn, lat_no4=lat_no4, old3=old3_s, lang=lang_wall,
-                                  mp_rows=mp_rows, btab=btab)
+                                  mp_rows=mp_rows, btab=btab, fv=fv, main_total_s=main_total_s, measured_s=measured_s)
 
 
 def write_report(rows, timings, problems, dups, gt, summary, args):
-    bud = tomllib.loads((HERE / "inputs/budget.toml").read_text(encoding="utf-8"))
+    bud = load_inputs(args)[2]
+    txt = bud.get("text", {})
     L = []
-    L.append("# Goal 32 主清单生成报告\n")
-    L.append("生成命令（NEO 根目录）：`python3 -B -X utf8 tools/migration/acceptance/masterlist/gen_masterlist.py`；重跑后加 `--map <场景>=<运行名>`，打包前加 `--gametest-log build/migration/goal32u/final/gametest.log`（文件在时是默认值）。\n")
+    L.append("# " + (args.label + " " if args.label else "") + "主清单生成报告\n")
+    L.append(f"生成命令（NEO 根目录）：`{args.command}`；重跑后加 `--map <场景>=<运行名>`。\n")
     lane_c = collections.Counter(r["lane"] for r in rows)
     L.append(f"## 行数\n\n共 {len(rows)} 行。\n")
     L.append(md_table(["道", "行数", "其中待重跑／待定"], [[l, lane_c[l], sum(1 for r in rows if r['lane'] == l and r['pending'])] for l in LANES]) + "\n")
-    vk = ["通过", "不通过", "待人看", "未执行", "记录", "—"]
-    def vn(r):
-        return (r.get("shown") or "—").replace("（判定）", "")
-    L.append("按道与判定（待重跑行按上次的判定数；“—”是没有判定的行：站点试跑、未运行的发布形态检查、游戏外脚本的文字结果等）：\n")
-    L.append(md_table(["道"] + vk, [[l] + [sum(1 for r in rows if r["lane"] == l and vn(r) == k) for k in vk] for l in LANES]
-                      + [["合计"] + [sum(1 for r in rows if vn(r) == k) for k in vk]]) + "\n")
+    prefixes, final_ids = txt.get("final_run_prefixes", []), txt.get("final_ids", [])
+    head_k = [VKEY_LABEL.get(k, k) for k in VKEYS]
+    L.append("按道与判定（待重跑／待定的行单列，不按上次的判定数，也不算通过；“没有判定”是没有判定的行：站点试跑、未运行的发布形态检查、游戏外脚本的文字结果等）：\n")
+    L.append(md_table(["道"] + head_k, [[l] + [sum(1 for r in rows if r["lane"] == l and verdict_col(r) == k) for k in VKEYS] for l in LANES]
+                      + [["合计"] + [sum(1 for r in rows if verdict_col(r) == k) for k in VKEYS]]) + "\n")
+    L.append("### 通过的行按结果的来源分\n")
+    L.append(f"{count_summary(rows, prefixes, final_ids)[2]}。“已在最后的代码上跑过”：最终链的 GameTest 与检查日志，以及运行名以 " + ("、".join(f"`{p}`" for p in prefixes) or "（没有）")
+             + " 开头的运行" + final_ids_clause(rows, final_ids) + "；“等统一验收重跑”：现在的通过来自更早的运行、统一验收还要重跑的行；“批次证据”：只在批次里跑的组，统一验收不重跑。待重跑／待定的行（含两人清单的两行）不在通过里。\n")
+    L.append(md_table(["道"] + PASS_CLASSES + ["通过合计"],
+                      [[l] + [sum(1 for r in rows if r["lane"] == l and verdict_col(r) == "通过" and pass_class(r, prefixes, final_ids) == k) for k in PASS_CLASSES]
+                       + [sum(1 for r in rows if r["lane"] == l and verdict_col(r) == "通过")] for l in LANES]
+                      + [["合计"] + [sum(1 for r in rows if verdict_col(r) == "通过" and pass_class(r, prefixes, final_ids) == k) for k in PASS_CLASSES]
+                         + [sum(1 for r in rows if verdict_col(r) == "通过")]]) + "\n")
 
     def fam(s):
         s = s.split("；")[0]
-        m = re.match(r"(32C、32D 候选|32[A-Z] (?:阶段 \d+|冒烟|专服组|候选|第[^节]*节)|32[A-Z]|Goal 31 场景|GOAL32[^ ；（]*|GOAL29C[^ ；]*)", s)
+        m = re.match(txt["source_family"], s) if txt.get("source_family") else None
         return m.group(1) if m else s
     fc = collections.Counter(fam(r["source"]) for r in rows)
     L.append("## 按来源\n")
@@ -442,12 +597,10 @@ def write_report(rows, timings, problems, dups, gt, summary, args):
     # lane results of this batch
     fills = [r for r in rows if r.get("filled_by")]
     L.append("## 本批各道填入的行\n")
-    L.append("按各场景文件最终的运行重新生成（Goal32U 重跑或新加的标 `32U-solo`、`32U-mp`、`32U-stations`）；判定取自各运行的 `results.json`，旧存档行取自 `build/migration/goal32u/oldworld/compare-*.json`，站点行取自 `build/migration/acceptance-runs/g32u-stations/stations.json`（站点试跑，不是人的判定）。\n")
+    L.append(txt.get("fills_intro", "按各场景文件最终的运行重新生成；判定取自各运行的 `results.json` 与 `judgments.json`，其余行的证据写在各行的运行名与说明里。") + "\n")
     lanes_b = sorted({r["filled_by"] for r in fills})
-    vkeys = ["通过", "不通过", "待人看", "未执行", "记录", "—"]
-    def vnorm(r):
-        v = r.get("shown") or "—"
-        return v.replace("（判定）", "")
+    vkeys = VKEYS
+    vnorm = verdict_col
     tbl = []
     for lb in lanes_b:
         rs = [r for r in fills if r["filled_by"] == lb]
@@ -471,17 +624,17 @@ def write_report(rows, timings, problems, dups, gt, summary, args):
     L.append("## 仍待定的行\n")
     L.append(f"共 {len(still)} 行。原因写在“原因”一列（行里的说明）。\n")
     L.append(md_table(["编号", "道", "待定（谁或什么）", "原因"], [[r["id"], r["lane"], r["pending"], r.get("note") or "—"] for r in still]) + "\n")
-    rep = tomllib.loads((HERE / "inputs/candidates.toml").read_text(encoding="utf-8")).get("replaced", [])
+    rep = load_inputs(args)[1].get("replaced", [])
     L.append("## 占位行的去向\n")
     L.append(md_table(["占位行", "去向（表里的行）", "道", "说明"], [[p["old"] + ("（留在表里）" if p.get("kept") or not p.get("new") else ""), "、".join(p.get("new", [])) or "—（没有对应的行）", p.get("lane", "—"), p.get("why", "—")] for p in rep]) + "\n")
     L.append("## 预算（实测，与主清单同一张表）\n")
     L.append(md_table(["环节", "预算", "实测", "说明"], summary["btab"]) + "\n")
     L.append(md_table(["会话", "文件（现用运行，场景用时）", "场景（秒）", "估计墙钟（秒）"], summary["mp_rows"]) + "\n")
-    L.append("### 建议只在批次里跑的文件（由用户定，本批不舍）\n")
+    L.append("### 只在批次里跑的文件（为守住预算挪出主运行的，由规划会话与用户确认）\n")
     L.append(md_table(["建议", "涉及的期望", "省下（约）", "风险"], [[a["what"], a["ids"], a["saves"], a["risk"]] for a in bud["mp_suggest"]]) + "\n")
-    L.append(bud["mp_suggest_note"] + "\n")
+    L.append(fill(bud["mp_suggest_note"], **summary["fv"]) + "\n")
     for t_ in bud["solo_suggest"]:
-        L.append(f"- {t_}")
+        L.append(f"- {fill(t_, **summary['fv'])}")
     L.append("")
     vc = collections.Counter(r["shown"] for r in rows if r["kind"] == "scenario")
     L.append("场景行的现用判定（含待重跑行的上次判定；“（判定）”是 judgments.json 补的）：" + "，".join(f"{k} {v}" for k, v in vc.most_common()) + "。\n")
@@ -494,6 +647,10 @@ def write_report(rows, timings, problems, dups, gt, summary, args):
             st[r["group"]].append(r["id"])
     L.append("## 用户站点（按站）\n")
     L.append(md_table(["站", "行数", "编号"], [[g, len(v), "、".join(v)] for g, v in sorted(st.items())]) + "\n")
+    nov = no_verdict(rows)
+    L.append("## 没有判定键的候选行\n")
+    L.append(f"共 {len(nov)} 行：候选行没有 `verdict` 键（也不是 GameTest 行），主清单里“批次结果”照写、计数里记在“—”，功能汇总里写“无判定键”。\n")
+    L.append(md_table(["编号", "道", "功能"], [[r["id"], r["lane"], r.get("feature") or "（无）"] for r in nov]) + "\n")
     L.append("## 生成时的问题\n")
     L.append(("\n".join(f"- {p}" for p in problems) if problems else "无（所有映射的运行与场景都找到；GameTest 行全部在源码中找到并在日志里通过；编号唯一；道都在五种之内）。") + "\n")
     L.append("## 没能放进来的行与原因\n")
@@ -503,37 +660,148 @@ def write_report(rows, timings, problems, dups, gt, summary, args):
     L.append(md_table(["暂定编号", "条目", "类别与原因", "去向"], [[g["id"], g["item"], g["why"], g["next"]] for g in bud["gaps"]]) + "\n")
     L.append("## 用时汇总\n")
     L.append(f"- 十个阶段（不含阶段 4）现用运行墙钟合计 {summary['lat_no4']:,.0f} s；三个旧文件场景 {summary['old3']:.0f} s；语言中文一遍 {summary['lang']:.0f} s；专服组场景 {summary['mp_scn']:,.0f} s、估计墙钟 {summary['mp_wall']:,.0f} s。\n")
+    L.append(f"- 代理一侧主运行：实测部分 {summary['measured_s']:,.0f} s（{summary['measured_s']/60:.1f} 分钟），加开场与审阅的预算数共 {summary['main_total_s']:,.0f} s（{summary['main_total_s']/60:.1f} 分钟），见预算表“代理一侧合计”一行。\n")
     L.append("## 映射（场景文件 → 运行）\n")
     L.append(md_table(["场景", "运行", "目录", "场景 s", "整次 s", "组", "待重跑"], [[x["scenario"], x["run"], x["dir"], f"{x['duration']:.0f}", f"{x['total']:.0f}", x["group"], x["pending"] or ""] for x in timings]) + "\n")
     return "\n".join(L)
 
 
-def main():
-    ap = argparse.ArgumentParser()
+def verdict_col(r):
+    """Column of the verdict counts: a pending row waits for a rerun or a decision, so its last verdict is not counted."""
+    if r.get("pending"):
+        return "待重跑／待定"
+    return (r.get("shown") or "—").replace("（判定）", "")
+
+
+def final_ids_clause(rows, final_ids):
+    """Text for the rows named by id in `final_ids`, appended to the description of the final-code class; empty without any."""
+    n = sum(1 for r in rows if r["id"] in final_ids)
+    return f"，以及输入里按编号列出的 {n} 行（原因见上面的说明）" if n else ""
+
+
+def pass_class(r, prefixes, final_ids=()):
+    """Where the pass of a row comes from: the final code, batch evidence the unified acceptance does not rerun, or an older run it reruns.
+
+    A row counts as run on the final code when its run name starts with one of `prefixes` or its expectation id is in `final_ids`."""
+    run = r.get("run")
+    if r.get("final_chain") or r["id"] in final_ids or (run and any(run.startswith(p) for p in prefixes)):
+        return PASS_CLASSES[0]
+    if r["group"].startswith("只在批次里跑"):
+        return PASS_CLASSES[2]
+    return PASS_CLASSES[1]
+
+
+def count_summary(rows, prefixes, final_ids=()):
+    """(verdict counter, pass-class counter, one-line text) of a row list."""
+    vc = collections.Counter(verdict_col(r) for r in rows)
+    pc = collections.Counter(pass_class(r, prefixes, final_ids) for r in rows if verdict_col(r) == "通过")
+    text = (f"通过 {vc['通过']} 行（" + "，".join(f"{k} {pc[k]}" for k in PASS_CLASSES) + "）；"
+            + "，".join(f"{VKEY_LABEL.get(k, k)} {vc[k]}" for k in VKEYS[1:]))
+    return vc, pc, text
+
+
+FEATURE_VERDICTS = ["通过", "不通过", "待人看", "未执行", "记录", "无判定键", "待重跑／待定", "其他"]
+
+
+def no_verdict(rows):
+    """Candidate rows without a `verdict` key that are not GameTest rows (their verdict is a dash in the list)."""
+    return [r for r in rows if r["kind"] == "candidate" and not r.get("verdict")]
+
+
+def feature_verdict(r):
+    # a row waiting for a rerun or a decision has no result of this list yet: its last verdict is not counted
+    if r.get("pending"):
+        return "待重跑／待定"
+    if r["kind"] == "candidate" and not r.get("verdict"):
+        return "无判定键"
+    v = (r.get("shown") or "—").replace("（判定）", "")
+    return v if v in FEATURE_VERDICTS[:5] else "其他"
+
+
+def by_feature(rows):
+    out = collections.defaultdict(list)
+    for r in rows:
+        if r.get("feature"):
+            out[r["feature"]].append(r)
+    return out
+
+
+def write_features(rows, known, args):
+    """Per feature its rows and verdicts; rows without a feature, features without rows and names the feature table lacks are listed."""
+    feats = by_feature(rows)
+    names = sorted(feats)
+    nofeat = [r for r in rows if not r.get("feature")]
+    L = ["# " + (args.label + " " if args.label else "") + "按功能汇总\n"]
+    L.append("每行的功能：场景行取期望编号的前缀（映射或覆盖里写了 `feature` 的取它），候选行取 `feature` 字段（没有时取编号前缀，前提是它是功能表里的功能）；没有功能的行单列，不丢。“待重跑／待定”的行单算一列，不按上次的判定数，也不算通过；“无判定键”是没有 `verdict` 键的候选行（站点的人那一半、游戏外检查等），不是通过。\n")
+    L.append(f"共 {len(rows)} 行，{len(names)} 个功能有行，{len(nofeat)} 行没有功能。\n")
+    head = ["功能", "行数"] + FEATURE_VERDICTS
+
+    def counts(rs):
+        c = collections.Counter(feature_verdict(r) for r in rs)
+        return [len(rs)] + [c.get(k, 0) for k in FEATURE_VERDICTS]
+    L.append("## 各功能的行与判定\n")
+    L.append(md_table(head, [[n] + counts(feats[n]) for n in names] + [["（没有功能）"] + counts(nofeat), ["合计"] + counts(rows)]) + "\n")
+    none_pass = [n for n in names if not any(feature_verdict(r) == "通过" for r in feats[n])]
+    without = sorted(known - set(names)) if known is not None else []
+    L.append("## 没有一行通过的功能\n")
+    L.append("有行但没有一行是“通过”的：" + ("、".join(f"`{n}`" for n in none_pass) if none_pass else "无") + "。\n")
+    L.append("## 功能表里没有行的功能\n")
+    if known is None:
+        L.append("没有读到功能表（`--features`），没有核对。\n")
+    else:
+        L.append(f"功能表（{rel(under_root(args.features))}）共 {len(known)} 个功能，没有行的有 {len(without)} 个：" + ("、".join(f"`{n}`" for n in without) if without else "无") + "。\n")
+        unknown = [n for n in names if n not in known]
+        L.append("## 名称不在功能表里的功能\n")
+        L.append(md_table(["名称", "行数", "编号"], [[n, len(feats[n]), "、".join(r["id"] for r in feats[n][:6]) + ("…" if len(feats[n]) > 6 else "")] for n in unknown]) + "\n" if unknown else "无。\n")
+    L.append("## 没有功能的行\n")
+    L.append(md_table(["编号", "道", "判定", "出处"], [[r["id"], r["lane"], feature_verdict(r), r["source"]] for r in nofeat]) + "\n" if nofeat else "无。\n")
+    L.append("## 明细\n")
+    for n in names:
+        L.append(f"### {n}\n")
+        L.append(md_table(["编号", "道", "判定", "待重跑／待定", "出处"], [[r["id"], r["lane"], feature_verdict(r), r["pending"] or "", r["source"]] for r in feats[n]]) + "\n")
+    return "\n".join(L)
+
+
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser(description="Build a unified-acceptance master list, its report and a per-feature summary.")
     ap.add_argument("--map", action="append", default=[], help="scenario=run, overrides mapping.toml and clears pending")
-    ap.add_argument("--gametest-log", default=None, help="final-chain GameTest log; default build/migration/goal32u/final/gametest.log when present")
-    ap.add_argument("--out", default=str(ROOT / "migration/GOAL32G-ACCEPTANCE.md"))
-    ap.add_argument("--report", default=str(ROOT / "build/migration/goal32u/masterlist/report.md"))
+    ap.add_argument("--gametest-log", required=True, help="final-chain GameTest log")
+    ap.add_argument("--gametest-src", default=str(GT_DIR), help="GameTest source tree the test names and lines are read from")
+    ap.add_argument("--label", default="", help="Goal or version label written into the titles, e.g. 'Goal N'")
+    ap.add_argument("--inputs", default=str(INPUTS), help="directory with mapping.toml, candidates.toml and budget.toml")
+    ap.add_argument("--features", default=str(FEATURES_JSON), help="feature table (features.json) the feature names are checked against")
+    ap.add_argument("--run-root", action="append", default=[], help="extra directory of runs (besides build/migration/acceptance-runs and mapping.toml run_roots)")
+    ap.add_argument("--out", default=str(OUT_DIR / "masterlist.md"))
+    ap.add_argument("--report", default=str(OUT_DIR / "report.md"))
+    ap.add_argument("--features-out", default=str(OUT_DIR / "features.md"))
     ap.add_argument("--check", action="store_true")
-    args = ap.parse_args()
-    if args.gametest_log is None:
-        default_log = ROOT / "build/migration/goal32u/final/gametest.log"
-        if not default_log.is_file():
-            ap.error("--gametest-log is required: build/migration/goal32u/final/gametest.log does not exist")
-        args.gametest_log = str(default_log)
-    rows, timings, problems, dups, gt = build(args)
+    args = ap.parse_args(argv)
+    args.command = " ".join(["python3 -B -X utf8", rel(Path(__file__))] + [shlex.quote(a) for a in (sys.argv[1:] if argv is None else argv)])
+    return args
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    rows, timings, problems, dups, gt, known = build(args)
     doc, summary = write_doc(rows, timings, problems, dups, gt, args)
     rep = write_report(rows, timings, problems, dups, gt, summary, args)
+    feat = write_features(rows, known, args)
+    nov = no_verdict(rows)
     if args.check:
         print("\n".join(problems) or "ok")
+        print(f"notice: {len(nov)} candidate rows have no verdict key")
         return 1 if problems else 0
-    Path(args.out).write_text(doc + "\n", encoding="utf-8")
-    Path(args.report).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.report).write_text(rep + "\n", encoding="utf-8")
+    for path, text in ((args.out, doc), (args.report, rep), (args.features_out, feat)):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(text + "\n", encoding="utf-8")
     lane_c = collections.Counter(r["lane"] for r in rows)
     print(f"rows {len(rows)}; " + ", ".join(f"{l} {lane_c[l]}" for l in LANES) + f"; problems {len(problems)}")
     for p in problems:
         print("  problem:", p)
+    final_txt = load_inputs(args)[2].get("text", {})
+    print("counts: " + count_summary(rows, final_txt.get("final_run_prefixes", []), final_txt.get("final_ids", []))[2])
+    print(f"notice: {len(nov)} candidate rows have no verdict key (shown as a dash in the list; ids in the report)")
+    print(f"notice: {sum(1 for r in rows if not r.get('feature'))} rows have no feature (listed in the feature summary)")
     return 0
 
 

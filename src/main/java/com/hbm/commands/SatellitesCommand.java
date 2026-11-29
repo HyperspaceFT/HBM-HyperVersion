@@ -1,6 +1,7 @@
 package com.hbm.commands;
 
 import com.hbm.items.ISatChip;
+import com.hbm.items.NtmItems;
 import com.hbm.saveddata.SatelliteSavedData;
 import com.hbm.saveddata.satellite.XSatelliteRegistry;
 import com.mojang.brigadier.CommandDispatcher;
@@ -50,7 +51,9 @@ public class SatellitesCommand {
 
         ItemStack stack = player.getMainHandItem();
 
-        if(stack.getItem() instanceof ISatChip) {
+        // Upstream CommandSatellites.java:40 admits every satellite chip except the blank one; NEO also refuses the mining satellites,
+        // whose satellites are not ported, even on an occupied frequency
+        if(stack.getItem() instanceof ISatChip && !stack.is(NtmItems.SAT_CHIP.get()) && !XSatelliteRegistry.isUnportedSatellite(stack)) {
 
             int freq = ISatChip.getFreqS(stack);
             ServerLevel level = player.serverLevel();

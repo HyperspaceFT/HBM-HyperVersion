@@ -36,8 +36,8 @@ import java.util.List;
 
 public class BobbleBlock extends Block implements IMultiBlock, EntityBlock, IScreenProvider {
 
-    private static final IntegerProperty META = IntegerProperty.create("meta", 0, BobbleType.values().length);
-    public static final IntegerProperty DIRECTION = IntegerProperty.create("direction", 0, 16);
+    private static final IntegerProperty META = IntegerProperty.create("meta", 0, BobbleType.values().length - 1);
+    public static final IntegerProperty DIRECTION = IntegerProperty.create("direction", 0, 15);
 
     public BobbleBlock(Properties properties) {
         super(properties);
@@ -51,7 +51,7 @@ public class BobbleBlock extends Block implements IMultiBlock, EntityBlock, IScr
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState()
-                .setValue(META, MetaHelper.getMeta(context.getItemInHand()))
+                .setValue(META, rectify(MetaHelper.getMeta(context.getItemInHand())))
                 .setValue(DIRECTION, Mth.floor((double) ((context.getRotation() + 180.0F) * 16.0F / 360.0F) + 0.5D) & 15);
     }
 

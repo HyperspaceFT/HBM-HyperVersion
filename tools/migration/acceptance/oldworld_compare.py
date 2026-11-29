@@ -9,7 +9,8 @@ Run from the NEO root:
 The rules are the ones of migration/goal32g-oldworld-criteria.md (written before any world was generated); the rule ids
 there (L1, B1, E1, N1, R1, P1, S1, F1-F4, G1) are the check ids of the report. Everything is read from the saved files,
 not from the running server: region/*.mca (block states and block entities), entities/*.mca, playerdata/*.dat,
-data/*.dat. Python standard library only; read-only over both worlds.
+data/*.dat. Python standard library only; read-only over both worlds. The report also carries the saved-data readings of
+both worlds (data_readings: pollution, living attachments, satellites, chunk radiation, bullet names), which are no verdict.
 
 Also used by oldworld.py: the typed NBT values (B, S, I, L, F, D, STR, LIST, C, IA) and snbt(), so that the injected
 block-entity data of a world plan is written once and compared against what the old version actually saved.
@@ -592,16 +593,43 @@ def compare(old_dir, new_dir, placed, log_text, control_text=None, functional=No
 
     # P1: player data, only the attachment subtree and the inventory.
     players = old.players()
-    if players:
-        p_find, p_verdict = [], 'pass'
+    # The load copies the whole world, so without a join of the current build the new playerdata file is the old one, never
+    # read: comparing it would pass without testing anything. functional (the load's record) says whether a player joined.
+    joined = None if functional is None else bool(functional.get('player_joined'))
+    # Only the player that joined the current build (functional['joined_uuid'], the offline UUID of the joined name) has a
+    # rewritten file; any other old player's copy is the old file again, so it is not judged.
+    joined_uuid = None if functional is None else (functional.get('joined_uuid') or '').lower()
+    named = None if functional is None else functional.get('player')
+    if joined is False and named:
+        # A player was named for the load and did not join: the load failed to test the data it was asked to test.
+        checks['P1'] = dict(verdict='fail', reason='the named player %s did not join the current build during the load' % named)
+    elif players and joined is False:
+        checks['P1'] = dict(verdict='not-run', reason='no player joined the current build during the load: the new playerdata '
+                                                      'is the old file, never read')
+    elif players:
+        p_find, p_verdict, p_compared = [], 'pass', 0
         newp = new.players()
         for name, path in players.items():
+            if joined_uuid is not None and name.lower() != joined_uuid:
+                p_find.append(dict(player=name, verdict='not-run',
+                                   reason='this player did not join the current build (joined: %s): no new file of it was written'
+                                          % (joined_uuid or 'none recorded')))
+                continue
             o = read_dat(path)
             if name not in newp:
-                p_find.append(dict(player=name, verdict='not-run', reason='the player did not join the current build'))
-                p_verdict = 'not-run' if p_verdict == 'pass' else p_verdict
+                if joined_uuid and name.lower() == joined_uuid:
+                    # This player joined the current build, so its file must exist in the saved world.
+                    p_find.append(dict(player=name, verdict='fail', reason='the player joined the current build but has no playerdata file after it'))
+                    p_verdict = 'fail'
+                    p_compared += 1
+                else:
+                    p_find.append(dict(player=name, verdict='not-run', reason='the player did not join the current build'))
                 continue
             n = read_dat(newp[name])
+            if not any(key in o[1] for key in ('neoforge:attachments', 'Inventory')):
+                p_find.append(dict(player=name, verdict='not-run', reason='the old file holds neither neoforge:attachments nor Inventory'))
+                continue
+            p_compared += 1
             for key in ('neoforge:attachments', 'Inventory'):
                 if key not in o[1]:
                     continue
@@ -609,7 +637,10 @@ def compare(old_dir, new_dir, placed, log_text, control_text=None, functional=No
                 v = verdict_of(f)
                 p_find.append(dict(player=name, part=key, verdict=v, findings=[dict(kind=k, path=pth, old=a, new=b) for k, pth, a, b in f]))
                 p_verdict = 'fail' if 'fail' in (v, p_verdict) else ('review' if 'review' in (v, p_verdict) else p_verdict)
-        checks['P1'] = dict(verdict=p_verdict, findings=p_find)
+        # Only the players actually compared give the verdict; the others stay listed as not-run.
+        checks['P1'] = dict(verdict=p_verdict if p_compared else 'not-run', findings=p_find,
+                            **({} if p_compared else dict(reason='no player of the old world was compared (joined: %s; see the findings)'
+                                                                 % ('no load record' if functional is None else joined_uuid or 'none recorded'))))
     else:
         checks['P1'] = dict(verdict='not-run', reason='no player joined the old version (no playerdata in the old world)')
 
@@ -666,7 +697,121 @@ def compare(old_dir, new_dir, placed, log_text, control_text=None, functional=No
     counts = {}
     for c in checks.values():
         counts[c['verdict']] = counts.get(c['verdict'], 0) + 1
-    return dict(old=common.rel(old_dir), new=common.rel(new_dir), checks=checks, counts=counts)
+    return dict(old=common.rel(old_dir), new=common.rel(new_dir), checks=checks, counts=counts,
+                readings=dict(old=data_readings(old_dir, placed), new=data_readings(new_dir, placed)))
+
+
+# ---------------------------------------------------------------- saved-data readings (information, not a verdict)
+
+DATA_KINDS = ('pollution', 'attachments', 'satellites', 'chunk_radiation', 'bullet_names')
+
+
+def _find(tag, key):
+    """Every value stored under `key` anywhere inside a typed value."""
+    t, v = tag
+    out = []
+    if t == COMPOUND:
+        for k, x in v.items():
+            if k == key:
+                out.append(x)
+            out += _find(x, key)
+    elif t == LIST_T:
+        for x in v[1]:
+            out += _find((v[0], x), key)
+    return out
+
+
+def _items(tag):
+    """Every item compound (id and components) inside a typed value."""
+    t, v = tag
+    out = []
+    if t == COMPOUND:
+        if 'id' in v and 'components' in v:
+            out.append(v)
+        for x in v.values():
+            out += _items(x)
+    elif t == LIST_T:
+        for x in v[1]:
+            out += _items((v[0], x))
+    return out
+
+
+def _dat(world, name):
+    f = world.path / 'data' / name
+    return read_dat(f) if f.is_file() and f.stat().st_size else None
+
+
+def attachments_nonempty(living, players, with_player):
+    """The attachments kind holds data when the build area's living entities carry radiation and, in a world made with a player
+    (placed.json names one), the players' attachments carry radiation too."""
+    return any(r for e in living for r in e['radiation']) and (not with_player or any(r for e in players for r in e['radiation']))
+
+
+def empty_kinds(placed):
+    """The data kinds the plan makes (placed['data_kinds']) that the readings recorded in placed.json (generate) show empty."""
+    readings = placed['readings']
+    return [k for k in placed['data_kinds']
+            if not (attachments_nonempty(readings.get('living_attachments', []), readings.get('player_attachments', []),
+                                         bool(placed.get('player'))) if k == 'attachments' else readings['nonempty'].get(k))]
+
+
+def data_readings(world_dir, placed):
+    """What a world holds of the saved data the old-world plan creates, read from its files: pollution entries
+    (data/hbmpollution.dat, PollutionHandler.java:298-315), the radiation of living attachments on the build area's entities
+    and on the players (hfr_radiation, HbmLivingAttachments.java:239), satellites with their saved ID (data/satellites.dat,
+    SatelliteSavedData.java:59-74), chunk radiation over the radiation chunks (hfr_simple_radiation) and the bullet
+    configurations guns store by name (custom_data magtype<n> strings, MagazineSingleTypeBase.java:19,232-233).
+    `nonempty` says per kind whether the world holds any of it (attachments: the stand's and, with a player, the player's)."""
+    w = World(world_dir)
+    pollution = []
+    root = _dat(w, 'hbmpollution.dat')
+    for e in (root[1].get('Entries', (LIST_T, (END, [])))[1][1] if root else []):
+        pollution.append({k: plain(x) for k, x in e.items()})
+    sats = []
+    root = _dat(w, 'satellites.dat')
+    data = root[1].get('data', (COMPOUND, {}))[1] if root else {}
+    for k in sorted(data, key=lambda k: int(k[7:]) if re.fullmatch(r'sat_id_\d+', k) else -1):
+        m = re.fullmatch(r'sat_id_(\d+)', k)
+        if m:
+            i = m.group(1)
+            sats.append(dict(index=int(i), id=data[k][1], freq=data.get('sat_freq_' + i, (INT, None))[1],
+                             data=plain(data['sat_data_' + i]) if 'sat_data_' + i in data else None))
+    living, players = [], []
+    for cx, cz in [tuple(c) for c in placed.get('area_chunks', [])]:
+        for uuid, e in w.entities(cx, cz).items():
+            att = e[1].get('neoforge:attachments')
+            if att:
+                living.append(dict(uuid=list(uuid), id=e[1].get('id', (STRING, '?'))[1],
+                                   radiation=[plain(x) for x in _find(att, 'hfr_radiation')]))
+    for name, path in w.players().items():
+        att = read_dat(path)[1].get('neoforge:attachments')
+        if att:
+            players.append(dict(player=name, radiation=[plain(x) for x in _find(att, 'hfr_radiation')]))
+    rad_sum, rad_chunks = 0.0, 0
+    rad = placed.get('radiation')
+    for cx, cz in [tuple(c) for c in (rad['chunks'] if rad else [])]:
+        v = w.chunk_value(cx, cz, rad['key'])
+        if v and v[1]:
+            rad_sum += v[1]
+            rad_chunks += 1
+    bullets = []
+    for cx, cz in [tuple(c) for c in placed.get('area_chunks', [])]:
+        for pos, be in sorted((w.block_entities(cx, cz) or {}).items()):
+            for it in _items(be):
+                custom = it['components'][1].get('minecraft:custom_data')
+                if not custom or custom[0] != COMPOUND:
+                    continue
+                for k, x in sorted(custom[1].items()):
+                    if re.fullmatch(r'magtype\d+', k):
+                        bullets.append(dict(pos=list(pos), item=it['id'][1], key=k, type=TYPE_NAMES.get(x[0], x[0]), value=plain(x)))
+    nonempty = dict(
+        pollution=any(v for e in pollution for k, v in e.items() if k not in ('ChunkX', 'ChunkZ')),
+        attachments=attachments_nonempty(living, players, bool(placed.get('player'))),
+        satellites=bool(sats),
+        chunk_radiation=rad_sum > 0,
+        bullet_names=any(b['type'] == 'string' and b['value'] for b in bullets))
+    return dict(nonempty=nonempty, pollution=pollution, satellites=sats, living_attachments=living, player_attachments=players,
+                chunk_radiation=dict(sum=round(rad_sum, 3), chunks=rad_chunks), bullet_configs=bullets)
 
 
 def _get_path(tag, path):
@@ -703,6 +848,11 @@ def markdown(result, title):
         if detail:
             lines += ['', '## %s (%s)' % (cid, c['verdict']), '', '```json',
                       json.dumps(detail[:60], ensure_ascii=False, indent=1)[:20000], '```']
+    readings = result.get('readings')
+    if readings:
+        lines += ['', '## Saved-data readings (information)', '', '| Kind | Old | New |', '| --- | --- | --- |']
+        lines += ['| %s | %s | %s |' % (k, readings['old']['nonempty'][k], readings['new']['nonempty'][k]) for k in DATA_KINDS]
+        lines += ['', '```json', json.dumps(readings, ensure_ascii=False, indent=1)[:20000], '```']
     return '\n'.join(lines) + '\n'
 
 

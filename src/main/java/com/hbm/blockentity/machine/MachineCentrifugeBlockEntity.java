@@ -14,6 +14,7 @@ import com.hbm.inventory.recipes.CentrifugeRecipes;
 import com.hbm.items.machine.MachineUpgradeItem;
 import com.hbm.items.machine.MachineUpgradeItem.UpgradeType;
 import com.hbm.lib.Library;
+import com.hbm.main.NuclearTechMod;
 import com.hbm.registry.NtmSoundEvents;
 import com.hbm.sound.AudioWrapper;
 import com.hbm.util.BobMathUtil;
@@ -28,6 +29,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -60,6 +62,7 @@ public class MachineCentrifugeBlockEntity extends MachineBaseBlockEntity impleme
     public boolean isProgressing;
 
     private AudioWrapper audio;
+    private int audioDuration = 0;
     private AABB renderBox;
 
     public MachineCentrifugeBlockEntity(BlockPos pos, BlockState state) {
@@ -125,18 +128,30 @@ public class MachineCentrifugeBlockEntity extends MachineBaseBlockEntity impleme
         this.networkPackNT(25);
     }
 
+    /** Original TileEntityMachineCentrifuge.java:242-269: the loop fades in and out with audioDuration, which also drives the pitch. */
     private void updateAudio() {
         if(this.isProgressing) {
+            this.audioDuration += 2;
+        } else {
+            this.audioDuration -= 3;
+        }
+
+        this.audioDuration = Mth.clamp(this.audioDuration, 0, 60);
+
+        Player me = NuclearTechMod.proxy.me();
+        BlockPos pos = this.worldPosition;
+        if(this.audioDuration > 10 && me != null && me.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) < 25 * 25) {
+
             if(this.audio == null) {
                 this.audio = this.createAudioLoop();
-                if(this.audio != null) {
-                    this.audio.startSound();
-                }
+                if(this.audio != null) this.audio.startSound();
             } else if(!this.audio.isPlaying()) {
                 this.audio = this.rebootAudio(this.audio);
             }
 
             if(this.audio != null) {
+                this.audio.updateVolume(this.getVolume(1F));
+                this.audio.updatePitch((this.audioDuration - 10) / 100F + 0.5F);
                 this.audio.keepAlive();
             }
         } else if(this.audio != null) {

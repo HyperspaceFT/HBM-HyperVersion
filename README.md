@@ -10,9 +10,9 @@ The mod id is `hbmsntm`. The code base started from *Hbm's Nuclear Tech: Neo Edi
 
 ## Status
 
-This mod is in active development and is **not ready for survival worlds**. Content is still missing, recipes and balance change between versions, and saved worlds may stop loading after an update. Use a disposable world.
+Version 1.0.0 is the first release with frozen names. From 1.0.0 on, registry IDs, tags, config keys and saved-data formats stay compatible within the 1.x line, so a world made on 1.0.0 is meant to keep loading on later 1.x versions. Worlds from 0.x versions are not converted: start a new world, or keep a backup of the old one.
 
-Each ported batch is checked with GameTests and in-game acceptance runs on the single-player client and the dedicated server, but many areas of the original remain untouched. The version tag (`198A`) follows the Neo Edition base it builds on.
+The port is not complete. Large systems of the original are still missing, and some ported machines differ from the original in details; the release notes list the known issues. Each batch is checked with GameTests and in-game acceptance runs on the single-player client and the dedicated server, but long survival play on this version has not been done yet.
 
 ## What is in so far
 

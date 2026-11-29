@@ -45,6 +45,7 @@ def _switches_probe(ctx, x, z):
 STATIONS = [
     dict(id='power-control.station-switch-sound', short=['SWITCH SOUND', 'click both', 'left and right'],
          stands_for=['power-control.mp-switch-sound'],
+         sound=True,
          todo='站到两个电力开关正中间（牌子往南走到两个开关之间，面朝它们所在的那一排）。右键左边的开关一次（开）、再一次（关），再右键右边的开关两次；戴耳机或开立体声更容易分辨方位。每个开关各点两次，听清每一下。',
          expect='每一下右键响一声“反应堆启动”类的提示音：开的时候是正常音高，关的时候是同一个声音但明显更低沉（0.85 倍）；声音从被点的那个开关的方向传来（左边的开关声在左、右边的在右），距离近时音量清楚；一次点击只响一声，没有重叠或杂音。（专服上两名玩家都能听到那一半不在这里，归专服的人工站点。）',
          build=_switches, probe=_switches_probe, size=(9, 1, 3)),

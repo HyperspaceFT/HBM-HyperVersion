@@ -647,10 +647,10 @@ public class AnvilRecipes {
     }
 
     /**
-     * Tier-4 RBMK column recycling, original AnvilRecipes.java:868-962 with :927-962 in the default !enable528 branch (Goal 27B; the
+     * Tier-4 RBMK column recycling, original AnvilRecipes.java:879-973 with :938-973 in the default !enable528 branch (Goal 27B; the
      * tier-4 anvil needs ferrouranium ingots, which no mold casts before Goal 27D). Registered regardless of ENABLE_528, like the NEO
-     * crafting recipes of these columns. Not ported: the two ReaSim rows (:902-913, ReaSim columns are deferred) and
-     * reactor_research (:952-962, @Deprecated). Upstream's 1:many constructor picks the RECYCLING overlay; all outputs are certain.
+     * crafting recipes of these columns. Not ported: the two ReaSim rows (:913-924, ReaSim columns are deferred) and
+     * reactor_research (:963-973, @Deprecated). Upstream's 1:many constructor picks the RECYCLING overlay; all outputs are certain.
      * NEO names: the ADVANCED circuit is circuit_military_grade_board (as in the rbmk_control_auto crafting recipe), STEEL/COPPER
      * shell and pipe metadata items are shell_steel, shell_copper and pipe_copper.
      */

@@ -25,7 +25,7 @@ Expected values come from the NEO code, which ports the 1.7.10 original; each ex
 - assembly machine and chemical plant (ModuleMachineBase.process, original ModuleMachineBase.java:115-131): a tick with
   power >= recipe power adds 1/duration (a double) to progress and takes the recipe power; the item appears in the tick the
   sum reaches 1. The sum is simulated here in the same double arithmetic.
-- shredder (MachineShredderBlockEntity.java:93-111; original TileEntityMachineShredder.java:236-281): every running tick
+- shredder (MachineShredderBlockEntity.java:76-96; original TileEntityMachineShredder.java:236-281): every running tick
   costs 5 HE, every 60th running tick each input slot gives up one item and both blades take one point of damage.
 - soldering station (original TileEntityMachineSolderingStation.java:93-118), electric furnace (original
   TileEntityMachineElectricFurnace.java:145-180), centrifuge, mixer: integer progress, one per tick with enough power.
@@ -112,8 +112,9 @@ EXTRA = {
     'hbmsntm:ore_aluminium': 'world-generation block, mined; no mainline recipe consumes it, so the hand-over list does not name it; '
                              'the shredder and crystallizer rows take it',
     'hbmsntm:plate_dura_steel': 'stage-2 item of the stage-4 list, for the centrifuge element in the tail',
-    'hbmsntm:fluid_identifier_multi': 'the mixer\'s identifier, given with its fluid 预写 (see PREWRITTEN); the compressor\'s '
-                                      'identifier is crafted in the line (dye, vacuum tube, iron plate) and set in its own screen',
+    'hbmsntm:fluid_identifier_multi': 'the mixer\'s identifier and the two of the coltan cleaning, given plain and set in their own '
+                                      'screen by a typed search; the compressor\'s identifier is crafted in the line (dye, vacuum '
+                                      'tube, iron plate) and set in its own screen',
     'minecraft:blue_dye': 'vanilla, for the crafted fluid identifier',
     'hbmsntm:barrel_steel': 'crafted in the line (6 steel plates, 2 steel ingots), for the compressor\'s water; the two barrels of '
                             'the coltan cleaning are given (the same stage-2 recipe)',
@@ -125,12 +126,6 @@ EXTRA = {
     'minecraft:string': 'vanilla', 'minecraft:water_bucket': 'vanilla', 'minecraft:furnace': 'vanilla', 'minecraft:sand': 'vanilla',
     'minecraft:sunflower': 'vanilla', 'minecraft:stick': 'vanilla, keeps the hotbar slots occupied',
 }
-PREWRITTEN = ['预写 the mixer\'s fluid identifier is given set to sunflower oil (custom data Fluid1 = %d): the identifier\'s own '
-              'screen selects a fluid by typed search text beyond the first nine entries (FluidScreen), and the executor has '
-              'no typed-character input' % SUNFLOWEROIL_ID,
-              '预写 the coltan cleaning\'s two fluid identifiers are given set to hydrogen peroxide (Fluid1 = %d) and hydrogen (Fluid1 = %d), '
-              'for the same reason; they type the ducts and the barrels by hand' % (PEROXIDE_ID, HYDROGEN_ID)]
-
 
 
 def expectations():
@@ -161,7 +156,7 @@ def expectations():
          'ore shift-clicked in: nothing at tick 59; at tick 60 one round (1 aluminium powder, 2 lead powder, 2 crushed coltan ore, '
          'blades 1 damage); at tick 120 two rounds (2 aluminium powder, 4 lead powder, inputs empty, blades 2 damage); stored '
          'energy -600 HE (5 x 120)',
-         'MachineShredderBlockEntity.java:28,93-111, ShredderRecipes.java:105-129,263 (original TileEntityMachineShredder.java:35,'
+         'MachineShredderBlockEntity.java:28,76-96, ShredderRecipes.java:105-129,263 (original TileEntityMachineShredder.java:35,'
          '247-260, ShredderRecipes.java:62-66: ingot -> 1 dust, ore -> 2 dust)'),
         ('shredder.ore-aluminium',
          'one aluminium ore through the shredder gives 2 cryolite chunks (the original\'s explicit row wins over the ore rule)',
@@ -216,20 +211,22 @@ def expectations():
          'ShredderRecipes.java:129 (original ShredderRecipes.java:66 with OreDictManager COLTAN.dust = powder_coltan_ore)'),
         ('coltan-niobium.cleaning',
          'two steel barrels placed by hand north of the chemical plant, each on one fluid duct at a plant port, ducts and barrels '
-         'typed by hand with the identifiers (预写: peroxide, hydrogen); the plant\'s 2,000 mB peroxide goes into barrel P; '
+         'typed by hand with the identifiers, each set in its own screen by a typed search (the first result checked by its tooltip: '
+         'hydrogen peroxide, liquid hydrogen; the identifier then holds the fluid, else the row is not run); the plant\'s 2,000 mB '
+         'peroxide goes into barrel P; '
          'chem.hydrogen with 8 water buckets and 1 coal makes 500 mB hydrogen (20 ticks, 400 HE/t) that goes into barrel H; 1 coal '
          'shredded into 1 coal powder; chem.coltancleaning picked and both barrels set to send: the plant\'s input tanks take '
          'peroxide (type %d) and hydrogen (type %d) from the barrels; 2 crushed coltan ore (from the shredder) + 1 coal powder '
          'clicked in: nothing at tick 59, at tick 60 1 purified tantalite, 1 niobium powder, 1 dust and 500 mB water, peroxide '
          '(plant + barrel) -250 mB, hydrogen -500 mB, inputs used (60 ticks, 100 HE/t); stored energy -6,000 HE' % (PEROXIDE_ID, HYDROGEN_ID),
          'ChemicalPlantRecipes.java:41-45,238-242, MachineChemicalPlantBlockEntity.java:68-71,101-123,209-224, ModuleMachineBase.java:40-44, '
-         'BarrelBlockEntity.java:66-67,104-114,199-208, FluidDuctBaseBlock.java:52-80, ShredderRecipes.java:337 (original '
+         'BarrelBlockEntity.java:66-67,104-114,199-208, FluidDuctBaseBlock.java:52-80, FluidScreen.java:130-152,172-188, ShredderRecipes.java:337 (original '
          'ChemicalPlantRecipes.java:45-48,317-321, ShredderRecipes.java:62 gem -> 1 dust)'),
         # concrete
         ('concrete.cement',
          'shredder: 1 limestone (stage-1 resource) shift-clicked in: nothing at tick 59, 4 limestone powder at tick 60; crafting table: '
          'the limestone powder + 3 clay balls, shift-click on the result: 4 cement, 1 limestone powder and 3 clay balls used',
-         'ShredderRecipes.java:329, MachineShredderBlockEntity.java:93-111, NtmRecipeProvider.java:2580-2585 (original '
+         'ShredderRecipes.java:329, MachineShredderBlockEntity.java:76-96, NtmRecipeProvider.java:2580-2585 (original '
          'ShredderRecipes.java:175, PowderRecipes.java:36)'),
         ('concrete.line',
          'chemical plant: chem.concrete picked, 2 water buckets clicked in (2,000 mB water), the 4 cement + 8 gravel + 8 sand '
@@ -240,9 +237,10 @@ def expectations():
         ('fluid-mixing.craft', 'crafting table: steel plate, Dura ingot, steel plate / glass pane, vacuum tube, glass pane / steel '
          'plate, motor, steel plate: 1 mixer', 'NtmRecipeProvider.java:2329-2337 (original CraftingManager mixer row)'),
         ('fluid-mixing.line',
-         'the crafted mixer placed by hand on the bus, full buffer; the identifier (预写: sunflower oil) and 1 sunflower clicked '
+         'the crafted mixer placed by hand on the bus, full buffer; the identifier set to sunflower oil in its own screen by a typed search (the first result checked '
+         'by its tooltip; the identifier then holds the fluid, else the row is not run) and 1 sunflower clicked '
          'in: no oil at tick 49, 100 mB sunflower oil (type %d) at tick 50 (50 ticks, 50 HE/t); stored energy -2,500 HE' % SUNFLOWEROIL_ID,
-         'MixerRecipes.java:148, MachineMixerBlockEntity.java:115-125,145-176 (original MixerRecipes.java:53, TileEntityMachineMixer.java:85-104)'),
+         'MixerRecipes.java:148, MachineMixerBlockEntity.java:115-125,145-176, FluidScreen.java:130-152,172-188 (original MixerRecipes.java:53, TileEntityMachineMixer.java:85-104)'),
         ('fluid-mixing.reload', 'after leaving and opening the world: mixer power, identifier and output tank read the same',
          'MachineMixerBlockEntity.java'),
         # fluid-compression
@@ -871,7 +869,7 @@ def section_shredder(ctx, state, line, reads):
     pos, _ = place(ctx, X_SHREDDER, OZ, 'hbmsntm:machine_shredder', h=1)
     reads['shredder'] = pos
     state['shredder'] = pos
-    lay_cable(ctx, False, pos[0], pos[2])              # the bottom port (MachineShredderBlockEntity.java:240-249)
+    lay_cable(ctx, False, pos[0], pos[2])              # the bottom port (MachineShredderBlockEntity.java:223-232)
     line['nodes']['shredder'] = pos
     charge(ctx, line, 'shredder')
     give = [('hbmsntm:blades_steel', 1), ('hbmsntm:blades_steel', 1), ('hbmsntm:ingot_aluminium', 2), ('hbmsntm:ore_lead', 2),
@@ -1175,7 +1173,7 @@ def use_any(ctx, pos, face, back=2.5, up=0.0):
 
 
 def shred(ctx, pos, pairs, label):
-    """Shift-clicks start items into the shredder at `pos` and runs it 60 ticks (one round, MachineShredderBlockEntity.java:93-111);
+    """Shift-clicks start items into the shredder at `pos` and runs it 60 ticks (one round, MachineShredderBlockEntity.java:76-96);
     returns (outputs at tick 59, outputs at tick 60) and takes the outputs into the player inventory."""
     slots = stock(ctx, pairs)
     open_block(ctx, pos, 'MachineShredderScreen', face='up', back=1.5)
@@ -1263,9 +1261,12 @@ def section_coltan(ctx, state, line, reads):
         got, _ = place(ctx, b[0], b[2], 'hbmsntm:barrel_steel', h=1, dz=-3.5, r=1)
         if got != b:
             raise RuntimeError('barrel placed at %s, wanted %s' % (got, b))
-    # 预写: both identifiers' fluids (custom data Fluid1), see PREWRITTEN
-    cmd(ctx, 'item replace entity @s hotbar.1 with hbmsntm:fluid_identifier_multi[minecraft:custom_data={Fluid1:%d}]' % PEROXIDE_ID)
-    cmd(ctx, 'item replace entity @s hotbar.2 with hbmsntm:fluid_identifier_multi[minecraft:custom_data={Fluid1:%d}]' % HYDROGEN_ID)
+    # both identifiers are set in their own screen by a typed search, flying above the plant (nothing overhead)
+    cmd(ctx, 'item replace entity @s hotbar.1 with hbmsntm:fluid_identifier_multi')
+    cmd(ctx, 'item replace entity @s hotbar.2 with hbmsntm:fluid_identifier_multi')
+    sky = [px + 0.5, Y + 8, pz + 0.5]
+    _lib.pick_fluid_typed(ctx, 'hbmfluid.peroxide', PEROXIDE_ID, sky, slot=1, fly=True)
+    _lib.pick_fluid_typed(ctx, 'hbmfluid.hydrogen', HYDROGEN_ID, sky, slot=2, fly=True)
     # each duct typed with one plain right-click of its identifier (FluidDuctBaseBlock.java:69-74), from outside the pair
     select_hotbar(ctx, 1)
     use_any(ctx, duct_p, 'west')
@@ -1463,16 +1464,20 @@ def section_mixer(ctx, state, line, reads):
     lay_cable(ctx, False, pos[0], pos[2])              # bottom port (MachineMixerBlockEntity.java:82-87)
     line['nodes']['mixer'] = pos
     charge(ctx, line, 'mixer')
-    # 预写: the identifier's fluid (custom data Fluid1 = sunflower oil), see PREWRITTEN
-    ident, flower = stock(ctx, [('hbmsntm:fluid_identifier_multi[minecraft:custom_data={Fluid1:%d}]' % SUNFLOWEROIL_ID, 1),
-                                ('minecraft:sunflower', 1)])
+    flower = stock(ctx, [('minecraft:sunflower', 1)])[0]
+    # the identifier is set to sunflower oil in its own screen by a typed search, from the hand slot it is put into directly
+    # (the other hotbar slots keep their sticks; a pick from the main inventory would go through _lib.hold, whose hover on the
+    # creative inventory screen can meet a creative item cell)
+    cmd(ctx, 'item replace entity @s hotbar.%d with hbmsntm:fluid_identifier_multi 1' % HAND)
+    _lib.pick_fluid_typed(ctx, 'hbmfluid.sunfloweroil', SUNFLOWEROIL_ID, [pos[0] + 0.5, Y + 8, pos[2] + 0.5], slot=HAND, fly=True)
     open_block(ctx, pos, 'MachineMixerScreen', back=2.5, up=0.0)
-    move(ctx, menu_index(5, ident), 2)
+    move(ctx, menu_index(5, HAND), 2)
     server_steps(ctx, 1)
     e0, _ = stored(ctx, line)
     t0 = ctx.server()['game_time']
     move(ctx, menu_index(5, flower), 1)
     ctx.step('close')
+    cmd(ctx, 'item replace entity @s hotbar.%d with minecraft:stick' % HAND)
     reads_at = {}
     for t in (49, 50):
         advance_to(ctx, t0, t, 'mixer')
@@ -1482,7 +1487,8 @@ def section_mixer(ctx, state, line, reads):
     oil = [v for v in out[50].values() if v == (100, SUNFLOWEROIL_ID)]
     ok = out[49] == {} and len(oil) == 1 and len(out[50]) == 1 and item_at(reads_at[50], 1) is None and e0 - e1 == 50 * 50
     ctx.check('fluid-mixing.line', ok, 'tanks at 49: %s, at 50: %s (want one tank 100 mB of type %d); sunflower left %s; stored energy -%d '
-              '(want 2500); 预写 identifier' % (out[49], out[50], SUNFLOWEROIL_ID, item_at(reads_at[50], 1), e0 - e1))
+              '(want 2500); identifier set to sunflower oil in its own screen (typed search, tooltip checked, Fluid1 %d read back)'
+              % (out[49], out[50], SUNFLOWEROIL_ID, item_at(reads_at[50], 1), e0 - e1, SUNFLOWEROIL_ID))
 
 
 def tail_start(ctx, state):

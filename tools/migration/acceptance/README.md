@@ -33,21 +33,21 @@ python3 -B -X utf8 tools/migration/acceptance/server.py delete-world --tag mp
 
 | Script | Does |
 | --- | --- |
-| `server.py` | `start` backs up `run/` (server.properties, ops.json, usercache.json, usernamecache.json, options.txt, eula.txt, `config/`, `defaultconfigs/`), writes a one-off loopback configuration (offline mode, flat or `--world-type normal`, peaceful, RCON with a random password kept in `build/migration/accept/rcon.password`), pre-ops offline UUIDs, starts runServer and waits for `Done`; `stop` sends RCON `stop`, waits for Gradle, restores `run/` byte for byte and checks the hashes; `restart` (same world, run/ not restored in between: edit `run/config` during the session, then restart); `restore`, `status`, `delete-world` (only worlds this tool created), `start --from-world DIR` (loads a copy of a kept world), `start --java-argv FILE` (runs a captured dev-server JVM command line directly, without Gradle; `oldworld.py` uses it for a release JAR). Not restored: `run/logs/`, `downloads/`, `crash-reports/`, and `banned-*.json`/`whitelist.json` when a run creates them; `start` refuses while any run of the checkout uses `run/`. |
+| `server.py` | `start` backs up `run/` (server.properties, ops.json, usercache.json, usernamecache.json, options.txt, eula.txt, `config/`, `defaultconfigs/`), writes a one-off loopback configuration (offline mode, flat or `--world-type normal`, peaceful, RCON with a random password kept in `build/migration/accept/rcon.password`), pre-ops offline UUIDs, starts runServer and waits for `Done`; `stop` sends RCON `stop`, waits for Gradle, restores `run/` byte for byte and checks the hashes; `restart` (same world, run/ not restored in between: edit `run/config` during the session, then restart); `restore`, `status`, `delete-world` (only worlds this tool created), `start --from-world DIR` (loads a copy of a kept world), `start --java-argv FILE` (runs a captured dev-server JVM command line directly, without Gradle; `oldworld.py` uses it for a release JAR). Meteors are off in every session: after the backup `start` sets `enableMeteorStrikes` and `enableMeteorShowers` (`[explosion]` of `run/config/hbmsntm-common.toml`) to `false`, refuses a file without those lines before anything changes, and stops the server again (run/ restored) when the file does not still say `false` after `Done` (also after `restart`); the session's `meteors` records the values; `--allow-meteors` leaves the file alone (recorded as allowed). Not restored: `run/logs/`, `downloads/`, `crash-reports/`, and `banned-*.json`/`whitelist.json` when a run creates them; `start` refuses while any run of the checkout uses `run/`. |
 | `rcon.py` | Source RCON client, loopback only; commands from arguments or `-f file`, replies printed in order. |
-| `client.py` | `capture` records the runClient JVM command line once (`--argv FILE` keeps a second capture apart); `start NAME` launches a client directly with its own `clients/NAME` game directory, `--username`, preset `options.txt` (`pauseOnLostFocus:false`, `onboardAccessibility:false`, `--lang`, `--option key:value` for key rebinds), and `--server 127.0.0.1:PORT` or `--world NAME` quick play (or neither: title screen), `--jvm-prop KEY=VALUE` (`-D`), `--size WxH`; `stop` kicks over RCON, then TERMs; `status`, `clean`. |
+| `client.py` | `capture` records the runClient JVM command line once (`--argv FILE` keeps a second capture apart); `start NAME` launches a client directly with its own `clients/NAME` game directory, `--username`, preset `options.txt` (`pauseOnLostFocus:false`, `onboardAccessibility:false`, then this machine's `key:value` lines from `build/migration/accept/client-options.txt` if it exists, such as `soundCategory_master:0.0` to start every client muted (a trailing ` # comment` after the value is allowed, a line that does not parse, a key with no value or a file that is not UTF-8 stops the start and names the file), then `--lang`, `--mute`, `--render-distance`, `--option key:value` for key rebinds or to override that file for one start), and `--server 127.0.0.1:PORT` or `--world NAME` quick play (or neither: title screen), `--jvm-prop KEY=VALUE` (`-D`), `--size WxH`; `stop` kicks over RCON, then TERMs; `status`, `clean`. |
 | `drive.py` | Scripted runs: scenarios sent as steps to the acceptance executor, verdicts, `results.json`/`results.md`, reviewer judgments ([Scripted runs](#scripted-runs)). |
 | `baseline.py` | Image baselines: keeps a run's screenshots, compares a later run's against them and lists only the pictures that changed ([baseline.py](#baselinepy)). |
 | `stations.py` | Builds the user-station world from station scenarios through the dev client, zips it with `STATIONS.md`, reloads it once. |
 | `closure.py` | Survival-source closure of an item list from the shipped data plus the machine-recipe and executor exports of a game run and the hand-written process sources (`closure_sources.json`); in mainline mode it sorts every item of a stage list into obtainable, gap, or outside the mainline. |
 | `chat.py` | `[CHAT]` lines of a client log (`--client NAME` or a path), or the server's lines (`--server`). |
-| `oldworld.py` | Old-version worlds for save-upgrade checks: path A runs a release JAR in the dev environment (`capture-server`, `prepare-jar`, `trial-jar`, `prepare-client`), path B builds a tag's `git archive` tree offline (`extract`); `generate`, `control`, `load` and `compare` (with `oldworld_compare.py`) build a world with the old release, open it on the current build and compare it under `migration/goal32g-oldworld-criteria.md`. |
+| `oldworld.py` | Old-version worlds for save-upgrade checks: path A runs a release JAR in the dev environment (`capture-server`, `prepare-jar`, `trial-jar`, `prepare-client`), path B builds a tag's `git archive` tree offline (`extract`); `generate`, `control`, `load` and `compare` (with `oldworld_compare.py`) build a world with the old release, open it on the current build and compare it under `migration/goal32g-oldworld-criteria.md`; `generate --mode current` builds the world with this checkout's dev build (the fixture of the version being released), `fixture` zips it as `v<major>.<minor>.<patch>-oldworld.zip` (the one name its `--tag` gives), and `open --fixture FILE` unpacks a fixture into a disposable directory under `build/migration/accept/`, opens it on the current build, compares it and deletes the copies. |
 | `longrun.py` | Long run of a representative base on the loopback dedicated server with two clients: real-time halves and `/tick sprint` halves around one restart, tick time, heap after a full collection, node and net instances (`jcmd GC.class_histogram`), forced chunks, log errors and one `/perf` report. |
 | `assgen.py` | reads `run/config/hbmRecipes` by default; for a single-player client pass `--config build/migration/accept/clients/<name>/config/hbmRecipes`. |
 | `scan_region.py`, `scan_more.py` | Read-only region-file scans: block counts, heights and hosts; `scan_more.py` modes `smolder`, `layers`, `depth`, `willow`, `double`. |
 | `findbe.py`, `cellchk.py` | Command lists for block entities / non-air cells in a box (RCON form by default, chat form with a flag). |
 | `fluidids.py`, `gencmp.py`, `assgen.py`, `sumloot.py` | Fluid IDs from `Fluids.java`; JAR vs resource trees; assembly-recipe loading commands; `/loot` drop summaries. |
-| `masterlist/gen_masterlist.py` | Builds the unified-acceptance master list (`migration/GOAL32G-ACCEPTANCE.md`) and its generation report from run results, GameTest sources and the final-chain GameTest log ([masterlist](#masterlist)). |
+| `masterlist/gen_masterlist.py` | Builds a unified-acceptance master list, its generation report and a per-feature summary from run results, GameTest sources and the final-chain GameTest log ([masterlist](#masterlist)). |
 
 Measured on this Mac (Goal 29C smoke, 2026-11-08): ModDevGradle starts both runs as `java ... @build/moddev/<run>RunVmArgs.txt
 -cp ... net.neoforged.devlaunch.Main @build/moddev/<run>RunProgramArgs.txt`, so the launch target and `--gameDir` are in
@@ -91,8 +91,9 @@ Without `-Dhbm.accept.dir=DIR` it logs `hbmaccept: inactive (no -Dhbm.accept.dir
 still apply (inert while no step holds a modifier) and JEI still finds its plugin, which only keeps the runtime. With it, it
 registers client tick/frame/chat listeners, never blocks, items, data or payloads, and writes no save data of its own.
 Its Mixin config (`hbmaccept.mixins.json`) holds `Screen.hasShiftDown/hasControlDown/hasAltDown` (forced true while
-the `mod` step holds them, unchanged otherwise), invokers for `MouseHandler.onPress/onMove` and accessors for the sound
-engine; `hello.json` reports the modifier self-test.
+the `mod` step holds them, unchanged otherwise), invokers for `MouseHandler.onPress/onMove` and `KeyboardHandler.charTyped`,
+accessors for the sound engine and for client-only block-entity fields (`dump` `client_fields`); `hello.json` reports the
+modifier self-test.
 
 Steps are files: `DIR/in/NNNNNN.json` (one JSON object, `op` plus fields, written atomically) is executed strictly in
 sequence; the result goes to `DIR/out/NNNNNN.json` with `seq`, `op`, `status` (`ok`/`fail`), `reason`, `path` (the
@@ -111,16 +112,17 @@ once a second (in world, window active, fps, last step). Restarting the client c
 | `shot`, `series`, `sheet` | `file`; `count`, `interval`; `tiles`, `cols`, `tile_width/height`, `crop` | `Screenshot.takeScreenshot` after `frames` frames, fails below a luma range of 3; a sheet is a `NativeImage` grid with a label bar (a label too long for the tile is drawn at half size on up to two lines, the rest clipped; the JSON index holds every label in full) |
 | `use`, `attack` | `target` {`pos`, `face`, `offset`}, `hold`, `after`, `any_hit` | aims, checks `hitResult`, then presses the bound key through `MouseHandler.onPress` (or `KeyboardHandler.keyPress` when rebound to a key) |
 | `key`, `mouse` | `key` (InputConstants name), `button`, `action` (`tap`/`press`/`release`; `click`/`press`/`release`), `hold`, `after`, `at` | `KeyboardHandler.keyPress`; `MouseHandler.onPress/onMove`; two `mouse` clicks with `after: 0` land within the 250 ms of a screen's double click |
+| `type` | `text`, `after` | every code point of `text` in one tick through `KeyboardHandler.charTyped` (the GLFW char callback's body: `ScreenEvent.CharacterTyped`, then the screen's `charTyped` and its focused field); fails without a screen; returns `screen`, `typed`, `focused` (the screen's focused child) and `value` when that child is an `EditBox` (a screen that feeds a field of its own reports none). Focus the field first (a `mouse` click on it); backspace and enter are `key` steps |
 | `mod` | `shift`, `control`, `alt` | the Mixin flags above; read back |
 | `click`, `widget`, `hover`, `close`, `screen` | `slot`, `at`, `text`/`index`/`class`, `button` | cursor moved and pressed through `MouseHandler`, before/after slot data; the tooltip lines at a slot; `closeContainer` or `setScreen(null)`; the open screen's class |
 | `lang` | `code` | `LanguageManager.setSelected`, `reloadResourcePacks`, `options.save` |
-| `dump` | `from`, `to`, `faces`, `entities`, `air`, `allow_unloaded`, `render_box` | client block states, block-entity data (client copy: what the server syncs), baked-quad sprites, UVs and tint per face (with empty model data: a model that draws from level data gives its item quads), entities (with `in_render_distance`, and item and count for dropped items and moving belt items); `render_box`: the box the level renderer culls the block entity's renderer by (`BlockEntityRenderer.getRenderBoundingBox`); positions in chunks the client has not loaded fail the step |
+| `dump` | `from`, `to`, `faces`, `entities`, `air`, `allow_unloaded`, `render_box`, `client_fields` | client block states, block-entity data (client copy: what the server syncs), baked-quad sprites, UVs and tint per face (with empty model data: a model that draws from level data gives its item quads), entities (with `in_render_distance`, and item and count for dropped items and moving belt items); `render_box`: the box the level renderer culls the block entity's renderer by (`BlockEntityRenderer.getRenderBoundingBox`); `client_fields`: a block's `client_fields` object with the client-only fields its save data lacks, for the types `Steps.Dump.clientFields` knows (RBMK autoloader: `syncPiston` as last received, `renderPiston` as drawn, `lastPiston`); positions in chunks the client has not loaded fail the step |
 | `track`, `sounds`, `perf` | `center`, `radius`, `type`, `ticks`; `action`; `charts` | per-frame entity positions (`max_step`, `reversals`); `SoundManager.addListener` events; fps, frame times, integrated-server tick time |
 | `jei` | `action` (`recipes`, `ghost`, `search`, `lookup`), `item`, `target`, `text`, `role` | the executor's own `@JeiPlugin` runtime: recipe focus; the screen's ghost-ingredient targets; the ingredient list after a filter text; the recipe categories and crafting recipes (result, ingredient alternatives) for an item as output or input |
 | `export` | `kind` (`anvil`, `crucible`, `machines`) | writes `DIR/exports/anvil.json` from `AnvilRecipes`, or `DIR/exports/crucible.json`: item → materials by `Mats.getSmeltingMaterialsFromItem` (the crucible's rule) and every mold's cast per material (`MoldItem.Mold.getOutput`), or `DIR/exports/machines.json`: the gas centrifuge cascades, the combination oven's recipes and the RBMK rod → pellet disassembly; closure.py's inputs (the `acceptance-executor/export` scenario runs all three) |
 | `wait`, `chat` | `ticks`; `count`, `expect`, `since_ms` | client ticks; chat lines received since `since_ms` (default: the step's start) |
 | `inv`, `itemtip`, `itemmodel` | —; `item` or `slot`; `item` | the player's slots, selected slot, carried stack and game mode; an item's tooltip lines as the client builds them (Shift/Ctrl/Alt from `mod`); the baked item model's sprites (overrides resolved) |
-| `tab`, `items`, `i18n`, `option` | `tab`, `tooltips`; `namespace`; `keys`; `name`, `value` | a creative tab's title and items in order (`CreativeModeTab.getDisplayItems`), with `tooltips: true` also each stack's tooltip lines (`Screen.getTooltipFromItem`, Shift/Ctrl/Alt from `mod`) in a parallel `tooltips` array; every registered item of a namespace as its default stack with name and tooltip lines (`BuiltInRegistries.ITEM`); translations in the current language (`I18n.get`); set an `options.txt` option |
+| `tab`, `items`, `i18n`, `option` | `tab`, `tooltips`; `namespace`; `keys`; `name` or `sound`, `value` | a creative tab's title and items in order (`CreativeModeTab.getDisplayItems`), with `tooltips: true` also each stack's tooltip lines (`Screen.getTooltipFromItem`, Shift/Ctrl/Alt from `mod`) in a parallel `tooltips` array; every registered item of a namespace as its default stack with name and tooltip lines (`BuiltInRegistries.ITEM`); translations in the current language (`I18n.get`); set an `options.txt` option through `OptionInstance.set` (`name`: an `Options` accessor; `sound`: a sound category's volume, `SoundSource` name such as `master`, `0.0` mutes; old and new value returned, `options.txt` not saved) |
 | `hud`, `preview` | `frames` | the texts drawn on the screen for `frames` frames (`GuiGraphics` string calls; tooltip lines prefixed `tooltip: `), the screen and its GUI origin, and the block under the crosshair when the read ended (`hit`, `hit_face`: the client's own pick); the conveyor wand's client preview (present, buildable, blocks with states) |
 
 Scripted input goes through the client's input callbacks, not the operating system: physical keys, system shortcuts,
@@ -149,14 +151,27 @@ clients, sends server commands over RCON, then stops the clients, the server (`r
 world. Single-player and server groups run one after the other (`server.py` refuses while a dev client runs).
 A new solo world takes `--gamemode`, `--difficulty`, `--seed`, `--preset flat|normal` and `--no-cheats` (only the given
 ones reach `newworld`; with an existing world they stop the run); the settings the executor used are in `results.json`
-`world`. A run keeps the verdicts of the scenarios it finished when a client dies later; only the rest become not-run.
+`world`. Meteors are off in every game a run starts: before each client starts, its `config/hbmsntm-common.toml` (and
+NeoForge's numbered `.bak` copies) is backed up to `build/migration/accept/config-backups/` and both switches set to
+`false` (a missing file gets only the two switches; NeoForge completes it while loading), after the executor's hello the
+file must still say `false` or the run fails, and after the client stops the files are restored byte for byte (a backup
+a crashed run left is restored by the next start of that client; when its client directory was removed meanwhile (`client.py clean`)
+the pending record is dropped and the restore report says `config_dir_gone`); only paths under `build/` and `run/` of the
+checkout are written. `--allow-meteors` leaves the switches as they are for every client (a scenario about the meteor remote needs
+`enableMeteorStrikes` on: its meteor is discarded on the first tick while the switch is off, Meteor.java:92-95) and passes
+`--allow-meteors` to `server.py start` for an mp run; `world.meteors` then records `allowed` (the switches as they stood before) and
+`results.md` says `allowed`. The dedicated server's own file is `server.py`'s. `results.json` `world.meteors` holds per client (and
+`server`) the values before, as written, after the start, and the restore report; `results.md` names them. A run keeps the verdicts of the scenarios it finished when a client dies later; only the rest become not-run.
 
 Scenarios live in `scenarios/<feature id>/<name>.py` (feature ids of `features.json`): `SCENARIO` (`id` = `<feature>.<name>`,
 `group` solo/mp/station, `capture` = window, GUI scale, language, FOV and any camera facts the pictures depend on),
 `expectations()` (stable ids starting with the feature id, or with the id of a feature the scenario lists in
 `features`, for a scenario that checks several features at once; `results.json` names them per scenario) and `run(ctx)`. `ctx.step(op, **fields)` raises on a failed
 step unless `allow_fail=True`; `ctx.check(id, ok, detail, evidence)`, `ctx.review(...)` (a picture for a person),
-`ctx.not_run(id, reason)`. `ctx.server(command)` reads server-side data (the `server` step in single player, RCON on a
+`ctx.not_run(id, reason)`; evidence is a list (a lone string counts as one item; the report writes any other element as JSON).
+`ctx.volume(value, client=None, source='master')` sets one client's sound category volume (the `option` step with `sound`;
+`0.0` mutes it, for rows where only one of two clients on this machine may be heard) and sets the old volume again after the
+scenario. `ctx.server(command)` reads server-side data (the `server` step in single player, RCON on a
 dedicated server); `ctx.sprint(ticks, until=...)` runs `/tick sprint` and waits for the server to report it over, judged
 by server state with a wall-clock timeout, and records requested and advanced ticks, wall time and ticks per second
 in `results.json` `sprints` (a sprint started in a frozen world advances one tick more than requested: the sprint
@@ -188,18 +203,30 @@ that are not the same, and the exit code is 1 when one changed or is missing.
 
 ```sh
 python3 -B -X utf8 tools/migration/acceptance/stations.py build --run stations1 conveyors/stations_sample
+python3 -B -X utf8 tools/migration/acceptance/stations.py build --run stations1 --option soundCategory_master:1.0 conveyors/stations_sample
 ```
 
 Builds the stations of `group: station` scenarios (`STATIONS`, each with `id`, three short sign lines, `todo`, `expect`,
-`build(ctx, x, z)`, `size`) into a fresh world along z = 0, 16 blocks apart: a sign, the content, a copy kept 150 blocks
-up as the template, and a stone button on a command block that clones it back. The world is saved, zipped to
+`build(ctx, x, z)`, `size`, optionally `sound: True` for a station that has to be heard) into a fresh world along z = 0, 16 blocks apart: a sign, the content, a copy kept straight
+above as the template (all templates share one offset, chosen so the tallest station's template ends at y 319 and every
+template is more than the 256-block block-entity render distance above a player in the station; a station too tall for
+that stops the build before a world is made, and `STATIONS.md` says from what height a flying player sees a template's
+block entities drawn again), and a stone button on a command block that clones it back. The world is saved, zipped to
 `<run>/<world>.zip` with `STATIONS.md` (one row per station, an empty result column; no answer counts as not run),
-reopened, and every sign and reset command read back on the server side (`stations.json`, `reload_ok`). After the
+reopened, and every sign and reset command read back on the server side (`stations.json`, `reload_ok`; it also holds `meteors`, the
+client's config backup and restore report, and a restore that does not match fails the build). After the
 reload each station's optional `probe(ctx, x, z)` checks that it works (`probe`), then the content is cleared, the
 reset button pressed (the hit must be the button's block) and the restored blocks and container contents compared with
 the template (`reset_check`: `same_as_template`, `contents_differ`). Extractors in a template are held still by a
 redstone block under them, outside the cloned box, so the template keeps its chest contents; the check holds the
-restored extractors the same way while it reads. At most 25 stations. The user needs NeoForge 21.1.228+ with the release jar (and JEI where a station uses it).
+restored extractors the same way while it reads. At most 25 stations. The set and the order
+of the stations are the scenario files on the command line (S1, S2, ... in that order); nothing else lists them. The build client starts through `client.py start`, so
+this machine's `client-options.txt` (such as `soundCategory_master:0.0`) applies to it, and `--option key:value` (repeatable) is passed on after that
+file and overrides it: both concern the build client only, which stops when the world is built. The user walks the stations in their own instance, so the opening
+of `STATIONS.md` is one route for that instance: NeoForge 21.1.228+, the mod jar under test (path and SHA-256, the constants `JAR` and `JAR_SHA256` in `stations.py`, replaced
+by `--jar PATH` and `--jar-sha256 HEX` for a later batch; the text only, the jar is not read) and JEI in `mods`, the world in `saves`, Simplified Chinese, the master and block
+volumes not 0 (and the master volume reported with the `sound` stations), `enableMeteorStrikes` off in `config/hbmsntm-common.toml`, the reset button when a station was hit. The dev
+client is the stated fallback, with the full command `client.py start <name> --world <world> --lang zh_cn --option soundCategory_master:1.0`.
 
 ### closure.py
 
@@ -233,16 +260,23 @@ stage's scene may hand out at its start and the blocks world generation places w
 
 ```sh
 python3 -B -X utf8 tools/migration/acceptance/masterlist/gen_masterlist.py --gametest-log build/migration/<chain>/final/gametest.log \
-    [--map <scenario>=<run>] [--out FILE] [--report FILE] [--check]
+    --label "Goal N" [--out FILE] [--report FILE] [--features-out FILE] [--map <scenario>=<run>] [--run-root DIR] \
+    [--gametest-src DIR] [--inputs DIR] [--features FILE] [--check]
 ```
 
 One row per expectation, built from `inputs/mapping.toml` (scenario file to run directory under
-`build/migration/acceptance-runs/` or `build/migration/goal32t/scenarios/`, or a full path; source, lane, group, pending),
+`build/migration/acceptance-runs/`, a directory of the mapping's `run_roots` or `--run-root`, or a full path; source, lane,
+group, pending, optionally the feature of the whole file),
 `inputs/candidates.toml` (hand-placed GameTest, station, stability and release rows, annotations, replaced rows) and
 `inputs/budget.toml` (measured stage and session times). Verdicts come from each run's `results.json` and
-`judgments.json`; GameTest rows are found in `src/main/java/com/hbm/gametest/` and confirmed in the chain log. It writes
-the list (default `migration/GOAL32G-ACCEPTANCE.md`, regenerated in place, never edited by hand) and the report
-(default `build/migration/goal32u/masterlist/report.md`), and starts nothing. `--gametest-log` defaults to
-`build/migration/goal32u/final/gametest.log` when that file exists and is required otherwise. `--check` writes
+`judgments.json`; GameTest rows are found in `src/main/java/com/hbm/gametest/` and confirmed in the chain log. Every row
+has a feature: a scenario row the prefix of its expectation id (or the `feature` of its `[[run]]` or `[[override]]`), a
+candidate row its `feature` field or, failing that, its id prefix when that is a feature of `--features`. It writes the
+list, the report and `features.md` (per feature its rows and verdicts, the features with no passing row, the features
+with no row, and the rows with no feature) to `--out`, `--report` and `--features-out` (defaults under
+`build/migration/masterlist/`; a Goal's list goes to `--out migration/GOAL<n>-ACCEPTANCE.md`, regenerated in place and
+never edited by hand), and starts nothing. `--label` goes into the titles; the explanatory texts that name a Goal or run
+come from the `[text]` table of `budget.toml`. `--gametest-log` is required. A candidate with no verdict key is listed in
+the report and in a notice on standard output. `--check` writes
 nothing and exits 1 on problems (a mapped run or scenario that is missing, a GameTest row not found or not run, an annotation or override
 naming no row, a replaced row in the wrong place, a duplicated expectation id).

@@ -16,10 +16,10 @@ Expected values follow the 1.7.10 original at cd0cff450:
   recipe does not take ("clogged", ModuleMachineBase.java:235-242; with no recipe set every filled input) can be taken.
 - heaters: the original lets nothing be taken from the firebox, oven, fluid burner or heat exchanger
   (TileEntityMachineBase.java:131-133, not overridden). A crane under the core reaches it only through the core's bottom
-  face; inserting through that face first shows the face is reached. Whether automation can put items into the fluid
-  burner is recorded without a pass line (NEO opens slots 0-2 to it on purpose, HeaterOilburnerBlockEntity.java:204-208).
-- heat exchanger (TileEntityHeaterHeatex: no accessible slot, Goal32B): an inserter under the core cannot put a fluid
-  identifier in (the item stays in the inserter, nothing lost), and an extractor takes nothing.
+  face; inserting through that face first shows the face is reached (firebox and oven).
+- fluid burner and heat exchanger (no accessible slot: TileEntityMachineBase.java:101-104,127-140 for the fluid burner,
+  HeaterOilburnerBlockEntity.java:204-208 since small fix 21; TileEntityHeaterHeatex, Goal32B): an inserter under the core
+  cannot put a fluid identifier in (the item stays in the inserter, nothing lost), and an extractor takes nothing.
 """
 import re
 import sys
@@ -52,13 +52,16 @@ def expectations():
           'fits it stays, and so do the battery and upgrade slots', 'TileEntityMachineAssemblyMachine.java:255-271 (canExtractItem :264-266); ModuleMachineBase.java:235-242'),
          ('chemplant-side', 'extractor at a chemical plant port takes the output and the clogged input, not the battery or fluid slots',
           'TileEntityMachineChemicalPlant.java:230-248; ModuleMachineBase.java:235-242')]
-    for h in ('firebox', 'oven', 'oilburner'):
+    for h in ('firebox', 'oven'):
         E.append(('heater-%s' % h, '%s: an extractor under the core takes nothing (after a control showing that face is reached)' % h,
                   'TileEntityMachineBase.java:131-133'))
+    E.append(('heater-oilburner', 'fluid burner: an inserter under the core cannot put a fluid identifier in (it stays in the inserter, '
+              'none lost) and an extractor under the core takes nothing', 'TileEntityMachineBase.java:101-104,127-140 (no accessible slot)'))
     E.append(('heater-heatex', 'heat exchanger: an inserter under the core cannot put a fluid identifier in (it stays in the inserter, '
               'none lost) and an extractor under the core takes nothing', 'TileEntityHeaterHeatex (no accessible slot); TileEntityMachineBase.java:131-140'))
-    E.append(('heater-insert-record', 'record: can an inserter under the core put a fluid identifier into the fluid burner',
-              'record item, no pass line'))
+    E.append(('heater-insert-record', 'fluid burner: the fluid identifier sent up through the core bottom does not go in and stays '
+              'in the inserter, as the original (no accessible slot)', 'TileEntityMachineBase.java:101-104,127-140; '
+              'HeaterOilburnerBlockEntity.java:204-208'))
     return [dict(id='machine-item-capability.' + i, text=t, source=s) for i, t, s in E]
 
 
@@ -238,15 +241,16 @@ def heater(ctx, block, x, ident):
     taken = [(s, i, c) for s, i, c in items(ctx, under) if 9 <= (s or 0) <= 17]
     detail = 'control insert through the bottom face: %s (inserter buffer %s, loose %d; core before %s, after %s); extractor took %s' % (
         inserted, buf, len(loose), before, after_insert, taken)
-    if block == 'heater_heatex':
+    if block in ('heater_heatex', 'heater_oilburner'):
         # the original exposes no slot: the identifier must stay in the inserter's buffer (not in the core, not on the floor)
         kept = total(buf) == 1 and not loose and after_insert == before
         ctx.check(eid, kept and not taken, detail)
+        return kept, detail
     elif inserted:
         ctx.check(eid, not taken, detail)
     else:
         ctx.review(eid, 'the control insert did not go in, so reaching the face is not shown; ' + detail)
-    return inserted
+    return inserted, detail
 
 
 def run(ctx):
@@ -265,5 +269,5 @@ def run(ctx):
     rec = {}
     for i, (block, ident) in enumerate((('heater_firebox', False), ('heater_oven', False), ('heater_oilburner', True), ('heater_heatex', True))):
         rec[block] = heater(ctx, block, OX + 70 + 10 * i, ident)
-    ctx.review('machine-item-capability.heater-insert-record', 'fluid identifier put in through the core bottom: fluid burner %s' % (
-        rec.get('heater_oilburner'),))
+    kept, detail = rec.get('heater_oilburner') or (False, 'fluid burner not placed')
+    ctx.check('machine-item-capability.heater-insert-record', kept, 'fluid identifier kept in the inserter: %s; %s' % (kept, detail))

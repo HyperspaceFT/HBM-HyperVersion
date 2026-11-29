@@ -426,7 +426,6 @@ public class NtmItems {
     public static final DeferredItem<Item> MOLD_WIRES_DENSE = ITEMS.register("mold_wires_dense", () -> new MoldItem(new Item.Properties().stacksTo(1), 21));
     public static final DeferredItem<Item> MOLD_BLOCK = ITEMS.register("mold_block", () -> new MoldItem(new Item.Properties().stacksTo(1), 12));
     public static final DeferredItem<Item> SCRAPS = ITEMS.register("scraps", () -> new CopperScrapsItem(new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<Item> PIPES_STEEL = ITEMS.register("pipes_steel", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> CRT_DISPLAY = ITEMS.register("crt_display", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> RING_STARMETAL = ITEMS.register("ring_starmetal", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> TANK_STEEL = ITEMS.register("tank_steel", () -> new Item(new Item.Properties()));
@@ -453,7 +452,7 @@ public class NtmItems {
     public static final DeferredItem<Item> TURBINE_TUNGSTEN = ITEMS.register("turbine_tungsten", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> FLYWHEEL_BERYLLIUM = ITEMS.register("flywheel_beryllium", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> DUCTTAPE = ITEMS.register("ducttape", () -> new Item(new Item.Properties()));
-    public static final DeferredItem<Item> PLANT_ITEM = ITEMS.register("plant_item", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> PLANT_ITEM_ROPE = ITEMS.register("plant_item_rope", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> PART_GENERIC = ITEMS.register("part_generic", () -> new PartGenericItem(new Item.Properties()));
     public static final DeferredItem<Item> BIOMASS = ITEMS.register("biomass", () -> new FuelItem(new Item.Properties(), 400));
     public static final DeferredItem<Item> PELLET_CHARGED = ITEMS.register("pellet_charged", () -> new Item(new Item.Properties()));
@@ -465,7 +464,7 @@ public class NtmItems {
     public static final DeferredItem<Item> FUEL_ADDITIVE = ITEMS.register("fuel_additive", () -> new FuelAdditiveItem(new Item.Properties()));
     public static final DeferredItem<Item> ROCKET_FUEL = ITEMS.register("rocket_fuel", () -> new FuelItem(new Item.Properties(), 6400));
     public static final DeferredItem<Item> CORDITE = ITEMS.register("cordite", () -> new Item(new Item.Properties()));
-    public static final DeferredItem<Item> CHOCOLATE = ITEMS.register("chocolate", () -> new Item(new Item.Properties().food(NtmFoods.CHOCOLATE)));
+    public static final DeferredItem<Item> CHOCOLATE = ITEMS.register("chocolate", () -> new PillItem(new Item.Properties(), PillItem.LAMBDA_CHOCOLATE));
     public static final DeferredItem<Item> BALL_DYNAMITE = ITEMS.register("ball_dynamite", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> BALL_TNT = ITEMS.register("ball_tnt", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> BALL_TATB = ITEMS.register("ball_tatb", () -> new Item(new Item.Properties()));
@@ -568,7 +567,6 @@ public class NtmItems {
     public static final DeferredItem<Item> SINGULARITY_SUPER_HEATED = ITEMS.register("singularity_super_heated", () -> new DangerousDropItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> BLACK_HOLE = ITEMS.register("black_hole", () -> new DangerousDropItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> SINGULARITY_SPARK = ITEMS.register("singularity_spark", () -> new DangerousDropItem(new Item.Properties().stacksTo(1)));
-    // todo crystal_xen
     public static final DeferredItem<Item> PELLET_ANTIMATTER = ITEMS.register("pellet_antimatter", () -> new DangerousDropItem(new Item.Properties()));
 
     // Infinite Tanks
@@ -645,8 +643,8 @@ public class NtmItems {
     public static final DeferredItem<Item> HAND_DRILL_DESH = ITEMS.register("hand_drill_desh", () -> new ToolingItem(ToolType.HAND_DRILL, new Item.Properties()));
     public static final DeferredItem<Item> BLOWTORCH = ITEMS.register("blowtorch", () -> new BlowtorchItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> ACETYLENE_TORCH = ITEMS.register("acetylene_torch", () -> new BlowtorchItem(new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<Item> BLADES_STEEL = ITEMS.register("blades_steel", () -> new Item(new Item.Properties().stacksTo(1).durability(256)));
-    public static final DeferredItem<Item> BLADES_TITANIUM = ITEMS.register("blades_titanium", () -> new Item(new Item.Properties().stacksTo(1).durability(512)));
+    public static final DeferredItem<Item> BLADES_STEEL = ITEMS.register("blades_steel", () -> new Item(new Item.Properties().stacksTo(1).durability(400)));
+    public static final DeferredItem<Item> BLADES_TITANIUM = ITEMS.register("blades_titanium", () -> new Item(new Item.Properties().stacksTo(1).durability(500)));
     public static final DeferredItem<Item> BLADES_DESH = ITEMS.register("blades_desh", () -> new Item(new Item.Properties().stacksTo(1)));
 
     // Upgrades
@@ -1264,8 +1262,8 @@ public class NtmItems {
     public static final DeferredItem<Item> DETONATOR_LASER = ITEMS.register("detonator_laser", () -> new LaserDetonatorItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> DETONATOR_DEADMAN = ITEMS.register("detonator_deadman", () -> new DangerousDropItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> DETONATOR_DE = ITEMS.register("detonator_de", () -> new DangerousDropItem(new Item.Properties().stacksTo(1)));
-    // Original ModItems.java:3388 ItemRangefinder (max stack 1); only a crafting material in NEO, its range-finding function is not migrated.
-    public static final DeferredItem<Item> RANGEFINDER = ITEMS.register("rangefinder", () -> new Item(new Item.Properties().stacksTo(1)));
+    // Original ModItems.java:3337 ItemRangefinder (max stack 1); the polarized variant is not migrated.
+    public static final DeferredItem<Item> RANGEFINDER = ITEMS.register("rangefinder", () -> new RangefinderItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> BOMB_CALLER = ITEMS.register("bomb_caller", () -> new BombCallerItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> DEFUSER = ITEMS.register("defuser", () -> new ToolingItem(ToolType.DEFUSER, new Item.Properties().durability(100)));
     public static final DeferredItem<Item> REACHER = ITEMS.register("reacher", () -> new Item(new Item.Properties().stacksTo(1)));
@@ -1337,7 +1335,7 @@ public class NtmItems {
     public static final DeferredItem<Item> INGOT_COPPER = ITEMS.register("ingot_copper", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> INGOT_ASTATINE = ITEMS.register("ingot_astatine", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> INGOT_BROMINE = ITEMS.register("ingot_bromine", () -> new Item(new Item.Properties()));
-    public static final DeferredItem<Item> INGOT_C4 = ITEMS.register("ingot_c4", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> INGOT_C4 = ITEMS.register("ingot_c4", () -> new Item(new Item.Properties().food(NtmFoods.EXPLOSIVE_BAR)));
     public static final DeferredItem<Item> INGOT_CAESIUM = ITEMS.register("ingot_caesium", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> INGOT_CERIUM = ITEMS.register("ingot_cerium", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> INGOT_CHAINSTEEL = ITEMS.register("ingot_chainsteel", () -> new Item(new Item.Properties()));
@@ -1349,7 +1347,7 @@ public class NtmItems {
     public static final DeferredItem<Item> INGOT_PHOSPHORUS = ITEMS.register("ingot_phosphorus", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> INGOT_RAW = ITEMS.register("ingot_raw", () -> new RawIngotItem(new Item.Properties()));
     public static final DeferredItem<Item> INGOT_RED_COPPER = ITEMS.register("ingot_red_copper", () -> new Item(new Item.Properties()));
-    public static final DeferredItem<Item> INGOT_SEMTEX = ITEMS.register("ingot_semtex", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> INGOT_SEMTEX = ITEMS.register("ingot_semtex", () -> new LoreItem(new Item.Properties().food(NtmFoods.EXPLOSIVE_BAR)));
     public static final DeferredItem<Item> INGOT_STEEL_DUSTED = ITEMS.register("ingot_steel_dusted", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> INGOT_TENNESSINE = ITEMS.register("ingot_tennessine", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> INGOT_TH232 = ITEMS.register("ingot_th232", () -> new Item(new Item.Properties()));
@@ -1370,13 +1368,6 @@ public class NtmItems {
     public static final DeferredItem<Item> PLATE_DESH = ITEMS.register("plate_desh", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> PLATE_DINEUTRONIUM = ITEMS.register("plate_dineutronium", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> PLATE_EUPHEMIUM = ITEMS.register("plate_euphemium", () -> new Item(new Item.Properties()));
-    public static final DeferredItem<Item> PLATE_FUEL_MOX = ITEMS.register("plate_fuel_mox", () -> new Item(new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<Item> PLATE_FUEL_PU238BE = ITEMS.register("plate_fuel_pu238be", () -> new Item(new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<Item> PLATE_FUEL_PU239 = ITEMS.register("plate_fuel_pu239", () -> new Item(new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<Item> PLATE_FUEL_RA226BE = ITEMS.register("plate_fuel_ra226be", () -> new Item(new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<Item> PLATE_FUEL_SA326 = ITEMS.register("plate_fuel_sa326", () -> new Item(new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<Item> PLATE_FUEL_U233 = ITEMS.register("plate_fuel_u233", () -> new Item(new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<Item> PLATE_FUEL_U235 = ITEMS.register("plate_fuel_u235", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> PLATE_KEVLAR = ITEMS.register("plate_kevlar", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> PLATE_MIXED = ITEMS.register("plate_mixed", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> PLATE_PAA = ITEMS.register("plate_paa", () -> new Item(new Item.Properties()));
@@ -1397,7 +1388,7 @@ public class NtmItems {
     public static final DeferredItem<Item> POWDER_CAESIUM = ITEMS.register("powder_caesium", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> POWDER_CALCIUM = ITEMS.register("powder_calcium", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> POWDER_CDALLOY = ITEMS.register("powder_cdalloy", () -> new Item(new Item.Properties()));
-    public static final DeferredItem<Item> POWDER_CEMENT = ITEMS.register("powder_cement", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> POWDER_CEMENT = ITEMS.register("powder_cement", () -> new Item(new Item.Properties().food(NtmFoods.CEMENT)));
     public static final DeferredItem<Item> POWDER_CERIUM = ITEMS.register("powder_cerium", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> POWDER_CERIUM_TINY = ITEMS.register("powder_cerium_tiny", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> POWDER_CHLOROCALCITE = ITEMS.register("powder_chlorocalcite", () -> new Item(new Item.Properties()));
@@ -1413,7 +1404,7 @@ public class NtmItems {
     public static final DeferredItem<Item> POWDER_DESH_MIX = ITEMS.register("powder_desh_mix", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> POWDER_DESH_READY = ITEMS.register("powder_desh_ready", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> POWDER_EUPHEMIUM = ITEMS.register("powder_euphemium", () -> new Item(new Item.Properties()));
-    public static final DeferredItem<Item> POWDER_FERTILIZER = ITEMS.register("powder_fertilizer", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> POWDER_FERTILIZER = ITEMS.register("powder_fertilizer", () -> new FertilizerItem(new Item.Properties()));
     public static final DeferredItem<Item> POWDER_FIRE = ITEMS.register("powder_fire", () -> new FuelItem(new Item.Properties(), 6400));
     public static final DeferredItem<Item> POWDER_FLUX = ITEMS.register("powder_flux", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> POWDER_I131 = ITEMS.register("powder_i131", () -> new Item(new Item.Properties()));
@@ -1471,7 +1462,7 @@ public class NtmItems {
     public static final DeferredItem<Item> CRYSTAL_CHARRED = ITEMS.register("crystal_charred", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> CRYSTAL_COAL = ITEMS.register("crystal_coal", () -> new FuelItem(new Item.Properties(), 6400));
     public static final DeferredItem<Item> CRYSTAL_HORN = ITEMS.register("crystal_horn", () -> new Item(new Item.Properties()));
-    public static final DeferredItem<Item> CRYSTAL_XEN = ITEMS.register("crystal_xen", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<Item> CRYSTAL_XEN = ITEMS.register("crystal_xen", () -> new DangerousDropItem(new Item.Properties().stacksTo(1)));
 
     private static DeferredItem<Item> registerNugget(String name) {
         return ITEMS.register(name, () -> new Item(new Item.Properties()));

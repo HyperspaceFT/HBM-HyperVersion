@@ -2,11 +2,14 @@ package com.hbm.world.feature;
 
 import com.hbm.blocks.NtmBlocks;
 import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -54,10 +57,11 @@ public class SandOilBubbleFeature extends Feature<NoneFeatureConfiguration> {
         int chunkZ = SectionPos.blockToSectionCoord(context.origin().getZ());
         BiomeAt biomes = sourceBiomes(level, context.chunkGenerator());
         boolean placed = false;
+        LongSet replacedRedSand = new LongOpenHashSet();
 
         for(int sourceX = chunkX - RANGE; sourceX <= chunkX + RANGE; sourceX++) {
             for(int sourceZ = chunkZ - RANGE; sourceZ <= chunkZ + RANGE; sourceZ++) {
-                placed |= generateFromSource(level, level.getSeed(), sourceX, sourceZ, chunkX, chunkZ, biomes);
+                placed |= generateFromSource(level, level.getSeed(), sourceX, sourceZ, chunkX, chunkZ, biomes, replacedRedSand);
             }
         }
 
@@ -66,29 +70,27 @@ public class SandOilBubbleFeature extends Feature<NoneFeatureConfiguration> {
 
     /** The biome a source chunk's roll reads: the original asks for the biome at the source chunk's corner (MapGenBubble.java:52). */
     public interface BiomeAt {
-        Biome at(int blockX, int blockZ);
+        Holder<Biome> at(int blockX, int blockZ);
     }
 
     // The biome source with the level's climate sampler at sea level; 1.7.10 biomes have no height, so sea level stands for the surface
     public static BiomeAt sourceBiomes(WorldGenLevel level, ChunkGenerator generator) {
         Climate.Sampler sampler = level.getLevel().getChunkSource().randomState().sampler();
         int quartY = QuartPos.fromBlock(generator.getSeaLevel());
-        return (blockX, blockZ) -> {
-            Holder<Biome> biome = generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(blockX), quartY, QuartPos.fromBlock(blockZ), sampler);
-            return biome.value();
-        };
+        return (blockX, blockZ) -> generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(blockX), quartY, QuartPos.fromBlock(blockZ), sampler);
     }
 
-    // MapGenBubble.java:53: temperature >= 2 and rainfall < 0.1; NEO's oil bubble reads the same pair as base temperature and no precipitation
-    public static int effectiveFrequency(Biome biome) {
+    // MapGenBubble.java:53: temperature >= 2 and rainfall < 0.1; NEO's oil bubble reads the same pair as base temperature and no precipitation.
+    // 1.21 savannas are hot and dry, but 1.7.10 savannas (temperature 1.2 and 1.0) met neither this test nor canSpawn's, so they are left out of both
+    public static int effectiveFrequency(Holder<Biome> biome) {
         int frequency = FREQUENCY;
-        if(biome.getBaseTemperature() >= 2.0F && !biome.hasPrecipitation()) frequency /= HOT_DRY_DIVISOR;
+        if(!biome.is(BiomeTags.IS_SAVANNA) && biome.value().getBaseTemperature() >= 2.0F && !biome.value().hasPrecipitation()) frequency /= HOT_DRY_DIVISOR;
         return Math.max(frequency, 1);
     }
 
     // HbmWorld.java:87: no lightning (1.21: no precipitation) and temperature >= 1.5
-    public static boolean canSpawn(Biome biome) {
-        return !biome.hasPrecipitation() && biome.getBaseTemperature() >= 1.5F;
+    public static boolean canSpawn(Holder<Biome> biome) {
+        return !biome.is(BiomeTags.IS_SAVANNA) && !biome.value().hasPrecipitation() && biome.value().getBaseTemperature() >= 1.5F;
     }
 
     public static WorldgenRandom sourceRandom(long seed, int sourceX, int sourceZ) {
@@ -106,13 +108,22 @@ public class SandOilBubbleFeature extends Feature<NoneFeatureConfiguration> {
             int hotDry = FREQUENCY / HOT_DRY_DIVISOR;
             if(sourceRandom(seed, sourceX, sourceZ).nextInt(hotDry) != hotDry - 1) return 0;
         }
-        Biome biome = biomes.at(sourceX * 16, sourceZ * 16);
+        Holder<Biome> biome = biomes.at(sourceX * 16, sourceZ * 16);
         int frequency = effectiveFrequency(biome);
         return sourceRandom(seed, sourceX, sourceZ).nextInt(frequency) == frequency - 1 && canSpawn(biome) ? frequency : 0;
     }
 
     /** MapGenBubble.func_151538_a for one source chunk and the generating chunk (MapGenBubble.java:49-91). */
     public static boolean generateFromSource(WorldGenLevel level, long seed, int sourceX, int sourceZ, int chunkX, int chunkZ, BiomeAt biomes) {
+        return generateFromSource(level, seed, sourceX, sourceZ, chunkX, chunkZ, biomes, new LongOpenHashSet());
+    }
+
+    /**
+     * The original overwrites only the block id, so red sand's metadata survives under the tar sand and addSurfaceSpot turns it into red
+     * oily sand (MapGenBubble.java:73-83,129-135); NEO's tar sand has no red variant, so the generating chunk's replaced red sand positions
+     * are carried in {@code replacedRedSand}, shared by every source chunk's call.
+     */
+    public static boolean generateFromSource(WorldGenLevel level, long seed, int sourceX, int sourceZ, int chunkX, int chunkZ, BiomeAt biomes, LongSet replacedRedSand) {
         int frequency = rolledFrequency(seed, sourceX, sourceZ, biomes);
         if(frequency == 0) return false;
 
@@ -154,6 +165,7 @@ public class SandOilBubbleFeature extends Feature<NoneFeatureConfiguration> {
                     pos.set(originX + bx, by, originZ + bz);
                     BlockState state = level.getBlockState(pos);
                     if(state.is(Blocks.SAND) || state.is(Blocks.RED_SAND)) {
+                        if(state.is(Blocks.RED_SAND)) replacedRedSand.add(pos.asLong());
                         level.setBlock(pos, tarSand, 2);
                     }
                 }
@@ -162,14 +174,14 @@ public class SandOilBubbleFeature extends Feature<NoneFeatureConfiguration> {
 
         // MapGenBubble.java:87-89: rand.nextInt(1) is always 0 but still draws
         if(random.nextInt(1) == 0) {
-            addSurfaceSpot(level, random, xCoord, zCoord, originX, originZ);
+            addSurfaceSpot(level, random, xCoord, zCoord, originX, originZ, replacedRedSand);
         }
 
         return true;
     }
 
     /** MapGenBubble.addSurfaceSpot (:92-176), limited like the original to the generating chunk's columns. */
-    private static void addSurfaceSpot(WorldGenLevel level, WorldgenRandom random, int xCoord, int zCoord, int originX, int originZ) {
+    private static void addSurfaceSpot(WorldGenLevel level, WorldgenRandom random, int xCoord, int zCoord, int originX, int originZ, LongSet replacedRedSand) {
         int spotCount = 150;
         int spotWidth = 7;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -210,7 +222,8 @@ public class SandOilBubbleFeature extends Feature<NoneFeatureConfiguration> {
                         }
                         break;
                     } else if(state.is(Blocks.SAND) || state.is(Blocks.RED_SAND) || state.is(NtmBlocks.ORE_OIL_SAND.get())) {
-                        level.setBlock(target, state.is(Blocks.RED_SAND) ? NtmBlocks.SAND_RED_OILY.get().defaultBlockState() : NtmBlocks.SAND_OILY.get().defaultBlockState(), 2);
+                        boolean red = state.is(Blocks.RED_SAND) || (state.is(NtmBlocks.ORE_OIL_SAND.get()) && replacedRedSand.contains(target.asLong()));
+                        level.setBlock(target, red ? NtmBlocks.SAND_RED_OILY.get().defaultBlockState() : NtmBlocks.SAND_OILY.get().defaultBlockState(), 2);
                         break;
                     } else if(state.is(Blocks.STONE)) {
                         level.setBlock(target, NtmBlocks.STONE_CRACKED.get().defaultBlockState(), 2);

@@ -12,6 +12,7 @@ public interface NtmDamageTypes {
     ResourceKey<DamageType> ACID = key("acid");
     ResourceKey<DamageType> EUTHANIZED_SELF = key("euthanized_self"); // bypasses armor
     ResourceKey<DamageType> EUTHANIZED_SELF_2 = key("euthanized_self_2"); // bypasses armor
+    ResourceKey<DamageType> OVERDOSE = key("overdose"); // bypasses armor, absolute
     ResourceKey<DamageType> TAU_BLAST = key("tau_blast");
     ResourceKey<DamageType> RADIATION = key("radiation");
     ResourceKey<DamageType> DIGAMMA = key("digamma");
@@ -58,6 +59,8 @@ public interface NtmDamageTypes {
         // ModDamageSource.java:12-13; message IDs keep the original death.attack keys
         context.register(EUTHANIZED_SELF, new DamageType("euthanizedSelf", 0.1F));
         context.register(EUTHANIZED_SELF_2, new DamageType("euthanizedSelf2", 0.1F));
+        // ModDamageSource.java:44
+        context.register(OVERDOSE, new DamageType("overdose", 0.1F));
 
         context.register(PHYSICAL, new DamageType("sednaPhysical", 0.1F));
         context.register(FIRE, new DamageType("sednaFire", 0.1F));

@@ -1,0 +1,7 @@
+[com.hbm.Other]
+0 A
+
+[com.hbm.items.ItemEnums$EnumPlantType]
+0 NONE
+1 FERN
+2 MOSS

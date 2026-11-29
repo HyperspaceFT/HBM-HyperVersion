@@ -14,6 +14,7 @@ import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -228,8 +229,10 @@ final class ReadSteps {
     }
 
     /**
-     * {@code name}: an Options accessor returning an OptionInstance (e.g. entityDistanceScaling), {@code value}: the new value,
-     * set through OptionInstance.set as the options screen does; the old and new values are returned.
+     * {@code name}: an Options accessor returning an OptionInstance (e.g. entityDistanceScaling), or {@code sound}: a sound
+     * category's volume slider (SoundSource name such as master, Options.getSoundSourceOptionInstance; its update callback sets
+     * the sound engine's volume), {@code value}: the new value, set through OptionInstance.set as the options screen does; the
+     * old and new values are returned. options.txt is not saved here.
      */
     static final class Option extends Step {
         Option(JsonObject spec) {
@@ -239,8 +242,20 @@ final class ReadSteps {
         @Override
         @SuppressWarnings({"unchecked", "rawtypes"})
         void tick(Executor ex) throws Exception {
-            Method m = ex.mc.options.getClass().getMethod(str("name", ""));
-            OptionInstance option = (OptionInstance) m.invoke(ex.mc.options);
+            OptionInstance option;
+            String sound = str("sound", null);
+            if (sound != null) {
+                SoundSource source = null;
+                for (SoundSource s : SoundSource.values()) if (s.getName().equals(sound)) source = s;
+                if (source == null) {
+                    fail("unknown sound category " + sound);
+                    return;
+                }
+                option = ex.mc.options.getSoundSourceOptionInstance(source);
+            } else {
+                Method m = ex.mc.options.getClass().getMethod(str("name", ""));
+                option = (OptionInstance) m.invoke(ex.mc.options);
+            }
             Object old = option.get();
             result.addProperty("old", String.valueOf(old));
             Object value;

@@ -160,7 +160,7 @@ public class Goal29DGameTests {
         helper.succeed();
     }
 
-    // ConsumableRecipes.java:36: bomb_caller meta 4 (atomic bomb, ItemBombCaller.java:57; NEO meta 2) from "TRC": ammo_standard NUKE_HIGH, rangefinder, the original
+    // ConsumableRecipes.java:36: bomb_caller meta 4 (atomic bomb, ItemBombCaller.java:58) from "TRC": ammo_standard NUKE_HIGH, rangefinder, the original
     // EnumCircuitType.CONTROLLER circuit (item.circuit.controller.name "Control Unit", en_US.lang:2461 -> NEO circuit_control_unit)
     @GameTest(template = TEMPLATE, batch = "hbm29d_bomb_caller_atomic", timeoutTicks = 100)
     public static void bomb_caller_atomic_recipe(GameTestHelper helper) {
@@ -173,7 +173,7 @@ public class Goal29DGameTests {
             check(recipe.getWidth() == 3 && recipe.getHeight() == 1, "bomb_caller_atomic is " + recipe.getWidth() + "x" + recipe.getHeight() + ", expected 3x1 (\"TRC\")");
             ItemStack result = recipe.getResultItem(level.registryAccess());
             check(result.is(NtmItems.BOMB_CALLER.get()) && result.getCount() == 1, "bomb_caller_atomic yields " + result + ", expected 1 x hbmsntm:bomb_caller (ConsumableRecipes.java:36)");
-            check(MetaHelper.getMeta(result) == 2, "the atomic bomb caller has meta " + MetaHelper.getMeta(result) + ", expected 2 (original meta 4, ItemBombCaller.java:57; NEO BombCallerItem meta 2)");
+            check(MetaHelper.getMeta(result) == 4, "the atomic bomb caller has meta " + MetaHelper.getMeta(result) + ", expected 4 (ItemBombCaller.java:58)");
             check(GunFactory.Ammo.NUKE_HIGH.ordinal() == 75 && GunFactory.Ammo.NUKE_DEMO.ordinal() == 74 && GunFactory.Ammo.NUKE_STANDARD.ordinal() == 73,
                     "the NUKE_STANDARD / NUKE_DEMO / NUKE_HIGH ordinals are " + GunFactory.Ammo.NUKE_STANDARD.ordinal() + " / " + GunFactory.Ammo.NUKE_DEMO.ordinal() + " / " + GunFactory.Ammo.NUKE_HIGH.ordinal() + ", expected 73 / 74 / 75");
 
@@ -188,7 +188,7 @@ public class Goal29DGameTests {
             CraftingInput grid = CraftingInput.of(3, 1, List.of(high, rangefinder, circuit));
             check(recipe.matches(grid, level), "NUKE_HIGH, rangefinder, circuit_control_unit do not match bomb_caller_atomic");
             ItemStack crafted = recipe.assemble(grid, level.registryAccess());
-            check(crafted.is(NtmItems.BOMB_CALLER.get()) && crafted.getCount() == 1 && MetaHelper.getMeta(crafted) == 2, "the grid crafts " + crafted + " meta " + MetaHelper.getMeta(crafted) + ", expected 1 x bomb_caller meta 2");
+            check(crafted.is(NtmItems.BOMB_CALLER.get()) && crafted.getCount() == 1 && MetaHelper.getMeta(crafted) == 4, "the grid crafts " + crafted + " meta " + MetaHelper.getMeta(crafted) + ", expected 1 x bomb_caller meta 4");
 
             for(GunFactory.Ammo other : new GunFactory.Ammo[] { GunFactory.Ammo.NUKE_DEMO, GunFactory.Ammo.NUKE_STANDARD, GunFactory.Ammo.STONE }) {
                 ItemStack wrong = MetaHelper.newStack(NtmItems.AMMO_STANDARD.get(), other);
@@ -221,10 +221,10 @@ public class Goal29DGameTests {
     // ---------------------------------------------------------------- 2. death messages
 
     private static final List<String> PLAIN_FALLBACK = List.of("asbestos", "bang", "blackhole", "blacklung", "digamma", "euthanizedSelf", "euthanizedSelf2", "lead",
-            "meteorite", "monoxide", "nuclearBlast", "radiation", "rubble", "shrapnel", "taint");
+            "meteorite", "monoxide", "nuclearBlast", "overdose", "radiation", "rubble", "shrapnel", "taint");
 
     // DamageSource.java:78-85 (NeoForm 1.21.1): a source without a causing or direct entity uses "death.attack.<msgId>.player" when the victim has kill credit; the 1.7.10
-    // original has one message per type and falls back to the plain key, so the .player text of the 15 original types equals the plain text
+    // original has one message per type and falls back to the plain key, so the .player text of the 16 original types equals the plain text
     @GameTest(template = TEMPLATE, batch = "hbm29d_death_keys", timeoutTicks = 100)
     public static void death_message_lang_keys(GameTestHelper helper) {
         guard(() -> {
@@ -236,7 +236,7 @@ public class Goal29DGameTests {
                 if(!key.getNamespace().equals(NuclearTechMod.MODID)) continue;
                 msgIds.add(registry.get(key).msgId());
             }
-            check(msgIds.size() == 25, "the server registry holds " + msgIds.size() + " hbmsntm damage types " + msgIds + ", expected 25 (24 from NtmDamageTypes.bootstrap + plasma.json)");
+            check(msgIds.size() == 26, "the server registry holds " + msgIds.size() + " hbmsntm damage types " + msgIds + ", expected 26 (25 from NtmDamageTypes.bootstrap + plasma.json)");
             for(String msgId : PLAIN_FALLBACK) {
                 check(msgIds.contains(msgId), "no hbmsntm damage type has message id " + msgId);
                 String plain = "death.attack." + msgId, player = plain + ".player";
@@ -462,7 +462,7 @@ public class Goal29DGameTests {
             check("Block of Scrap".equals(text(en, "block.hbmsntm.block_scrap")), "block.hbmsntm.block_scrap is \"" + text(en, "block.hbmsntm.block_scrap") + "\" in English, expected \"Block of Scrap\" (en_US.lang:5231)");
             check("废品块".equals(text(zh, "block.hbmsntm.block_scrap")), "block.hbmsntm.block_scrap is \"" + text(zh, "block.hbmsntm.block_scrap") + "\" in Chinese, expected \"废品块\" (zh_CN.lang:4478)");
             List<String> keys = new ArrayList<>(List.of("item.hbmsntm.bomb_caller.desc", "item.hbmsntm.obj_bomb_caller.call", "item.hbmsntm.obj_bomb_caller.call.unloaded",
-                    "item.hbmsntm.obj_bomb_caller.desc0", "item.hbmsntm.obj_bomb_caller.desc1", "item.hbmsntm.obj_bomb_caller.desc2"));
+                    "item.hbmsntm.obj_bomb_caller.desc0", "item.hbmsntm.obj_bomb_caller.desc1", "item.hbmsntm.obj_bomb_caller.desc4"));
             for(int i = 0; i <= 4; i++) keys.add("block.hbmsntm.obj_volcano.desc" + i);
             for(String key : keys) {
                 check(text(en, key) != null && !text(en, key).isBlank(), key + " is missing or blank in en_us.json");

@@ -126,7 +126,7 @@ public class GenericRecipe {
     public String getLocalizedName() {
         String name = null;
         if(customLocalization) name = I18nUtil.resolveKey(this.name);
-        if(name == null) name = this.getIcon().getDisplayName().getString();
+        if(name == null) name = this.getIcon().getHoverName().getString();
         if(this.nameWrapper != null) name = I18nUtil.resolveKey(this.nameWrapper, name);
         return name;
     }
@@ -134,7 +134,7 @@ public class GenericRecipe {
     public MutableComponent getName() {
         MutableComponent name = Component.empty();
         if(customLocalization) name = Component.translatable(this.name);
-        if(name.equals(Component.empty())) name = (MutableComponent) this.getIcon().getDisplayName();
+        if(name.equals(Component.empty())) name = this.getIcon().getHoverName().copy();
         if(this.nameWrapper != null) name = Component.translatable(this.nameWrapper, name);
         return name;
     }
@@ -177,7 +177,7 @@ public class GenericRecipe {
         list.add(Component.literal(I18nUtil.resolveKey("container.recipe.input") + ":").withStyle(ChatFormatting.BOLD));
         if(inputItem != null) for(AStack stack : inputItem) {
             ItemStack display = stack.extractForCyclingDisplay(20);
-            list.add(Component.literal("  " + display.getCount() + "x " + display.getDisplayName().getString()).withStyle(ChatFormatting.GRAY));
+            list.add(Component.literal("  " + display.getCount() + "x " + display.getHoverName().getString()).withStyle(ChatFormatting.GRAY));
         }
         if(inputFluid != null) for (FluidStack fluid : inputFluid) list.add(Component.literal("  " + ChatFormatting.BLUE + fluid.fill + I18nUtil.resolveKey("mb") + " " + fluid.type.getName().getString() + (fluid.pressure == 0 ? "" : " " + I18nUtil.resolveKey("container.recipe.at_pressure") + " " + ChatFormatting.RED + fluid.pressure + " " + I18nUtil.resolveKey("pu") )));
     }

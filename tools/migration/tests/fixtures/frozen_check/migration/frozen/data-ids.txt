@@ -1,0 +1,11 @@
+# data ids
+[recipe]
+hbmsntm:foo
+hbmsntm:sub/bar
+minecraft:baz
+
+[loot_table]
+hbmsntm:blocks/foo
+
+[advancement]
+hbmsntm:recipes/misc/foo

@@ -96,11 +96,12 @@ public class NtmEntityTypes {
                     .updateInterval(10)
                     .build("tnt_primed_base"));
 
-    // Original EntityMappings.java:118-119,215-221 tracks it at 1000 blocks every tick with velocity; here the item entity's
-    // 6 chunks and the 1.21 default interval of 3 ticks, with clients interpolating between updates.
-    public static final DeferredHolder<EntityType<?>, EntityType<MovingItem>> MOVING_ITEM = ENTITY_TYPES.register("moving_item", () -> EntityType.Builder.<MovingItem>of(MovingItem::new, MobCategory.MISC).sized(0.375F, 0.375F).clientTrackingRange(6).updateInterval(3).build("moving_item"));
+    // Original EntityMappings.java:118-119, :208, :216-222 tracks it at 1000 blocks every tick with velocity; here a range of 1000
+    // chunks, which ChunkMap caps at the server view distance, and the 1.21 default interval of 3 ticks, with clients
+    // interpolating between updates (MovingConveyorObject).
+    public static final DeferredHolder<EntityType<?>, EntityType<MovingItem>> MOVING_ITEM = ENTITY_TYPES.register("moving_item", () -> EntityType.Builder.<MovingItem>of(MovingItem::new, MobCategory.MISC).sized(0.375F, 0.375F).clientTrackingRange(1000).updateInterval(3).build("moving_item"));
     // Original EntityMovingPackage (0.5 x 0.5, :24), tracked as the moving item
-    public static final DeferredHolder<EntityType<?>, EntityType<MovingPackage>> MOVING_PACKAGE = ENTITY_TYPES.register("moving_package", () -> EntityType.Builder.<MovingPackage>of(MovingPackage::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(3).build("moving_package"));
+    public static final DeferredHolder<EntityType<?>, EntityType<MovingPackage>> MOVING_PACKAGE = ENTITY_TYPES.register("moving_package", () -> EntityType.Builder.<MovingPackage>of(MovingPackage::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(1000).updateInterval(3).build("moving_package"));
     public static final DeferredHolder<EntityType<?>, EntityType<Shrapnel>> SHRAPNEL = ENTITY_TYPES.register("shrapnel", () -> EntityType.Builder.<Shrapnel>of(Shrapnel::new, MobCategory.MISC).sized(0.25F, 0.25F).fireImmune().build("shrapnel"));
     public static final DeferredHolder<EntityType<?>, EntityType<Rubble>> RUBBLE = ENTITY_TYPES.register("rubble", () -> EntityType.Builder.of(Rubble::new, MobCategory.MISC).sized(0.25F, 0.25F).build("rubble"));
     // 8 chunks = 128 blocks, matching DebrisBase's render distance (the original tracked it at 1000 blocks, EntityMappings.java:134).
@@ -146,7 +147,7 @@ public class NtmEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<MissileDrill>>   MISSILE_DRILL =   ENTITY_TYPES.register("missile_drill",   () -> EntityType.Builder.of(MissileDrill::new, MobCategory.MISC).sized(1.5F, 1.5F).setTrackingRange(500).build("missile_drill"));
     public static final DeferredHolder<EntityType<?>, EntityType<MissileShuttle>> MISSILE_SHUTTLE = ENTITY_TYPES.register("missile_shuttle", () -> EntityType.Builder.of(MissileShuttle::new, MobCategory.MISC).sized(1.5F, 1.5F).setTrackingRange(500).build("missile_shuttle"));
     public static final DeferredHolder<EntityType<?>, EntityType<MissileNuclear>>        MISSILE_NUCLEAR =         ENTITY_TYPES.register("missile_nuclear",         () -> EntityType.Builder.of(MissileNuclear::new, MobCategory.MISC).sized(1.5F, 1.5F).setTrackingRange(500).build("missile_nuclear"));
-    public static final DeferredHolder<EntityType<?>, EntityType<MissileMirv>>           MISSILE_NUCLEAR_CLUSTER = ENTITY_TYPES.register("missile_nulcear_cluster", () -> EntityType.Builder.of(MissileMirv::new, MobCategory.MISC).sized(1.5F, 1.5F).setTrackingRange(500).build("missile_nulcear_cluster"));
+    public static final DeferredHolder<EntityType<?>, EntityType<MissileMirv>>           MISSILE_NUCLEAR_CLUSTER = ENTITY_TYPES.register("missile_nuclear_cluster", () -> EntityType.Builder.of(MissileMirv::new, MobCategory.MISC).sized(1.5F, 1.5F).setTrackingRange(500).build("missile_nuclear_cluster"));
     public static final DeferredHolder<EntityType<?>, EntityType<MissileVolcano>>        MISSILE_VOLCANO =         ENTITY_TYPES.register("missile_volcano",         () -> EntityType.Builder.of(MissileVolcano::new, MobCategory.MISC).sized(1.5F, 1.5F).setTrackingRange(500).build("missile_volcano"));
     public static final DeferredHolder<EntityType<?>, EntityType<MissileDoomsday>>       MISSILE_DOOMSDAY =        ENTITY_TYPES.register("missile_doomsday",        () -> EntityType.Builder.of(MissileDoomsday::new, MobCategory.MISC).sized(1.5F, 1.5F).setTrackingRange(500).build("missile_doomsday"));
     public static final DeferredHolder<EntityType<?>, EntityType<MissileDoomsdayRusted>> MISSILE_DOOMSDAY_RUSTED = ENTITY_TYPES.register("missile_doomsday_rusted", () -> EntityType.Builder.of(MissileDoomsdayRusted::new, MobCategory.MISC).sized(1.5F, 1.5F).setTrackingRange(500).build("missile_doomsday_rusted"));

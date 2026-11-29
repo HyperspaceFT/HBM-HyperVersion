@@ -2164,13 +2164,13 @@ public class Goal31AGameTests {
         helper.succeed();
     }
 
-    // CraftingManager.java:225: x16 "RSR", "I I", "RSR" with R = rope (plant_item ROPE), S = iron plate, I = iron ingot
+    // CraftingManager.java:225: x16 "RSR", "I I", "RSR" with R = rope (plant_item_rope), S = iron plate, I = iron ingot
     @GameTest(template = TEMPLATE, batch = "hbm31a_recipe_wand_rope", timeoutTicks = 100)
     public static void recipe_wand_rope(GameTestHelper helper) {
         guard(() -> {
             Item w = NtmItems.CONVEYOR_WAND.get();
             ShapedRecipe r = loadShaped(helper, "conveyor_wand_rope", 3, 3, w, 0, 16, "CraftingManager.java:225");
-            ItemStack rope = s(NtmItems.PLANT_ITEM.get()), plate = s(NtmItems.PLATE_IRON.get()), i = s(Items.IRON_INGOT);
+            ItemStack rope = s(NtmItems.PLANT_ITEM_ROPE.get()), plate = s(NtmItems.PLATE_IRON.get()), i = s(Items.IRON_INGOT);
             fullGrid(helper, "conveyor_wand_rope", r, 3, 3, w, 0, 16, "CraftingManager.java:225", rope, plate, rope, i, null, i, rope, plate, rope);
         }).run();
         passed("recipe_wand_rope").run();

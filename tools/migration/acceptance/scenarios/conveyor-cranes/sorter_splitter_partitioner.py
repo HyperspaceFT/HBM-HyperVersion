@@ -163,6 +163,21 @@ def splitter_cells(ctx, x, z):
     return {tuple(int(c) for c in b['pos']): b['props'] for b in d['blocks'] if b['block'] == 'hbmsntm:crane_splitter'}
 
 
+def route_down(rx, tracked, loose):
+    """The raised sorter at (rx, Y + 3, 20) with its one fed iron: the drops below it (tracked entities by first position) and
+    whether they are the routing of that iron alone. A drop that rolled onto the raised feed belt (the sorter's height) is carried
+    back in and dropped again, so each drop but the last must have ended on that belt, and exactly the one iron is left."""
+    below = sorted((e for e in tracked if abs(e['first'][0] - (rx + 0.5)) <= 0.6 and abs(e['first'][2] - 20.5) <= 0.6
+                    and e['first'][1] < Y + 3), key=lambda e: e['id'])
+
+    def on_feed(p):
+        return abs(p[0] - (rx + 0.5)) <= 0.5 and 19 <= p[2] < 20 and p[1] >= Y + 3
+
+    redrops = all(on_feed(e['last']) for e in below[:-1])
+    iron = sum(1 for i, _ in loose if i == 'minecraft:iron_ingot')
+    return len(below) >= 1 and redrops and iron == 1, below
+
+
 def sorter(ctx, t):
     rx = 400
     ctx.step('cmd', command='setblock %d %d 0 hbmsntm:crane_router' % (rx, Y + 2))
@@ -267,13 +282,17 @@ def sorter(ctx, t):
     ctx.check('conveyor-cranes.sorter-route', sides == dict(east={'minecraft:iron_ingot': 4}, west={'minecraft:cobblestone': 4}, south={}),
               'items in the chest at the end of each side %s' % sides)
     # an item spawned inside a block is pushed out by vanilla physics, so the drop point shows as "near"
-    loose = [(e['item'], [round(c, 2) for c in e['pos']]) for e in drops(ctx, [rx - 6, Y - 1, 15], [rx + 6, Y + 4, 30])]
+    # a moving item still riding a feed belt (z 19 raised, z 25) has not left the line, so it is not where an item "lies"
+    loose = [(e['item'], [round(c, 2) for c in e['pos']]) for e in drops_or_belt(ctx, [rx - 6, Y - 1, 15], [rx + 6, Y + 4, 30])
+             if not (e['type'] == 'hbmsntm:moving_item' and int(e['pos'][0] // 1) == rx
+                     and (int(e['pos'][2] // 1), int(e['pos'][1] // 1)) in ((19, Y + 3), (25, Y)))]
     # a spawned item entity also gets a small random push (vanilla ItemEntity, as EntityItem in 1.7.10), so it may roll a few
     # blocks while falling or leaving the block
     # down side (CraneRouter.java:152, 0.55 below the centre): under the sorter, centred; no valid side (:130): the centre
-    below = [p for p in firsts if abs(p[0] - (rx + 0.5)) <= 0.6 and abs(p[2] - 20.5) <= 0.6 and p[1] < Y + 3]
-    ctx.check('conveyor-cranes.sorter-route-down', len(below) == 1 and any(i == 'minecraft:iron_ingot' for i, _ in loose),
-              'first positions of dropped items %s (raised sorter at %s, %d, 20); where they lie after 80 ticks %s' % (firsts, rx, Y + 3, loose))
+    ok_down, below = route_down(rx, tracked.get('entities', []), loose)
+    ctx.check('conveyor-cranes.sorter-route-down', ok_down,
+              'first positions of dropped items %s (raised sorter at %s, %d, 20); %d drops below it, last positions of all but the last %s; '
+              'where they lie after 80 ticks %s' % (firsts, rx, Y + 3, len(below), [e['last'] for e in below[:-1]], loose))
     near = [p for p in firsts if abs(p[0] - (rx + 0.5)) <= 0.6 and abs(p[2] - 26.5) <= 0.6 and Y <= p[1] <= Y + 1.2]
     ctx.check('conveyor-cranes.sorter-route-none', len(near) == 1 and any(i == 'minecraft:gold_ingot' for i, _ in loose),
               'first positions of dropped items %s (unset sorter at %s, %d, 26); where they lie after 80 ticks %s' % (firsts, rx, Y, loose))
@@ -405,6 +424,7 @@ def splitter(ctx, t):
     ctx.step('cmd', command='gamemode survival')
     ctx.step('cmd', command='item replace entity @s weapon.mainhand with minecraft:diamond_pickaxe')
     ctx.step('view', pos=[other[0] + 0.5, Y, other[2] + 2.5], look_at=[other[0] + 0.5, Y + 0.2, other[2] + 0.5], fly=False, hide_gui=True)
+    _lib.focused(ctx)  # a held attack mines only in the focused window (a lost focus ends the scenario, rows not run)
     ctx.step('attack', target=dict(pos=list(other), face='up', offset=[0, -0.6, 0]), any_hit=True, hold=40, after=10)
     left_cells = splitter_cells(ctx, sx, 0)
     got = total(drops_or_belt(ctx, [sx - 3, Y - 1, -3], [sx + 3, Y + 2, 3], 'hbmsntm:crane_splitter'))
@@ -450,6 +470,7 @@ def partitioner(ctx):
     ctx.step('cmd', command='item replace entity @s weapon.mainhand with minecraft:diamond_pickaxe')
     # a survival player picks up drops that fly within about a block of it: stand back and count the inventory too
     ctx.step('view', pos=[px + 3.5, Y, 0.5], look_at=[px + 0.5, Y + 0.3, 0.5], fly=False, hide_gui=True)
+    _lib.focused(ctx)  # a held attack mines only in the focused window (a lost focus ends the scenario, rows not run)
     ctx.step('attack', target=dict(pos=[px, Y, 0], face='east'), any_hit=True, hold=40, after=10)
     got = total(drops(ctx, [px - 3, Y - 1, -3], [px + 4, Y + 2, 3]))
     picked = total([s for s in ctx.step('inv').get('slots', []) if s['item'] != 'minecraft:diamond_pickaxe'])
@@ -490,9 +511,10 @@ def partitioner_more(ctx, px):
     ctx.step('cmd', command='summon hbmsntm:moving_package %.1f %.2f %.1f {count:1,contents:[{slot:0b,id:"hbmsntm:scrap_oil",count:20}]}' % (x + 0.5, Y + 0.25, 35.5))
     ctx.step('wait', ticks=140)
     inside = counts(data(ctx, x, Y, 30, 'Items'), 'hbmsntm:scrap_oil')
-    loose = total(drops(ctx, [x - 2, Y - 1, 28], [x + 2, Y + 2, 36])).get('hbmsntm:scrap_oil', 0)
+    loose = total(drops_or_belt(ctx, [x - 2, Y - 1, 28], [x + 2, Y + 2, 36])).get('hbmsntm:scrap_oil', 0)
     pk = [e for e in entities(ctx, [x - 2, Y - 1, 28], [x + 2, Y + 2, 36]) if e['type'] == 'hbmsntm:moving_package']
-    # the refused package rides on to the belt's end against the input side and opens there: all 20 lie loose, no package left
+    # the refused package rides on to the belt's end against the input side and opens there: all 20 lie loose, no package left;
+    # the opened contents may land on the belt in front and ride on as moving items
     ctx.check('conveyor-cranes.partitioner-package', inside == 0 and loose == 20 and not pk,
               'oil scrap inside the partitioner %d; loose oil scrap %d; packages left %d' % (inside, loose, len(pk)))
     # other faces: inserter from the east, hopper above, hopper on the west side

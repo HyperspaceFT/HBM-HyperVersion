@@ -26,10 +26,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spent fuel pool drum table (original FuelPoolRecipes.java): one input item with an exact META cools down into one output stack
- * while it sits in a submerged waste drum. The default table holds the nine ZIRNOX waste rows (:27-35), hot waste (META 1) to cool
- * waste (META 0). The original plate, PWR and RBMK rows (:36-50) are not ported because NEO has none of those items yet. A custom
- * file replaces the whole table. Lookups match item and META and ignore the stack count and any other component.
+ * Spent fuel pool drum table (original FuelPoolRecipes.java at 9889c8e8f): one input item with an exact META cools down into one
+ * output stack while it sits in a submerged waste drum. The default table holds the nine ZIRNOX waste rows (:27-35), hot waste
+ * (META 1) to cool waste (META 0). The original PWR rows (:37) are not ported because NEO has no PWR fuel; its RBMK rows (:39-43)
+ * are not table rows here, the drum cools RBMK rods by heat (see FuelPoolRecipeHandler.getRodRecipes). A custom file replaces the
+ * whole table. Lookups match item and META and ignore the stack count and any other component.
  */
 public class FuelPoolRecipes extends SerializableRecipe {
     public static final int MAX_SYNC_RECIPES = 4096;

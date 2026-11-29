@@ -192,6 +192,11 @@ public interface IToolHarvestAbility extends IBaseAbility {
         }
 
         @Override
+        public boolean isAllowed() {
+            return NtmConfig.COMMON.ABILITY_FURNACE.get();
+        }
+
+        @Override
         public int sortOrder() {
             return SORT_ORDER_BASE + 3;
         }
@@ -224,6 +229,11 @@ public interface IToolHarvestAbility extends IBaseAbility {
         @Override
         public String getName() {
             return "tool.ability.shredder";
+        }
+
+        @Override
+        public boolean isAllowed() {
+            return NtmConfig.COMMON.ABILITY_SHREDDER.get();
         }
 
         @Override

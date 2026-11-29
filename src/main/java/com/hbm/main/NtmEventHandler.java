@@ -42,7 +42,7 @@ public class NtmEventHandler {
         if(!level.isClientSide) {
 
             if(NtmConfig.COMMON.ENABLE_MOTD.get()) {
-                player.sendSystemMessage(Component.translatable("message.hbmsntm.loaded", Component.translatable("message.hbmsntm.neo").withStyle(ChatFormatting.LIGHT_PURPLE), NuclearTechMod.VERSION));
+                player.sendSystemMessage(Component.translatable("message.hbmsntm.loaded", Component.translatable("message.hbmsntm.neo").withStyle(ChatFormatting.LIGHT_PURPLE), NuclearTechMod.version()));
             }
 
             if(NtmConfig.COMMON.ENABLE_DUCKS.get() && !HbmPlayerAttachments.getData(player).ducked) {

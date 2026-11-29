@@ -9,6 +9,7 @@ import com.hbm.entity.NtmEntityTypes;
 import com.hbm.entity.effect.BlackHole;
 import com.hbm.entity.effect.RagingVortex;
 import com.hbm.entity.effect.Vortex;
+import com.hbm.explosion.ExplosionChaos;
 import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.hazard.HazardRegistry;
 import com.hbm.hazard.HazardSystem;
@@ -24,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -96,7 +98,7 @@ public class DangerousDropItem extends Item {
             }
 
             if(stack.is(NtmItems.CELL_ANTIMATTER.get()) && NtmConfig.COMMON.DROP_CELL.get()) {
-                new ExplosionVNT(level, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), 5F).makeAmat().explode();
+                new ExplosionVNT(level, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), 3F).makeAmat().explode();
                 itemEntity.discard();
             }
 
@@ -151,6 +153,15 @@ public class DangerousDropItem extends Item {
                 ragingVortex.setPos(itemEntity.getX(), itemEntity.getY(), itemEntity.getZ());
                 ragingVortex.setSize(3.5F);
                 level.addFreshEntity(ragingVortex);
+                itemEntity.discard();
+            }
+
+            if(stack.is(NtmItems.CRYSTAL_XEN.get()) && NtmConfig.COMMON.DROP_CRYSTAL.get()) {
+                int x = Mth.floor(itemEntity.getX());
+                int y = Mth.floor(itemEntity.getY());
+                int z = Mth.floor(itemEntity.getZ());
+                ExplosionChaos.floater(level, x, y, z, 25, 75);
+                ExplosionChaos.move(level, x, y, z, 25, 0, 75, 0);
                 itemEntity.discard();
             }
         }

@@ -1,0 +1,6 @@
+[assembler]
+recipe_a
+recipe_b
+
+[crucible]
+CrucibleRecipes

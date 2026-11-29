@@ -362,7 +362,7 @@ public class PUREXGameTests {
             check(schrab != null && schrab.size() == 1 && schrab.get(0).getInternalName().equals("purex.schrabzirnox"), "autoswitch.schrab is " + schrab);
             check(set.autoSwitchGroups.size() == 2, "the PUREX table has " + set.autoSwitchGroups.size() + " groups, expected 2");
 
-            for(String deferred : List.of("purex.flashgold", "purex.flashlead", "purex.pilepu239", "purex.platemox", "purex.pwrmeu", "purex.thoriumsalt", "purex.watzschrab",
+            for(String deferred : List.of("purex.flashgold", "purex.flashlead", "purex.pilepu239", "purex.pwrmeu", "purex.thoriumsalt", "purex.watzschrab",
                     "purex.watznaqadah", "purex.icf", "purex.vitliquid", "purex.schrabpwr", "purex.schrabmen")) {
                 check(!set.recipeNameMap.containsKey(deferred), "the deferred row " + deferred + " is registered");
             }

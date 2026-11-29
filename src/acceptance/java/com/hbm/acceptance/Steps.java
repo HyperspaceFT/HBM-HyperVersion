@@ -3,13 +3,17 @@ package com.hbm.acceptance;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.hbm.acceptance.mixin.KeyboardHandlerInvoker;
 import com.hbm.acceptance.mixin.MouseHandlerInvoker;
+import com.hbm.acceptance.mixin.RBMKAutoloaderAccessor;
+import com.hbm.blockentity.machine.rbmk.RBMKAutoloaderBlockEntity;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
@@ -82,6 +86,7 @@ final class Steps {
             case "use" -> new Press(spec, true);
             case "attack" -> new Press(spec, false);
             case "key" -> new Key(spec);
+            case "type" -> new Type(spec);
             case "mouse" -> new Mouse(spec);
             case "mod" -> new Mod(spec);
             case "click" -> new Click(spec, false);
@@ -817,6 +822,49 @@ final class Steps {
     }
 
     /**
+     * Characters into the open screen through KeyboardHandler.charTyped (the GLFW char callback's body: ScreenEvent.CharacterTyped,
+     * then the screen's charTyped, which hands them to its focused text field), every code point of {@code text} in one tick as a
+     * fast typist would. Keys such as backspace or enter go through the key step. Fails without a screen, since charTyped then
+     * drops the characters. Reports the screen's focused child and, when that is an EditBox, its value afterwards (a screen that
+     * routes characters to a field of its own, not a child, reports no value).
+     */
+    static final class Type extends Step {
+        Type(JsonObject spec) {
+            super(spec, 20 * 30);
+        }
+
+        @Override
+        void start(Executor ex) {
+            Minecraft mc = ex.mc;
+            String text = str("text", "");
+            if (text.isEmpty()) {
+                fail("type needs text");
+                return;
+            }
+            Screen screen = mc.screen;
+            if (screen == null || mc.getOverlay() != null) {
+                fail(screen == null ? "no screen open" : "an overlay is shown");
+                return;
+            }
+            path = "input:KeyboardHandler.charTyped";
+            result.addProperty("screen", screen.getClass().getName());
+            long window = mc.getWindow().getWindow();
+            int[] codePoints = text.codePoints().toArray();
+            for (int c : codePoints) ((KeyboardHandlerInvoker) mc.keyboardHandler).hbmaccept$charTyped(window, c, Modifiers.bits());
+            result.addProperty("typed", codePoints.length);
+            GuiEventListener focused = screen.getFocused();
+            result.addProperty("focused", focused == null ? null : focused.getClass().getName());
+            if (focused instanceof EditBox box) result.addProperty("value", box.getValue());
+            if (mc.screen != screen) result.addProperty("screen_after", mc.screen == null ? null : mc.screen.getClass().getName());
+        }
+
+        @Override
+        void tick(Executor ex) {
+            if (ticks >= integer("after", 1)) ok();
+        }
+    }
+
+    /**
      * A mouse button through MouseHandler.onPress, optionally after moving the cursor to GUI coordinates {@code at}
      * through MouseHandler.onMove. In a world this is the binding's input path (KeyMapping.set/click); on a screen it is
      * ScreenEvent.MouseButtonPressed plus the screen's mouseClicked.
@@ -1063,8 +1111,9 @@ final class Steps {
 
     /**
      * Client-side state in a box: block states, block entity data (saveWithoutMetadata), with {@code faces} the sprite of
-     * every baked quad per face, and with {@code entities} the entities in the box. Positions in chunks the client has not
-     * loaded fail the step (unless {@code allow_unloaded}): an unloaded chunk reads as air.
+     * every baked quad per face, and with {@code entities} the entities in the box. With {@code client_fields} a block entity
+     * of a type in {@link #clientFields} also gets the client-only fields its save data does not hold. Positions in chunks the
+     * client has not loaded fail the step (unless {@code allow_unloaded}): an unloaded chunk reads as air.
      */
     static final class Dump extends Step {
         Dump(JsonObject spec) {
@@ -1100,6 +1149,10 @@ final class Steps {
                 o.add("pos", arr(p.getX(), p.getY(), p.getZ()));
                 BlockEntity be = mc.level.getBlockEntity(p);
                 if (be != null) o.addProperty("nbt", be.saveWithoutMetadata(mc.level.registryAccess()).toString());
+                if (be != null && bool("client_fields", false)) {
+                    JsonObject fields = clientFields(be);
+                    if (fields != null) o.add("client_fields", fields);
+                }
                 if (be != null && bool("render_box", false) && mc.getBlockEntityRenderDispatcher().getRenderer(be) != null) {
                     // the box the level renderer culls the block entity renderer by (NeoForge BlockEntityRenderer.getRenderBoundingBox)
                     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -1141,6 +1194,22 @@ final class Steps {
                 result.addProperty("hide_gui", mc.options.hideGui);
             }
             ok();
+        }
+
+        /**
+         * The client-only fields of the block entity types that have some, or null. RBMK autoloader: the client never updates
+         * its saved {@code piston}; deserialize puts the server's value into {@code syncPiston}, and the client tick moves
+         * {@code renderPiston} (what the renderer draws) onto it over two ticks.
+         */
+        static JsonObject clientFields(BlockEntity be) {
+            if (be instanceof RBMKAutoloaderBlockEntity loader) {
+                JsonObject o = new JsonObject();
+                o.addProperty("syncPiston", ((RBMKAutoloaderAccessor) loader).hbmaccept$syncPiston());
+                o.addProperty("renderPiston", loader.renderPiston);
+                o.addProperty("lastPiston", loader.lastPiston);
+                return o;
+            }
+            return null;
         }
 
         /** Per face direction: the sprites of the quads that face it, with their corner UVs relative to the sprite. */

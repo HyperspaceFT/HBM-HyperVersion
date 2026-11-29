@@ -19,6 +19,12 @@ start  backs up the files under <root>/run that a run changes (server.properties
        127.0.0.1:<port>" (anything else: it stops the server and restores run/). That Gradle-output log is the
        server's evidence: any other run in the same run/ (a capture's runClient, a GameTest server) rotates
        run/logs/latest.log away from the running server.
+       Meteors are off: after the backup, run/config/hbmsntm-common.toml gets enableMeteorStrikes and enableMeteorShowers
+       ([explosion]) = false (a file without those lines is refused before anything changes; a missing file gets only the
+       two switches, NeoForge completes it while loading), and after "Done" the file must still hold false or the server is
+       stopped and run/ restored; the session records it under "meteors", and `stop` restores the file with the rest of
+       run/config. --allow-meteors leaves the file as it is (recorded as allowed), for example for an old release whose
+       config lacks the lines.
 stop   sends `stop` over RCON (Gradle does not pass stdin to runServer, and TERM ends it with exit 143 and BUILD
        FAILED), waits for Gradle to finish, keeps a copy of run/logs/latest.log, then restores every backed-up file
        byte for byte, removes files that were absent at backup time and new files under config/ and defaultconfigs/,
@@ -27,7 +33,8 @@ stop   sends `stop` over RCON (Gradle does not pass stdin to runServer, and TERM
        and banned-*.json or whitelist.json when absent) are not restored; `start` refuses while any run of the checkout
        (client, server, GameTest, data) is using run/.
 restart stops the server over RCON and starts it again on the same world without restoring run/ in between: edit
-       run/config files during a session, then restart, and the final stop still restores the start state.
+       run/config files during a session, then restart, and the final stop still restores the start state. Unless the
+       session allowed meteors, the switches are read again after the restart (an edit that turned them on stops it).
 restore repeats the restore of the last session (after a crash of this tool, or when a restore reported mismatches).
 delete-world removes <root>/run/accept-<tag> only when this tool created it (worlds.json) and no server runs.
 start --from-world DIR copies an existing world (for example build/migration/accept/old-world) in as the
@@ -246,6 +253,9 @@ def cmd_start(args):
     for port in (args.port, args.rcon_port):
         if not common.port_free(port):
             raise SystemExit('Port %d on 127.0.0.1 is in use.' % port)
+    config = run / 'config' / common.COMMON_CONFIG
+    if not args.allow_meteors:
+        common.check_meteor_lines(config)       # before anything under run/ changes
 
     source_world = None
     if args.from_world:
@@ -287,13 +297,40 @@ def cmd_start(args):
         'enable-rcon': 'true', 'rcon.port': str(args.rcon_port), 'rcon.password': password,
         'broadcast-rcon-to-ops': 'false', 'broadcast-console-to-ops': 'false'})
     common.write_json(run / 'ops.json', ops_entries(args.op))
+    if args.allow_meteors:
+        session['meteors'] = dict(path=common.rel(config), allowed=True, before=common.read_meteors(config))
+    else:
+        session['meteors'] = dict(common.write_meteors_off(config), allowed=False)
 
     session['status'] = 'starting'
     common.write_json(common.SESSION, session)
     launch(session, stamp)
     print('started: tag=%s pid=%d log=%s backup=%s (%d paths)' % (args.tag, session['pid'], common.rel(session['log']),
                                                                  common.rel(backup_dir), len(manifest)))
-    return wait_ready(session, args.timeout)
+    code = wait_ready(session, args.timeout)
+    return code if code != 0 else check_meteors(session)
+
+
+def check_meteors(session):
+    """After "Done" (NeoForge has read the common config, and rewritten it if it was incomplete): records the switches as the
+    file now holds them; unless the session allowed meteors they must be false, otherwise the server is stopped and run/
+    restored. A file that cannot be read is no state to accept: it stops and restores like switches that are not false."""
+    meteors = session.setdefault('meteors', {})
+    try:
+        meteors['after_start'] = common.read_meteors(Path(session['run']) / 'config' / common.COMMON_CONFIG)
+    except (Exception, SystemExit) as e:
+        meteors['after_start'] = None
+        meteors['after_start_error'] = str(e)
+    common.write_json(common.SESSION, session)
+    if meteors['after_start'] is not None and (meteors.get('allowed') or common.meteors_off(meteors['after_start'])):
+        print('meteors: %s' % ('allowed (%s)' % meteors['after_start'] if meteors.get('allowed') else 'off'))
+        return 0
+    if meteors['after_start'] is None:
+        print('meteor switches after the start cannot be read (%s); stopping and restoring.' % meteors['after_start_error'])
+    else:
+        print('meteor switches after the start %s, not false; stopping and restoring.' % meteors['after_start'])
+    stop_and_restore(session, force=True, timeout=300)
+    return 1
 
 
 def launch(session, stamp):
@@ -461,7 +498,8 @@ def cmd_restart(args):
             raise SystemExit('Port %d is still in use; session kept, run `server.py restore`.' % port)
     launch(session, common.now_tag())
     print('restarted: tag=%s pid=%d log=%s' % (session['tag'], session['pid'], common.rel(session['log'])))
-    return wait_ready(session, args.timeout)
+    code = wait_ready(session, args.timeout)
+    return code if code != 0 else check_meteors(session)
 
 
 def cmd_restore(args):
@@ -528,6 +566,8 @@ def main(argv=None):
                    help='normal for world-generation checks (structures on); flat otherwise')
     p.add_argument('--java-argv', help='JSON file with the JVM command line to run instead of build.sh runServer '
                                        '(oldworld.py prepare-jar); --root is then the game root')
+    p.add_argument('--allow-meteors', action='store_true',
+                   help='leave run/config/hbmsntm-common.toml as it is (meteors as configured) instead of switching them off')
     p.set_defaults(func=cmd_start)
     p = sub.add_parser('stop')
     p.add_argument('--force', action='store_true')

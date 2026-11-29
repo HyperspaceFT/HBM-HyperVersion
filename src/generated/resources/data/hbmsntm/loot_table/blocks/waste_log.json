@@ -39,6 +39,11 @@
                       "condition": "minecraft:random_chance"
                     }
                   ],
+                  "functions": [
+                    {
+                      "function": "minecraft:explosion_decay"
+                    }
+                  ],
                   "name": "hbmsntm:burnt_bark"
                 },
                 {
@@ -52,6 +57,9 @@
                         "min": 2.0
                       },
                       "function": "minecraft:set_count"
+                    },
+                    {
+                      "function": "minecraft:explosion_decay"
                     }
                   ],
                   "name": "minecraft:charcoal"

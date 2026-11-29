@@ -139,9 +139,9 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_balefire_egg", has(NtmItems.EGG_BALEFIRE.get()))
                 .save(recipeOutput);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.STRING, 3)
-                .requires(NtmBlocks.PLANT_FLOWER.get())
-                .unlockedBy("has_plant_flower", has(NtmBlocks.PLANT_FLOWER.get()))
-                .save(recipeOutput);
+                .requires(NtmBlocks.PLANT_HEMP.get())
+                .unlockedBy("has_plant_hemp", has(NtmBlocks.PLANT_HEMP.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "string_from_plant_hemp"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.FOUNDRY_MOLD.get(), 1)
                 .pattern("B B")
                 .pattern("BSB")
@@ -414,13 +414,6 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.INGOT_BIORUBBER.get())
                 .unlockedBy("has_ingot_biorubber", has(NtmItems.INGOT_BIORUBBER.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "plate_polymer_from_biorubber"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.PIPES_STEEL.get(), 1)
-                .pattern(" A ")
-                .pattern(" A ")
-                .pattern(" A ")
-                .define('A', NtmBlocks.BLOCK_STEEL.get())
-                .unlockedBy("has_ingot_steel", has(NtmItems.INGOT_STEEL.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "1"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.CIRCUIT_TANTALIUM_CAPACITOR.get(), 1)
                 .pattern(" A ")
                 .pattern(" B ")
@@ -429,7 +422,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', NtmItems.NUGGET_TANTALIUM.get())
                 .define('C', NtmItems.WIRE_COPPER.get())
                 .unlockedBy("has_nugget_tantalium", has(NtmItems.NUGGET_TANTALIUM.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "2"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "circuit_tantalium_capacitor_from_wire_copper"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.CIRCUIT_TANTALIUM_CAPACITOR.get(), 1)
                 .pattern(" A ")
                 .pattern(" B ")
@@ -438,7 +431,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', NtmItems.NUGGET_TANTALIUM.get())
                 .define('C', NtmItems.WIRE_ALUMINIUM.get())
                 .unlockedBy("has_nugget_tantalium", has(NtmItems.NUGGET_TANTALIUM.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "3"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "circuit_tantalium_capacitor_from_wire_aluminium"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.CIRCUIT_CONTROL_UNIT_CASING.get(), 1)
                 .pattern("AAA")
                 .pattern("BCC")
@@ -447,7 +440,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', NtmItems.CRT_DISPLAY.get())
                 .define('C', NtmItems.CIRCUIT_PRINTED_BOARD.get())
                 .unlockedBy("has_crt_display", has(NtmItems.CRT_DISPLAY.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "4"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "circuit_control_unit_casing_from_ingot_polymer"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.CIRCUIT_CONTROL_UNIT_CASING.get(), 1)
                 .pattern("AAA")
                 .pattern("BCC")
@@ -456,7 +449,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', NtmItems.CRT_DISPLAY.get())
                 .define('C', NtmItems.CIRCUIT_PRINTED_BOARD.get())
                 .unlockedBy("has_crt_display", has(NtmItems.CRT_DISPLAY.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "5"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "circuit_control_unit_casing_from_ingot_bakelite"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.CRT_DISPLAY.get(), 4)
                 .pattern(" C ")
                 .pattern("ADA")
@@ -466,7 +459,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('C', NtmItems.POWDER_ALUMINIUM.get())
                 .define('D', Items.GLASS_PANE)
                 .unlockedBy("has_vacuum_tube", has(NtmItems.CIRCUIT_VACUUM_TUBE.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "6"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "crt_display"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.CELL_EMPTY.get(), 6)
                 .pattern(" A ")
                 .pattern("D D")
@@ -474,7 +467,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_STEEL.get())
                 .define('D', Items.GLASS_PANE)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "7"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "cell_empty"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.MACHINE_WOOD_BURNER.get(), 1)
                 .pattern("AAA")
                 .pattern("BDB")
@@ -484,7 +477,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('C', Items.IRON_INGOT)
                 .define('D', Items.FURNACE)
                 .unlockedBy("has_copper_coil", has(NtmItems.COIL_COPPER.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "8"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "machine_wood_burner"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.GEAR_LARGE.get(), 1)
                 .pattern("III")
                 .pattern("ICI")
@@ -880,6 +873,22 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .requires(Tags.Items.SANDS)
                 .unlockedBy("has_powder_borax", has(NtmItems.POWDER_BORAX.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "powder_flux_from_borax"));
+        // Original PowderRecipes.java:75-76: calcium or any ash with red phosphorus, niter and sulfur. ANY_ASH also has fly ash and
+        // soot, which NEO does not have, so the ash row takes the three NEO ashes.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.POWDER_FERTILIZER.get(), 4)
+                .requires(NtmItems.POWDER_CALCIUM.get())
+                .requires(NtmItems.POWDER_FIRE.get())
+                .requires(NtmItems.NITER.get())
+                .requires(NtmItems.SULFUR.get())
+                .unlockedBy("has_powder_calcium", has(NtmItems.POWDER_CALCIUM.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "powder_fertilizer_from_calcium"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.POWDER_FERTILIZER.get(), 4)
+                .requires(Ingredient.of(NtmItems.POWDER_ASH_WOOD.get(), NtmItems.POWDER_ASH_COAL.get(), NtmItems.POWDER_ASH_MISC.get()))
+                .requires(NtmItems.POWDER_FIRE.get())
+                .requires(NtmItems.NITER.get())
+                .requires(NtmItems.SULFUR.get())
+                .unlockedBy("has_powder_fire", has(NtmItems.POWDER_FIRE.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "powder_fertilizer_from_ash"));
         // Original CraftingManager.java:687-688 (BlockNTMSand BORON and LEAD) and SmeltingRecipes.java:132-133 (the lead and boron glass).
         ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, NtmBlocks.SAND_BORON.get(), 8)
                 .requires(Ingredient.of(Tags.Items.SANDS), 8)
@@ -1220,6 +1229,15 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .requires(NtmItems.BILLET_AM_MIX.get())
                 .unlockedBy("has_billet_zirconium", has(NtmItems.BILLET_ZIRCONIUM.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_zfb_am_mix_from_billets"));
+        // Original ToolRecipes.java:119; ANY_PLASTIC.ingot() is the ntm:ingots_plastic tag, STEEL.plate() c:plates/steel.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, NtmItems.DEFUSER.get(), 1)
+                .pattern(" PS")
+                .pattern("P P")
+                .pattern(" P ")
+                .define('P', ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "ingots_plastic")))
+                .define('S', NtmTags.Items.PLATES_STEEL)
+                .unlockedBy("has_steel_plate", has(NtmTags.Items.PLATES_STEEL))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "defuser"));
         // Screwdrivers, original ToolRecipes.java:139-140; ANY_PLASTIC.ingot() is the ntm:ingots_plastic tag (polymer and bakelite).
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, NtmItems.SCREWDRIVER.get(), 1)
                 .pattern("  I")
@@ -1532,10 +1550,10 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .pattern("RSR")
                 .pattern("I I")
                 .pattern("RSR")
-                .define('R', NtmItems.PLANT_ITEM.get())
+                .define('R', NtmItems.PLANT_ITEM_ROPE.get())
                 .define('S', NtmItems.PLATE_IRON.get())
                 .define('I', Tags.Items.INGOTS_IRON)
-                .unlockedBy("has_plant_item", has(NtmItems.PLANT_ITEM.get()))
+                .unlockedBy("has_plant_item_rope", has(NtmItems.PLANT_ITEM_ROPE.get()))
                 .save(recipeOutput, NuclearTechMod.withDefaultNamespace("conveyor_wand_rope"));
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, MetaHelper.newStack(NtmItems.CONVEYOR_WAND.get(), 64, ConveyorWandItem.ConveyorType.REGULAR.ordinal()))
                 .pattern("LLL")
@@ -1773,7 +1791,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_POLYMER.get())
                 .define('B', NtmItems.COIL_COPPER.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "9"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "machine_battery_socket_from_plate_polymer"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.MACHINE_BATTERY_SOCKET.get(), 1)
                 .pattern("   ")
                 .pattern("ABA")
@@ -1781,7 +1799,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_STEEL.get())
                 .define('B', NtmItems.INGOT_RED_COPPER.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "10"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "machine_battery_socket_from_plate_steel"));
         // Upstream starter packs; REDSTONE.block() and CU.block() were ore dictionary storage blocks.
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BATTERY_PACK.get(), 1, BatteryPackItem.BatteryPackType.BATTERY_REDSTONE.ordinal()))
                 .pattern("IRI")
@@ -1809,63 +1827,63 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .pattern(" A ")
                 .define('A', NtmItems.INGOT_STARMETAL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "11"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "ring_starmetal"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.INGOT_COPPER.get(), 1)
                 .pattern("AAA")
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', NtmItems.WIRE_COPPER.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "12"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "ingot_copper_from_wire_copper"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.INGOT_GRAPHITE.get(), 1)
                 .pattern("AAA")
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', NtmItems.WIRE_CARBON.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "13"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "ingot_graphite_from_wire_carbon"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Items.GOLD_INGOT, 1)
                 .pattern("AAA")
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', NtmItems.WIRE_GOLD.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "14"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "gold_ingot_from_wire_gold"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.INGOT_SCHRABIDIUM.get(), 1)
                 .pattern("AAA")
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', NtmItems.WIRE_SCHRABIDIUM.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "15"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "ingot_schrabidium_from_wire_schrabidium"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.INGOT_TUNGSTEN.get(), 1)
                 .pattern("AAA")
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', NtmItems.WIRE_TUNGSTEN.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "16"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "ingot_tungsten_from_wire_tungsten"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.INGOT_ALUMINIUM.get(), 1)
                 .pattern("AAA")
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', NtmItems.WIRE_ALUMINIUM.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "17"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "ingot_aluminium_from_wire_aluminium"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.INGOT_RED_COPPER.get(), 1)
                 .pattern("AAA")
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', NtmItems.WIRE_RED_COPPER.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "18"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "ingot_red_copper_from_wire_red_copper"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.INGOT_MAGNETIZED_TUNGSTEN.get(), 1)
                 .pattern("AAA")
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', NtmItems.WIRE_MAGNETIZED_TUNGSTEN.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "19"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "ingot_magnetized_tungsten_from_wire_magnetized_tungsten"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_MAGNETIZED_TUNGSTEN.get(), 1)
                 .pattern("AAA")
                 .pattern("ABA")
@@ -1873,7 +1891,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.WIRE_MAGNETIZED_TUNGSTEN.get())
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "20"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_magnetized_tungsten_from_ingot_steel"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_MAGNETIZED_TUNGSTEN.get(), 1)
                 .pattern("AAA")
                 .pattern("ABA")
@@ -1881,7 +1899,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.WIRE_MAGNETIZED_TUNGSTEN.get())
                 .define('B', Items.IRON_INGOT)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "21"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_magnetized_tungsten_from_iron_ingot"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_COPPER.get(), 1)
                 .pattern("AAA")
@@ -1890,7 +1908,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.WIRE_RED_COPPER.get())
                 .define('B', Items.IRON_INGOT)
                 .unlockedBy("has_red_copper_wire", has(NtmItems.WIRE_RED_COPPER.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "22"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_copper_from_iron_ingot"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_COPPER.get(), 1)
                 .pattern("AAA")
@@ -1899,7 +1917,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.WIRE_RED_COPPER.get())
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_red_copper_wire", has(NtmItems.WIRE_RED_COPPER.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "23"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_copper_from_ingot_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_GOLD.get(), 1)
                 .pattern("AAA")
@@ -1908,7 +1926,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.WIRE_GOLD.get())
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "24"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_gold_from_ingot_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_GOLD.get(), 1)
                 .pattern("AAA")
@@ -1917,7 +1935,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.WIRE_GOLD.get())
                 .define('B', Items.IRON_INGOT)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "25"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_gold_from_iron_ingot"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_GOLD_RING.get(), 2)
                 .pattern(" A ")
@@ -1926,7 +1944,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.COIL_GOLD.get())
                 .define('B', NtmItems.PLATE_IRON.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "26"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_gold_ring_from_plate_iron"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_GOLD_RING.get(), 2)
                 .pattern(" A ")
@@ -1935,7 +1953,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.COIL_GOLD.get())
                 .define('B', NtmItems.PLATE_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "27"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_gold_ring_from_plate_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_COPPER_RING.get(), 2)
                 .pattern(" A ")
@@ -1944,7 +1962,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.COIL_COPPER.get())
                 .define('B', NtmItems.PLATE_STEEL.get())
                 .unlockedBy("has_copper_coil", has(NtmItems.COIL_COPPER.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "28"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_copper_ring_from_plate_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_COPPER_RING.get(), 2)
                 .pattern(" A ")
@@ -1953,7 +1971,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.COIL_COPPER.get())
                 .define('B', NtmItems.PLATE_IRON.get())
                 .unlockedBy("has_copper_coil", has(NtmItems.COIL_COPPER.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "29"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_copper_ring_from_plate_iron"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_TUNGSTEN.get(), 1)
                 .pattern("AAA")
@@ -1962,7 +1980,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.WIRE_TUNGSTEN.get())
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "30"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_tungsten_from_ingot_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.COIL_TUNGSTEN.get(), 1)
                 .pattern("AAA")
@@ -1971,7 +1989,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.WIRE_TUNGSTEN.get())
                 .define('B', Items.IRON_INGOT)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "31"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "coil_tungsten_from_iron_ingot"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.TANK_STEEL.get(), 2)
                 .pattern("ABA")
@@ -1980,7 +1998,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_STEEL.get())
                 .define('B', NtmItems.PLATE_TITANIUM.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "32"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "tank_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.CATALYST_CLAY.get(), 1)
                 .pattern("   ")
@@ -1989,7 +2007,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.POWDER_IRON.get())
                 .define('B', Items.CLAY)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "33"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "catalyst_clay"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.DEUTERIUM_FILTER.get(), 1)
                 .pattern("ABA")
@@ -1999,7 +2017,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', NtmItems.SULFUR.get())
                 .define('C', NtmItems.CATALYST_CLAY.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "34"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "deuterium_filter_from_ingot_tcalloy"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.DEUTERIUM_FILTER.get(), 1)
                 .pattern("ABA")
@@ -2009,7 +2027,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', NtmItems.SULFUR.get())
                 .define('C', NtmItems.CATALYST_CLAY.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "35"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "deuterium_filter_from_ingot_cdalloy"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.FINS_FLAT.get(), 1)
                 .pattern("BA ")
@@ -2018,7 +2036,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_STEEL.get())
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "36"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "fins_flat"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.FINS_SMALL_STEEL.get(), 1)
                 .pattern(" AA")
@@ -2027,7 +2045,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_STEEL.get())
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "37"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "fins_small_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.FINS_BIG_STEEL.get(), 1)
                 .pattern(" AB")
@@ -2036,7 +2054,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_STEEL.get())
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "38"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "fins_big_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.FINS_TRI_STEEL.get(), 1)
                 .pattern(" AB")
@@ -2046,7 +2064,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .define('C', NtmBlocks.BLOCK_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "39"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "fins_tri_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.FINS_QUAD_TITANIUM.get(), 1)
                 .pattern(" AA")
@@ -2055,7 +2073,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_TITANIUM.get())
                 .define('B', NtmItems.INGOT_TITANIUM.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "40"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "fins_quad_titanium"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.SPHERE_STEEL.get(), 1)
                 .pattern("ABA")
@@ -2064,7 +2082,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_STEEL.get())
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "41"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "sphere_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.PEDESTAL_STEEL.get(), 1)
                 .pattern("A A")
@@ -2073,7 +2091,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_STEEL.get())
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "42"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "pedestal_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.BLADE_TITANIUM.get(), 2)
                 .pattern("BA ")
@@ -2082,7 +2100,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_TITANIUM.get())
                 .define('B', NtmItems.INGOT_TITANIUM.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "43"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "blade_titanium"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.TURBINE_TITANIUM.get(), 1)
                 .pattern("AAA")
@@ -2091,7 +2109,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.BLADE_TITANIUM.get())
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "44"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "turbine_titanium"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.TURBINE_TUNGSTEN.get(), 1)
                 .pattern("AAA")
@@ -2100,7 +2118,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.BLADE_TUNGSTEN.get())
                 .define('B', NtmItems.INGOT_DURA_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "45"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "turbine_tungsten"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.FLYWHEEL_BERYLLIUM.get(), 1)
                 .pattern("ABA")
@@ -2110,7 +2128,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', NtmBlocks.BLOCK_BERYLLIUM.get())
                 .define('C', NtmItems.PIPE_DURA_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "46"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "flywheel_beryllium"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.BLADES_STEEL.get(), 1)
                 .pattern(" A ")
@@ -2119,7 +2137,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_STEEL.get())
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "47"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "blades_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.BLADES_STEEL.get(), 1)
                 .pattern("PBP")
@@ -2135,7 +2153,15 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_TITANIUM.get())
                 .define('B', NtmItems.INGOT_TITANIUM.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "48"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "blades_titanium"));
+
+        // Original CraftingManager.java:339: two titanium plates repair worn titanium blades
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.BLADES_TITANIUM.get(), 1)
+                .pattern("PBP")
+                .define('P', NtmItems.PLATE_TITANIUM.get())
+                .define('B', NtmItems.BLADES_TITANIUM.get())
+                .unlockedBy("has_blades_titanium", has(NtmItems.BLADES_TITANIUM.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "blades_titanium_repaired"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.BLADES_DESH.get(), 1)
                 .pattern(" A ")
@@ -2144,7 +2170,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_DESH.get())
                 .define('B', NtmItems.BLADES_TITANIUM.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "49"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "blades_desh"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.DUCTTAPE.get(), 4)
                 .pattern(" C ")
@@ -2154,21 +2180,21 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', Items.PAPER)
                 .define('C', Items.STRING)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "50"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "ducttape"));
 
         // Original CraftingManager.java:202: shapeless, three string make one rope.
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.PLANT_ITEM.get(), 1)
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.PLANT_ITEM_ROPE.get(), 1)
                 .requires(Items.STRING, 3)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "52"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "plant_item_rope_from_string"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.PLANT_ITEM.get(), 4)
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.PLANT_ITEM_ROPE.get(), 4)
                 .pattern(" A ")
                 .pattern(" A ")
                 .pattern(" A ")
-                .define('A', NtmBlocks.PLANT_FLOWER.get())
+                .define('A', NtmBlocks.PLANT_HEMP.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "53"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "plant_item_rope_from_plant_hemp"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmBlocks.BARBED_WIRE.asItem(), 16, BarbedWireBlock.BarbedWireType.STANDARD.ordinal()))
                 .pattern("ABA")
@@ -2177,7 +2203,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.WIRE_STEEL.get())
                 .define('B', Items.IRON_INGOT)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "54"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "barbed_wire"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmBlocks.BARBED_WIRE.asItem(), 8, BarbedWireBlock.BarbedWireType.FIRE.ordinal()))
                 .pattern("AAA")
@@ -2186,7 +2212,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', DataComponentIngredient.of(false, NtmDataComponents.META, BarbedWireBlock.BarbedWireType.STANDARD.ordinal(), NtmBlocks.BARBED_WIRE.asItem()))
                 .define('B', NtmItems.POWDER_FIRE)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "55"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "barbed_wire_fire_from_powder_fire"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmBlocks.BARBED_WIRE.asItem(), 8, BarbedWireBlock.BarbedWireType.POISON.ordinal()))
                 .pattern("AAA")
@@ -2195,7 +2221,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', DataComponentIngredient.of(false, NtmDataComponents.META, BarbedWireBlock.BarbedWireType.STANDARD.ordinal(), NtmBlocks.BARBED_WIRE.asItem()))
                 .define('B', NtmItems.POWDER_POISON)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "56"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "barbed_wire_poison"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmBlocks.BARBED_WIRE.asItem(), 8, BarbedWireBlock.BarbedWireType.ACID.ordinal()))
                 .pattern("AAA")
@@ -2204,7 +2230,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', DataComponentIngredient.of(false, NtmDataComponents.META, BarbedWireBlock.BarbedWireType.STANDARD.ordinal(), NtmBlocks.BARBED_WIRE.asItem()))
                 .define('B', DataComponentIngredient.of(false, NtmDataComponents.META, Fluids.PEROXIDE.getID(), NtmItems.FLUID_TANK_FULL.get()))
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "57"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "barbed_wire_acid"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmBlocks.BARBED_WIRE.asItem(), 8, BarbedWireBlock.BarbedWireType.WITHER.ordinal()))
                 .pattern("AAA")
@@ -2213,7 +2239,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', DataComponentIngredient.of(false, NtmDataComponents.META, BarbedWireBlock.BarbedWireType.STANDARD.ordinal(), NtmBlocks.BARBED_WIRE.asItem()))
                 .define('B', Items.WITHER_SKELETON_SKULL)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "58"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "barbed_wire_wither"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmBlocks.BARBED_WIRE.asItem(), 4, BarbedWireBlock.BarbedWireType.ULTRADEATH.ordinal()))
                 .pattern("ACA")
@@ -2223,7 +2249,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', NtmItems.NUCLEAR_WASTE)
                 .define('C', NtmItems.POWDER_YELLOWCAKE.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "59"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "barbed_wire_ultradeath"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BOLT.get(), 16, BoltItem.Type.TUNGSTEN.meta))
                 .pattern(" A ")
@@ -2231,7 +2257,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .pattern("   ")
                 .define('A', NtmItems.INGOT_TUNGSTEN.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "60"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "bolt_tungsten_from_ingot_tungsten"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BOLT.get(), 16, BoltItem.Type.LEAD.meta))
                 .pattern(" A ")
@@ -2239,7 +2265,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .pattern("   ")
                 .define('A', NtmItems.INGOT_LEAD.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "61"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "bolt_lead"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BOLT.get(), 16, BoltItem.Type.STEEL.meta))
                 .pattern(" A ")
@@ -2247,7 +2273,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .pattern("   ")
                 .define('A', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "62"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "bolt_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BOLT.get(), 16, BoltItem.Type.DURA_STEEL.meta))
                 .pattern(" A ")
@@ -2255,7 +2281,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .pattern("   ")
                 .define('A', NtmItems.INGOT_DURA_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "63"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "bolt_dura_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.REACHER.get(), 1)
                 .pattern("CAC")
@@ -2265,7 +2291,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', NtmItems.INGOT_RUBBER.get())
                 .define('C', DataComponentIngredient.of(false, NtmDataComponents.META, BoltItem.Type.TUNGSTEN.meta, NtmItems.BOLT.get()))
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "64"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "reacher"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.OIL_DETECTOR.get(), 1)
                 .pattern("A B")
@@ -2276,7 +2302,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('C', NtmItems.PLATE_STEEL.get())
                 .define('D', NtmItems.CIRCUIT_ANALOG_BOARD.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "65"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "oil_detector"));
         // Coltass, original ToolRecipes.java:120: copper ingot (either copper, as for gear_large), cinnabar, compass.
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, NtmItems.COLTAN_TOOL.get(), 1)
                 .pattern("ACA")
@@ -2366,7 +2392,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('C', Items.PISTON)
                 .define('D', Items.FURNACE)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "66"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "machine_press"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.STAMP_STONE_FLAT.get(), 1)
                 .pattern("   ")
@@ -2375,7 +2401,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', Items.BRICK)
                 .define('B', Tags.Items.STONES)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "67"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "stamp_stone_flat_from_brick"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.STAMP_IRON_FLAT.get(), 1)
                 .pattern("   ")
@@ -2384,7 +2410,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', Items.BRICK)
                 .define('B', Items.IRON_INGOT)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "68"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "stamp_iron_flat_from_brick"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.STAMP_STONE_FLAT.get())
                 .pattern("BBB")
@@ -2409,7 +2435,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', Items.BRICK)
                 .define('B', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "69"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "stamp_steel_flat_from_brick"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.STAMP_TITANIUM_FLAT.get(), 1)
                 .pattern("   ")
@@ -2418,7 +2444,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', Items.BRICK)
                 .define('B', NtmItems.INGOT_TITANIUM.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "70"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "stamp_titanium_flat_from_brick"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.STAMP_OBSIDIAN_FLAT.get(), 1)
                 .pattern("   ")
@@ -2427,7 +2453,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', Items.BRICK)
                 .define('B', Items.OBSIDIAN)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "71"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "stamp_obsidian_flat_from_brick"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.STAMP_DESH_FLAT.get(), 1)
                 .pattern("ABA")
@@ -2437,7 +2463,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', NtmItems.INGOT_DESH.get())
                 .define('C', NtmItems.INGOT_FERROURANIUM.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "72"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "stamp_desh_flat_from_brick"));
 
         // Original CraftingManager.java:347-356: every flat stamp also takes nether bricks in place of bricks.
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.STAMP_STEEL_FLAT.get())
@@ -2483,7 +2509,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('C', NtmItems.POWDER_QUARTZ.get())
                 .define('D', NtmItems.CIRCUIT_PRINTED_BOARD.get())
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "73"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "photo_panel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.ARC_ELECTRODE_GRAPHITE.get(), 1)
                 .pattern(" A ")
@@ -2492,7 +2518,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.INGOT_GRAPHITE.get())
                 .define('B', DataComponentIngredient.of(false, NtmDataComponents.META, BoltItem.Type.STEEL.meta, NtmItems.BOLT.get()))
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "74"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "arc_electrode_graphite_from_ingot_graphite"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.ARC_ELECTRODE_GRAPHITE.get(), 1)
                 .pattern(" A ")
@@ -2501,7 +2527,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.COKE_PETROLEUM.get())
                 .define('B', ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "any_tars")))
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "75"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "arc_electrode_graphite_from_coke_petroleum"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.ARC_ELECTRODE_LANTHANIUM.get(), 1)
                 .pattern(" A ")
@@ -2510,7 +2536,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.INGOT_LANTHANIUM.get())
                 .define('B', Items.BRICK)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "76"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "arc_electrode_lanthanium"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.ARC_ELECTRODE_DESH.get(), 1)
                 .pattern(" A ")
@@ -2519,7 +2545,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.INGOT_DESH.get())
                 .define('B', NtmItems.INGOT_TITANIUM)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "77"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "arc_electrode_desh_from_ingot_titanium"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.ARC_ELECTRODE_SATURNITE.get(), 1)
                 .pattern(" A ")
@@ -2528,7 +2554,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.INGOT_SATURNITE.get())
                 .define('B', NtmItems.INGOT_NIOBIUM)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "78"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "arc_electrode_saturnite"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.ARC_ELECTRODE_DESH.get(), 1)
                 .pattern(" A ")
@@ -2537,7 +2563,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.INGOT_DESH.get())
                 .define('B', NtmItems.INGOT_TUNGSTEN)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "79"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "arc_electrode_desh_from_ingot_tungsten"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.TRANSFORMER.get(), 1)
                 .pattern("ABA")
@@ -2548,7 +2574,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('C', NtmItems.COIL_COPPER)
                 .define('D', NtmItems.INGOT_RED_COPPER)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "80"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "transformer"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.CRATE_IRON.get(), 1)
                 .pattern("AAA")
@@ -2557,7 +2583,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_IRON)
                 .define('B', Items.IRON_INGOT)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "81"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "crate_iron"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.CRATE_STEEL.get(), 1)
                 .pattern("AAA")
@@ -2566,7 +2592,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmItems.PLATE_STEEL)
                 .define('B', NtmItems.INGOT_STEEL)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "82"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "crate_steel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.CRATE_DESH.get(), 1)
                 .pattern(" B ")
@@ -2575,7 +2601,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('A', NtmBlocks.CRATE_STEEL)
                 .define('B', NtmItems.PLATE_DESH)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "83"));
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "crate_desh"));
 
         // Concrete chain, original PowderRecipes.java:36 and CraftingManager.java:362-365.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.POWDER_CEMENT.get(), 4)
@@ -2957,7 +2983,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('S', NtmTags.Items.PLATES_STEEL)
                 .unlockedBy("has_integrated_board", has(NtmItems.CIRCUIT_INTEGRATED_BOARD.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "rangefinder"));
-        // Original ConsumableRecipes.java:33-36. The original meta 4 (atomic bomb) is NEO meta 2 (BombCallerItem, Bomber.statFacABomb);
+        // Original ConsumableRecipes.java:33-36. Meta 4 is the atomic bomb (BombCallerItem, Bomber.statFacABomb);
         // the napalm (grenade_filling INC) and poison gas (pellet_gas) rows are not registered: neither input exists in NEO.
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, MetaHelper.newStack(NtmItems.BOMB_CALLER.get(), 1, 0))
                 .pattern("TTT")
@@ -2968,7 +2994,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_rangefinder", has(NtmItems.RANGEFINDER.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "bomb_caller_carpet"));
         // EnumCircuitType.CONTROLLER is the control unit.
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, MetaHelper.newStack(NtmItems.BOMB_CALLER.get(), 1, 2))
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, MetaHelper.newStack(NtmItems.BOMB_CALLER.get(), 1, 4))
                 .pattern("TRC")
                 .define('T', DataComponentIngredient.of(false, NtmDataComponents.META, GunFactory.Ammo.NUKE_HIGH.ordinal(), NtmItems.AMMO_STANDARD.get()))
                 .define('R', NtmItems.RANGEFINDER.get())
@@ -3321,79 +3347,105 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "pellet_rtg_depleted_" + material.name().toLowerCase(Locale.US)));
     }
 
-    // Fuel alloys (original MineralRecipes.java:156-178,419; Goal 22C), all shapeless. The "tiny" rows (:158,161,164,167,420) are not
-    // ported: the original registers every nugget under both "nugget<Mat>" and "tiny<Mat>" (OreDictManager.java:839), so they repeat
-    // the nugget rows with the same items and add nothing.
+    // Fuel alloys (original MineralRecipes.java:155-180,415-419; Goal 22C), all shapeless. The "tiny" rows
+    // (:157,160,163,166,169,172,175,180,419) are not ported: the original registers every nugget under both "nugget<Mat>" and
+    // "tiny<Mat>" (OreDictManager.java:839), so they repeat the nugget rows with the same items and add nothing.
     private void registerFuelAlloyRecipes(RecipeOutput recipeOutput) {
-        // :156: five thorium-232 billets and one uranium-233 billet make six thorium fuel billets.
+        // :155: five thorium-232 billets and one uranium-233 billet make six thorium fuel billets.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_THORIUM_FUEL.get(), 6)
                 .requires(NtmItems.BILLET_TH232.get(), 5)
                 .requires(NtmItems.BILLET_U233.get())
                 .unlockedBy("has_billet_u233", has(NtmItems.BILLET_U233.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_thorium_fuel_from_billets"));
-        // :157: five thorium-232 nuggets and one uranium-233 nugget make one thorium fuel billet.
+        // :156: five thorium-232 nuggets and one uranium-233 nugget make one thorium fuel billet.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_THORIUM_FUEL.get(), 1)
                 .requires(NtmItems.NUGGET_TH232.get(), 5)
                 .requires(NtmItems.NUGGET_U233.get())
                 .unlockedBy("has_nugget_u233", has(NtmItems.NUGGET_U233.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_thorium_fuel_from_nuggets"));
-        // :159: five uranium-238 billets and one uranium-235 billet make six uranium fuel billets.
+        // :158: five uranium-238 billets and one uranium-235 billet make six uranium fuel billets.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_URANIUM_FUEL.get(), 6)
                 .requires(NtmItems.BILLET_U238.get(), 5)
                 .requires(NtmItems.BILLET_U235.get())
                 .unlockedBy("has_billet_u235", has(NtmItems.BILLET_U235.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_uranium_fuel_from_billets"));
-        // :160: five uranium-238 nuggets and one uranium-235 nugget make one uranium fuel billet.
+        // :159: five uranium-238 nuggets and one uranium-235 nugget make one uranium fuel billet.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_URANIUM_FUEL.get(), 1)
                 .requires(NtmItems.NUGGET_U238.get(), 5)
                 .requires(NtmItems.NUGGET_U235.get())
                 .unlockedBy("has_nugget_u235", has(NtmItems.NUGGET_U235.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_uranium_fuel_from_nuggets"));
-        // :162: two uranium-238 billets and one reactor-grade plutonium billet make three plutonium fuel billets.
+        // :161: two uranium-238 billets and one reactor-grade plutonium billet make three plutonium fuel billets.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_PLUTONIUM_FUEL.get(), 3)
                 .requires(NtmItems.BILLET_U238.get(), 2)
                 .requires(NtmItems.BILLET_PU_MIX.get())
                 .unlockedBy("has_billet_pu_mix", has(NtmItems.BILLET_PU_MIX.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_plutonium_fuel_from_billets"));
-        // :163: two reactor-grade plutonium nuggets and four uranium-238 nuggets make one plutonium fuel billet.
+        // :162: two reactor-grade plutonium nuggets and four uranium-238 nuggets make one plutonium fuel billet.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_PLUTONIUM_FUEL.get(), 1)
                 .requires(NtmItems.NUGGET_PU_MIX.get(), 2)
                 .requires(NtmItems.NUGGET_U238.get(), 4)
                 .unlockedBy("has_nugget_pu_mix", has(NtmItems.NUGGET_PU_MIX.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_plutonium_fuel_from_nuggets"));
-        // :165: two plutonium-239 billets and one plutonium-240 billet make three reactor-grade plutonium billets.
+        // :164: two plutonium-239 billets and one plutonium-240 billet make three reactor-grade plutonium billets.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_PU_MIX.get(), 3)
                 .requires(NtmItems.BILLET_PU239.get(), 2)
                 .requires(NtmItems.BILLET_PU240.get())
                 .unlockedBy("has_billet_pu240", has(NtmItems.BILLET_PU240.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_pu_mix_from_billets"));
-        // :166: four plutonium-239 nuggets and two plutonium-240 nuggets make one reactor-grade plutonium billet.
+        // :165: four plutonium-239 nuggets and two plutonium-240 nuggets make one reactor-grade plutonium billet.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_PU_MIX.get(), 1)
                 .requires(NtmItems.NUGGET_PU239.get(), 4)
                 .requires(NtmItems.NUGGET_PU240.get(), 2)
                 .unlockedBy("has_nugget_pu240", has(NtmItems.NUGGET_PU240.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_pu_mix_from_nuggets"));
-        // :174: two uranium-238 billets and one neptunium-237 billet make three neptunium fuel billets.
+        // :167: two uranium-238 billets and one reactor-grade americium billet make three americium fuel billets.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_AMERICIUM_FUEL.get(), 3)
+                .requires(NtmItems.BILLET_U238.get(), 2)
+                .requires(NtmItems.BILLET_AM_MIX.get())
+                .unlockedBy("has_billet_am_mix", has(NtmItems.BILLET_AM_MIX.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_americium_fuel_from_billets"));
+        // :168: two reactor-grade americium nuggets and four uranium-238 nuggets make one americium fuel billet (:169 is the same with
+        // the "tiny" ore name, which is the same nugget).
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_AMERICIUM_FUEL.get(), 1)
+                .requires(NtmItems.NUGGET_AM_MIX.get(), 2)
+                .requires(NtmItems.NUGGET_U238.get(), 4)
+                .unlockedBy("has_nugget_am_mix", has(NtmItems.NUGGET_AM_MIX.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_americium_fuel_from_nuggets"));
+        // :170: one americium-241 billet and two americium-242 billets make three reactor-grade americium billets.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_AM_MIX.get(), 3)
+                .requires(NtmItems.BILLET_AM241.get())
+                .requires(NtmItems.BILLET_AM242.get(), 2)
+                .unlockedBy("has_billet_am242", has(NtmItems.BILLET_AM242.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_am_mix_from_billets"));
+        // :171: two americium-241 nuggets and four americium-242 nuggets make one reactor-grade americium billet (:172 is the same
+        // with the "tiny" ore names).
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_AM_MIX.get(), 1)
+                .requires(NtmItems.NUGGET_AM241.get(), 2)
+                .requires(NtmItems.NUGGET_AM242.get(), 4)
+                .unlockedBy("has_nugget_am242", has(NtmItems.NUGGET_AM242.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_am_mix_from_nuggets"));
+        // :173: two uranium-238 billets and one neptunium-237 billet make three neptunium fuel billets.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_NEPTUNIUM_FUEL.get(), 3)
                 .requires(NtmItems.BILLET_U238.get(), 2)
                 .requires(NtmItems.BILLET_NEPTUNIUM.get())
                 .unlockedBy("has_billet_neptunium", has(NtmItems.BILLET_NEPTUNIUM.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_neptunium_fuel_from_billets"));
-        // :175: two neptunium-237 nuggets and four uranium-238 nuggets make one neptunium fuel billet (:176 is the same with the
+        // :174: two neptunium-237 nuggets and four uranium-238 nuggets make one neptunium fuel billet (:175 is the same with the
         // "tiny" ore names, which are the same nuggets).
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_NEPTUNIUM_FUEL.get(), 1)
                 .requires(NtmItems.NUGGET_NEPTUNIUM.get(), 2)
                 .requires(NtmItems.NUGGET_U238.get(), 4)
                 .unlockedBy("has_nugget_neptunium", has(NtmItems.NUGGET_NEPTUNIUM.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_neptunium_fuel_from_nuggets"));
-        // :179: one schrabidium, one neptunium-237 and one beryllium billet make three schrabidium fuel billets.
+        // :178: one schrabidium, one neptunium-237 and one beryllium billet make three schrabidium fuel billets.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_SCHRABIDIUM_FUEL.get(), 3)
                 .requires(NtmItems.BILLET_SCHRABIDIUM.get())
                 .requires(NtmItems.BILLET_NEPTUNIUM.get())
                 .requires(NtmItems.BILLET_BERYLLIUM.get())
                 .unlockedBy("has_billet_schrabidium", has(NtmItems.BILLET_SCHRABIDIUM.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_schrabidium_fuel_from_billets"));
-        // :180: two schrabidium, two neptunium-237 and two beryllium nuggets make one schrabidium fuel billet (:181 is the same
+        // :179: two schrabidium, two neptunium-237 and two beryllium nuggets make one schrabidium fuel billet (:180 is the same
         // with the "tiny" ore name).
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_SCHRABIDIUM_FUEL.get(), 1)
                 .requires(NtmItems.NUGGET_SCHRABIDIUM.get(), 2)
@@ -3401,7 +3453,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .requires(NtmItems.NUGGET_BERYLLIUM.get(), 2)
                 .unlockedBy("has_nugget_schrabidium", has(NtmItems.NUGGET_SCHRABIDIUM.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_schrabidium_fuel_from_nuggets"));
-        // :416-418: nine nuggets each make one schrabidium fuel ingot (3 schrabidium, 3 neptunium-237, 3 beryllium), one HES ingot
+        // :415-417: nine nuggets each make one schrabidium fuel ingot (3 schrabidium, 3 neptunium-237, 3 beryllium), one HES ingot
         // (5, 2, 2) and one LES ingot (1, 4, 4).
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.INGOT_SCHRABIDIUM_FUEL.get(), 1)
                 .requires(NtmItems.NUGGET_SCHRABIDIUM.get(), 3)
@@ -3421,20 +3473,20 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .requires(NtmItems.NUGGET_BERYLLIUM.get(), 4)
                 .unlockedBy("has_nugget_schrabidium", has(NtmItems.NUGGET_SCHRABIDIUM.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "ingot_les_from_nuggets"));
-        // :177: two uranium fuel billets and one plutonium-239 billet make three MOX fuel billets.
+        // :176: two uranium fuel billets and one plutonium-239 billet make three MOX fuel billets.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_MOX_FUEL.get(), 3)
                 .requires(NtmItems.BILLET_URANIUM_FUEL.get(), 2)
                 .requires(NtmItems.BILLET_PU239.get())
                 .unlockedBy("has_billet_pu239", has(NtmItems.BILLET_PU239.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_mox_fuel_from_billets"));
-        // :178: two plutonium-239 nuggets and four uranium fuel nuggets make one MOX fuel billet.
+        // :177: two plutonium-239 nuggets and four uranium fuel nuggets make one MOX fuel billet.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_MOX_FUEL.get(), 1)
                 .requires(NtmItems.NUGGET_PU239.get(), 2)
                 .requires(NtmItems.NUGGET_URANIUM_FUEL.get(), 4)
                 .unlockedBy("has_nugget_pu239", has(NtmItems.NUGGET_PU239.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "billet_mox_fuel_from_nuggets"));
-        // :419: six plutonium-239 nuggets and three plutonium-240 nuggets make one reactor-grade plutonium ingot. The original spells
-        // the Pu240 ore name "nuggetPluonium240", which no item registers, so :419 itself never matches; its "tiny" duplicate :420
+        // :418: six plutonium-239 nuggets and three plutonium-240 nuggets make one reactor-grade plutonium ingot. The original spells
+        // the Pu240 ore name "nuggetPluonium240", which no item registers, so :418 itself never matches; its "tiny" duplicate :419
         // (the same nuggets) does. NEO uses the intended plutonium-240 nugget (upstream-shared typo, recorded in UPSTREAM-REVIEWS).
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.INGOT_PU_MIX.get(), 1)
                 .requires(NtmItems.NUGGET_PU239.get(), 6)

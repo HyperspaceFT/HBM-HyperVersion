@@ -27,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
@@ -49,6 +50,7 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -1160,8 +1162,8 @@ public class RadiationControlGameTests {
     // Material.sand hardness 0.5 / sand, :1645-1646 glass Material.glass hardness 0.3 / glass, :2313 absorbers Material.iron hardness 5 / resistance 10).
     // 1.7.10 setHardness raises the stored resistance to 5 x hardness, setResistance stores 3 x its argument and Block.getExplosionResistance divides by 5,
     // so a block that only sets a hardness resists as much as that hardness (0.5 and 0.3 here) and setHardness(5.0F).setResistance(10.0F) gives
-    // 10 * 3 / 5 = 6 (absorbers and graphite). Material.iron drops only for a pickaxe, sand and glass for any tool. The original glass (BlockBreakable)
-    // drops nothing without silk touch; NEO follows its glass_quartz precedent and drops the block (main-notes decision 6).
+    // 10 * 3 / 5 = 6 (absorbers and graphite). Material.iron drops only for a pickaxe, sand and glass for any tool. The original glass
+    // (BlockNTMGlass.java:13,25-28,41-44) drops nothing without silk touch and itself with it (Goal33D).
     @GameTest(template = TEMPLATE, batch = "radcontrol_blocks", timeoutTicks = 100)
     public static void blocks(GameTestHelper helper) {
         guard(() -> {
@@ -1169,6 +1171,8 @@ public class RadiationControlGameTests {
             BlockPos pos = helper.absolutePos(new BlockPos(8, 2, 8));
             ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
             ItemStack shovel = new ItemStack(Items.IRON_SHOVEL);
+            ItemStack silk = new ItemStack(Items.IRON_PICKAXE);
+            silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
 
             Object[][] rows = {
                     { "rad_absorber", NtmBlocks.RAD_ABSORBER.get(), 5F, 6F, SoundType.STONE, pickaxe, true },
@@ -1192,6 +1196,10 @@ public class RadiationControlGameTests {
                 check(state.requiresCorrectToolForDrops() == (Boolean) row[6], name + " requires the correct tool " + state.requiresCorrectToolForDrops() + ", original " + row[6]);
 
                 List<ItemStack> drops = Block.getDrops(state, level, pos, null, null, (ItemStack) row[5]);
+                if(state.getSoundType() == SoundType.GLASS) {
+                    check(drops.isEmpty(), name + " drops " + drops + " without silk touch, original nothing");
+                    drops = Block.getDrops(state, level, pos, null, null, silk);
+                }
                 check(drops.size() == 1 && drops.get(0).is(block.asItem()) && drops.get(0).getCount() == 1, name + " drops " + drops);
             }
 

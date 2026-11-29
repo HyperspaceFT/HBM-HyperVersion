@@ -45,7 +45,7 @@ public class PlushieBlock extends MultiBlock implements EntityBlock, ITooltipPro
     }
 
     public static final IntegerProperty SUBTYPE = IntegerProperty.create("subtype", 0, PlushieType.values().length - 1);
-    public static final IntegerProperty DIRECTION = IntegerProperty.create("direction", 0, 16);
+    public static final IntegerProperty DIRECTION = IntegerProperty.create("direction", 0, 15);
 
     public PlushieBlock(Properties properties) {
         super(properties);
@@ -64,7 +64,7 @@ public class PlushieBlock extends MultiBlock implements EntityBlock, ITooltipPro
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState()
-                .setValue(SUBTYPE, MetaHelper.getMeta(context.getItemInHand()))
+                .setValue(SUBTYPE, rectify(MetaHelper.getMeta(context.getItemInHand())))
                 .setValue(DIRECTION, Mth.floor((double) ((context.getRotation() + 180.0F) * 16.0F / 360.0F) + 0.5D) & 15);
     }
 
@@ -97,7 +97,7 @@ public class PlushieBlock extends MultiBlock implements EntityBlock, ITooltipPro
                 if(type == PlushieType.HUNDUN) {
                     level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, NtmSoundEvents.HUNDUNS_MAGNIFICENT_HOWL.get(), SoundSource.BLOCKS, 100F, 1F);
                 } else {
-                    level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, NtmSoundEvents.SQUEAKY_TOY.get(), SoundSource.BLOCKS, 100F, 1F);
+                    level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, NtmSoundEvents.SQUEAKY_TOY.get(), SoundSource.BLOCKS, 0.25F, 1F);
                 }
             }
         }

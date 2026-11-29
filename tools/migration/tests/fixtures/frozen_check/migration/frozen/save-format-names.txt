@@ -1,0 +1,6 @@
+# save format names
+[saved_data]
+hbmsntm_data src/main/java/com/hbm/Sample.java.txt:2
+
+[chunk_data]
+slot src/main/java/com/hbm/Sample.java.txt:3 Slot

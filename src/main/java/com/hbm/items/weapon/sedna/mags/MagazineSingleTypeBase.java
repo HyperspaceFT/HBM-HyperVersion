@@ -36,19 +36,14 @@ public abstract class MagazineSingleTypeBase implements IMagazine<BulletConfig> 
 
     @Override
     public BulletConfig getType(ItemStack stack, Container container) {
-        int type = getMagType(stack, index);
-        if(type >= 0 && type < BulletConfig.configs.size()) {
-            BulletConfig cfg = BulletConfig.configs.get(type);
-            if(acceptedBullets.contains(cfg)) return cfg;
-            return acceptedBullets.get(0);
-        }
-        return null;
+        BulletConfig cfg = BulletConfig.getByName(getMagType(stack, index));
+        if(cfg != null && acceptedBullets.contains(cfg)) return cfg;
+        return acceptedBullets.get(0);
     }
 
     @Override
     public void setType(ItemStack stack, BulletConfig type) {
-        int i = BulletConfig.configs.indexOf(type);
-        if(i >= 0) setMagType(stack, index, i);
+        setMagType(stack, index, type.getName());
     }
 
     @Override
@@ -220,8 +215,7 @@ public abstract class MagazineSingleTypeBase implements IMagazine<BulletConfig> 
         if(container == null) return;
         BulletConfig nextConfig = getFirstConfig(stack, container);
         if(nextConfig != null) {
-            int i = BulletConfig.configs.indexOf(nextConfig);
-            this.setMagType(stack, index, i);
+            this.setMagType(stack, index, nextConfig.getName());
         }
     }
 
@@ -235,8 +229,8 @@ public abstract class MagazineSingleTypeBase implements IMagazine<BulletConfig> 
     @Override public int getAmountAfterReload(ItemStack stack) { return GunBaseNTItem.getValueInt(stack, KEY_MAG_AFTER + index); }
 
     // MAG TYPE //
-    public static int getMagType(ItemStack stack, int index) { return GunBaseNTItem.getValueInt(stack, KEY_MAG_TYPE + index); }
-    public static void setMagType(ItemStack stack, int index, int value) { GunBaseNTItem.setValueInt(stack, KEY_MAG_TYPE + index, value); }
+    public static String getMagType(ItemStack stack, int index) { return GunBaseNTItem.getValueString(stack, KEY_MAG_TYPE + index); }
+    public static void setMagType(ItemStack stack, int index, String value) { GunBaseNTItem.setValueString(stack, KEY_MAG_TYPE + index, value); }
 
     // MAG COUNT //
     public static int getMagCount(ItemStack stack, int index) { return GunBaseNTItem.getValueInt(stack, KEY_MAG_COUNT + index); }

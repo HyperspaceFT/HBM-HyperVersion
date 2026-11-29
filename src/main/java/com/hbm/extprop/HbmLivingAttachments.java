@@ -301,7 +301,7 @@ public class HbmLivingAttachments {
             me.putFloat("maxRad", this.maxRad);
             me.putInt("maxTime", this.maxTime);
             me.putInt("time", this.time);
-            tag.putBoolean("ignoreArmor", ignoreArmor);
+            me.putBoolean("ignoreArmor", ignoreArmor);
             tag.put("cont_" + index, me);
         }
 

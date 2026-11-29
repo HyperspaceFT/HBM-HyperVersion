@@ -277,8 +277,8 @@ public class MachineArcWelderBlockEntity extends MachineBaseBlockEntity implemen
     public void provideInfo(UpgradeType type, int lvl, List<Component> components, TooltipFlag flag) {
         components.add(IUpgradeInfoProvider.getStandardLabel(NtmBlocks.MACHINE_ARC_WELDER.get()));
         if(type == UpgradeType.SPEED) {
-            components.add(Component.translatable(KEY_DELAY, "-" + (lvl * 100 / 6) + "%").withStyle(ChatFormatting.RED));
-            components.add(Component.translatable(KEY_CONSUMPTION, "+" + (lvl * 100) + "%").withStyle(ChatFormatting.GREEN));
+            components.add(Component.translatable(KEY_DELAY, "-" + (lvl * 100 / 6) + "%").withStyle(ChatFormatting.GREEN));
+            components.add(Component.translatable(KEY_CONSUMPTION, "+" + (lvl * 100) + "%").withStyle(ChatFormatting.RED));
         }
         if(type == UpgradeType.POWER) {
             components.add(Component.translatable(KEY_CONSUMPTION, "-" + (lvl * 100 / 6) + "%").withStyle(ChatFormatting.GREEN));

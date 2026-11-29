@@ -1,0 +1,3 @@
+[commands]
+hbm giveall
+hbm rad <amount>

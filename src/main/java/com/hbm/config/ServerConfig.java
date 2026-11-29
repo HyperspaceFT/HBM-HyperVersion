@@ -12,7 +12,6 @@ public class ServerConfig {
 
     public final ModConfigSpec.BooleanValue TAINT_TRAILS;
 
-    public final ModConfigSpec.BooleanValue CRATE_OPEN_HELD;
     public final ModConfigSpec.BooleanValue CRATE_KEEP_CONTENTS;
 
     public final ModConfigSpec.IntValue CONVEYOR_CRAM_MAX;
@@ -45,11 +44,6 @@ public class ServerConfig {
                 .comment("When turned on, taint effect will make trail.")
                 .translation("hbmsntm.configuration.taint_trails")
                 .define("taint_trails", false);
-
-        CRATE_OPEN_HELD = builder
-                .comment("When turned on, crates can be opened in hands.")
-                .translation("hbmsntm.configuration.crate_open_held")
-                .define("crate_open_held", true);
 
         CRATE_KEEP_CONTENTS = builder
                 .comment("When turned on, crate will not drop their contents on break.")

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "tag": "ntm:ingots_plastic"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    " PS",
+    "P P",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "hbmsntm:defuser"
+  }
+}

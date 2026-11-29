@@ -167,7 +167,6 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                         NtmBlocks.ORE_SULFUR.get(),
                         NtmBlocks.ORE_SULFUR_DEEPSLATE.get(),
                         NtmBlocks.ORE_LIGNITE.get(),
-                        NtmBlocks.ORE_LIGNITE_DEEPSLATE.get(),
                         NtmBlocks.ORE_SCHRABIDIUM.get(),
                         NtmBlocks.ORE_NETHER_URANIUM.get(),
                         NtmBlocks.ORE_NETHER_URANIUM_SCORCHED.get(),
@@ -206,8 +205,6 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                         NtmBlocks.CLUSTER_TITANIUM.get(),
                         NtmBlocks.CLUSTER_ALUMINIUM.get(),
                         NtmBlocks.CLUSTER_COPPER.get(),
-                        NtmBlocks.ORE_SELLAFIELD_EMERALD.get(),
-                        NtmBlocks.ORE_SELLAFIELD_DIAMOND.get(),
                         NtmBlocks.DECO_RED_COPPER.get(),
                         NtmBlocks.DECO_ALUMINIUM.get(),
                         NtmBlocks.DECO_TUNGSTEN.get(),
@@ -246,7 +243,6 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                         NtmBlocks.BLOCK_LEAD.get(),
                         NtmBlocks.BLOCK_LITHIUM.get(),
                         NtmBlocks.BLOCK_MAGNETIZED_TUNGSTEN.get(),
-                        NtmBlocks.BLOCK_METEOR_MOLTEN.get(),
                         NtmBlocks.BLOCK_MOX_FUEL.get(),
                         NtmBlocks.BLOCK_NEPTUNIUM.get(),
                         NtmBlocks.BLOCK_NIOBIUM.get(),
@@ -317,7 +313,6 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                         NtmBlocks.DUCRETE_SMOOTH.get(),
                         NtmBlocks.REINFORCED_DUCRETE.get(),
                         NtmBlocks.BRICK_DUCRETE.get(),
-                        NtmBlocks.STEEL_SCAFFOLD.get(),
                         NtmBlocks.STEEL_SCAFFOLD.get(),
 
                         NtmBlocks.BARBED_WIRE.get(),
@@ -515,6 +510,73 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                         NtmBlocks.WASTE_LEAVES.get(),
                         NtmBlocks.LEAVES_LAYER.get()
                 );
+
+        // Original BlockBeaconable, BlockHazard.makeBeaconable and BlockHazardFalling.makeBeaconable (ModBlocks.java:1341-1432):
+        // the 54 of the original's 65 beacon base blocks that NEO has
+        this.tag(BlockTags.BEACON_BASE_BLOCKS)
+                .add(
+                        NtmBlocks.BLOCK_URANIUM.get(),
+                        NtmBlocks.BLOCK_U233.get(),
+                        NtmBlocks.BLOCK_U235.get(),
+                        NtmBlocks.BLOCK_U238.get(),
+                        NtmBlocks.BLOCK_URANIUM_FUEL.get(),
+                        NtmBlocks.BLOCK_THORIUM.get(),
+                        NtmBlocks.BLOCK_THORIUM_FUEL.get(),
+                        NtmBlocks.BLOCK_NEPTUNIUM.get(),
+                        NtmBlocks.BLOCK_POLONIUM.get(),
+                        NtmBlocks.BLOCK_MOX_FUEL.get(),
+                        NtmBlocks.BLOCK_PLUTONIUM.get(),
+                        NtmBlocks.BLOCK_PU238.get(),
+                        NtmBlocks.BLOCK_PU239.get(),
+                        NtmBlocks.BLOCK_PU240.get(),
+                        NtmBlocks.BLOCK_PU_MIX.get(),
+                        NtmBlocks.BLOCK_PLUTONIUM_FUEL.get(),
+                        NtmBlocks.BLOCK_TITANIUM.get(),
+                        NtmBlocks.BLOCK_SULFUR.get(),
+                        NtmBlocks.BLOCK_NITER.get(),
+                        NtmBlocks.BLOCK_COPPER.get(),
+                        NtmBlocks.BLOCK_RED_COPPER.get(),
+                        NtmBlocks.BLOCK_TUNGSTEN.get(),
+                        NtmBlocks.BLOCK_ALUMINIUM.get(),
+                        NtmBlocks.BLOCK_STEEL.get(),
+                        NtmBlocks.BLOCK_TCALLOY.get(),
+                        NtmBlocks.BLOCK_CDALLOY.get(),
+                        NtmBlocks.BLOCK_LEAD.get(),
+                        NtmBlocks.BLOCK_BISMUTH.get(),
+                        NtmBlocks.BLOCK_CADMIUM.get(),
+                        NtmBlocks.BLOCK_COLTAN.get(),
+                        NtmBlocks.BLOCK_TANTALIUM.get(),
+                        NtmBlocks.BLOCK_NIOBIUM.get(),
+                        NtmBlocks.BLOCK_WASTE.get(),
+                        NtmBlocks.BLOCK_WASTE_PAINTED.get(),
+                        NtmBlocks.BLOCK_WASTE_VITRIFIED.get(),
+                        NtmBlocks.BLOCK_BERYLLIUM.get(),
+                        NtmBlocks.BLOCK_SCHRARANIUM.get(),
+                        NtmBlocks.BLOCK_SCHRABIDIUM.get(),
+                        NtmBlocks.BLOCK_SCHRABIDATE.get(),
+                        NtmBlocks.BLOCK_SOLINIUM.get(),
+                        NtmBlocks.BLOCK_SCHRABIDIUM_FUEL.get(),
+                        NtmBlocks.BLOCK_EUPHEMIUM.get(),
+                        NtmBlocks.BLOCK_DINEUTRONIUM.get(),
+                        NtmBlocks.BLOCK_MAGNETIZED_TUNGSTEN.get(),
+                        NtmBlocks.BLOCK_COMBINE_STEEL.get(),
+                        NtmBlocks.BLOCK_DESH.get(),
+                        NtmBlocks.BLOCK_DURA_STEEL.get(),
+                        NtmBlocks.BLOCK_YELLOWCAKE.get(),
+                        NtmBlocks.BLOCK_LITHIUM.get(),
+                        NtmBlocks.BLOCK_LANTHANIUM.get(),
+                        NtmBlocks.BLOCK_RA226.get(),
+                        NtmBlocks.BLOCK_ACTINIUM.get(),
+                        NtmBlocks.BLOCK_SLAG.get(),
+                        NtmBlocks.BLOCK_AUSTRALIUM.get()
+                );
+
+        // Original BlockDragonProof (ModBlocks.java:1338)
+        this.tag(BlockTags.DRAGON_IMMUNE).add(NtmBlocks.ORE_TIKITE.get());
+
+        // Original BlockDeadPlant.java:34-36 also stands on waste earth, oily dirt and dead dirt; the oil bubbles place the vanilla
+        // dead bush on dead dirt
+        this.tag(BlockTags.DEAD_BUSH_MAY_PLACE_ON).add(NtmBlocks.WASTE_EARTH.get(), NtmBlocks.DIRT_OILY.get(), NtmBlocks.DIRT_DEAD.get());
 
         // vanilla compat
         this.tag(BlockTags.STRIDER_WARM_BLOCKS).add(NtmBlocks.VOLCANIC_LAVA.get());

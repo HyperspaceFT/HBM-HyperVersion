@@ -94,7 +94,13 @@ def run(ctx):
     ctx.step('wait', ticks=100)
     started = ctx.step('wait', ticks=1)['started_ms']
     remaining = before
+    lost = None
     for _ in range(4):
+        try:
+            _lib.focused(ctx)
+        except _lib.FocusLost as e:
+            lost = e
+            break
         ctx.step('attack', hold=10, after=4)
         ctx.step('wait', ticks=60)
         remaining = len(cats(ctx))
@@ -102,10 +108,13 @@ def run(ctx):
             break
     ctx.step('wait', ticks=20)
     lines = [m if isinstance(m, str) else m.get('text', '') for m in ctx.step('chat', count=40, since_ms=started).get('messages', [])]
-    ctx.check('localization-zh-cn.death-message-weapon',
-              before == 1 and remaining == 0 and bool(who) and bool(template) and has_cjk(template) and want in lines,
-              'the player is "%s" (uuid %s); cats before %d, after %d; expected chat line "%s" (from "%s"); chat lines mentioning the cat %s'
-              % (who, uuid, before, remaining, want, template, [l for l in lines if NAME in l]))
+    if lost and remaining:   # the shots a lost focus kept from firing are not a failure of the message
+        ctx.not_run('localization-zh-cn.death-message-weapon', 'FocusLost: %s' % lost)
+    else:
+        ctx.check('localization-zh-cn.death-message-weapon',
+                  before == 1 and remaining == 0 and bool(who) and bool(template) and has_cjk(template) and want in lines,
+                  'the player is "%s" (uuid %s); cats before %d, after %d; expected chat line "%s" (from "%s"); chat lines mentioning the cat %s'
+                  % (who, uuid, before, remaining, want, template, [l for l in lines if NAME in l]))
     cmd(ctx, 'kill @e[type=minecraft:cat]', allow_error=True)
     cmd(ctx, 'gamemode creative')
 

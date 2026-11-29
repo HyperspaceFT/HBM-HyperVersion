@@ -10,6 +10,7 @@ import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.explosion.vanillant.standard.*;
 import com.hbm.handler.compat.SableCompat;
 import com.hbm.interfaces.IBomb;
+import com.hbm.items.NtmItems;
 import com.hbm.items.special.PolaroidItem;
 import com.hbm.registry.NtmSoundEvents;
 import com.hbm.network.toclient.AuxParticle;
@@ -20,6 +21,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -31,6 +37,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -113,6 +120,28 @@ public class LandmineBlock extends Block implements EntityBlock, IBomb {
         if (accessor instanceof Level level) {
             if (!safeMode) this.explode(level, pos);
         }
+    }
+
+    // ORIG Landmine.java:107-133: the defuser lifts the mine as one item without a sound, a detonation or any defuser wear
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if(!stack.is(NtmItems.DEFUSER.get())) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+
+        if(!level.isClientSide) {
+            safeMode = true;
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+
+            float fx = level.random.nextFloat() * 0.6F + 0.2F;
+            float fy = level.random.nextFloat() * 0.2F;
+            float fz = level.random.nextFloat() * 0.6F + 0.2F;
+            ItemEntity item = new ItemEntity(level, pos.getX() + fx, pos.getY() + fy + 1, pos.getZ() + fz, new ItemStack(this));
+            float spread = 0.05F;
+            item.setDeltaMovement((float) level.random.nextGaussian() * spread, (float) level.random.nextGaussian() * spread + 0.2F, (float) level.random.nextGaussian() * spread);
+            level.addFreshEntity(item);
+
+            safeMode = false;
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

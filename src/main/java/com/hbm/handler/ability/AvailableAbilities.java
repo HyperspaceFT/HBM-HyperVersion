@@ -40,12 +40,21 @@ public class AvailableAbilities {
         return this;
     }
 
+    /**
+     * Whether a configured ability counts as present. A harvest ability switched off in the common config is left out of every read below,
+     * so the tooltip, the presets, the GUI and mining (which reads the presets through restrictTo) all skip it. The config is read here and
+     * not in addAbility because the tables are built during item registration, before the config is loaded.
+     */
+    private static boolean isEnabled(IBaseAbility ability) {
+        return !(ability instanceof IToolHarvestAbility) || ability.isAllowed();
+    }
+
     public boolean supportsAbility(IBaseAbility ability) {
-        return abilities.containsKey(ability);
+        return abilities.containsKey(ability) && isEnabled(ability);
     }
 
     public int maxLevel(IBaseAbility ability) {
-        return abilities.getOrDefault(ability, -1);
+        return isEnabled(ability) ? abilities.getOrDefault(ability, -1) : -1;
     }
 
     public Map<IBaseAbility, Integer> get() {
@@ -57,7 +66,7 @@ public class AvailableAbilities {
     }
 
     public Map<IBaseAbility, Integer> getToolAbilities() {
-        return abilities.keySet().stream().filter(a -> a instanceof IToolAreaAbility || a instanceof IToolHarvestAbility).collect(Collectors.toMap(a -> a, a -> abilities.get(a)));
+        return abilities.keySet().stream().filter(a -> (a instanceof IToolAreaAbility || a instanceof IToolHarvestAbility) && isEnabled(a)).collect(Collectors.toMap(a -> a, a -> abilities.get(a)));
     }
 
     public Map<IToolAreaAbility, Integer> getToolAreaAbilities() {
@@ -65,7 +74,7 @@ public class AvailableAbilities {
     }
 
     public Map<IToolHarvestAbility, Integer> getToolHarvestAbilities() {
-        return abilities.keySet().stream().filter(a -> a instanceof IToolHarvestAbility).collect(Collectors.toMap(a -> (IToolHarvestAbility) a, a -> abilities.get(a)));
+        return abilities.keySet().stream().filter(a -> a instanceof IToolHarvestAbility && isEnabled(a)).collect(Collectors.toMap(a -> (IToolHarvestAbility) a, a -> abilities.get(a)));
     }
 
     public int size() {
@@ -78,7 +87,7 @@ public class AvailableAbilities {
 
     public void appendHoverText(List<Component> list) {
         List<Map.Entry<IBaseAbility, Integer>> toolAbilities = abilities.entrySet().stream()
-                .filter(entry -> (entry.getKey() instanceof IToolAreaAbility && entry.getKey() != IToolAreaAbility.NONE) || (entry.getKey() instanceof IToolHarvestAbility && entry.getKey() != IToolHarvestAbility.NONE))
+                .filter(entry -> (entry.getKey() instanceof IToolAreaAbility && entry.getKey() != IToolAreaAbility.NONE) || (entry.getKey() instanceof IToolHarvestAbility && entry.getKey() != IToolHarvestAbility.NONE && isEnabled(entry.getKey())))
                 .sorted(Comparator.comparing(Map.Entry<IBaseAbility, Integer>::getKey).thenComparing(Map.Entry::getValue)).toList();
 
         if (!toolAbilities.isEmpty()) {

@@ -1,12 +1,15 @@
 import hashlib
 import importlib
+import shutil
 import socket
 import struct
 import sys
 import tempfile
 import threading
 import unittest
+from argparse import Namespace
 from pathlib import Path
+from unittest import mock
 
 
 ACCEPTANCE = Path(__file__).resolve().parents[1] / "acceptance"
@@ -216,6 +219,306 @@ class AcceptanceToolTests(unittest.TestCase):
         self.assertEqual(values["pauseOnLostFocus"], "false")
         with self.assertRaises(SystemExit):
             client.name_ok("a b")
+
+    def test_client_local_options_file(self):
+        self._isolate_config_roots()
+        self.assertEqual(client.local_options(), {})
+        common.STATE.mkdir(parents=True)
+        path = common.STATE / client.LOCAL_OPTIONS
+        path.write_text("# every client muted\nsoundCategory_master: 0.0\n\nrenderDistance:6\n", encoding="utf-8")
+        self.assertEqual(client.local_options(), {"soundCategory_master": "0.0", "renderDistance": "6"})
+        path.write_text("soundCategory_master\n", encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            client.local_options()
+
+    def test_client_local_options_file_drops_a_trailing_comment_and_refuses_a_hash_in_the_value(self):
+        self._isolate_config_roots()
+        common.STATE.mkdir(parents=True)
+        path = common.STATE / client.LOCAL_OPTIONS
+        path.write_text("soundCategory_master:0.0  # muted\nrenderDistance:6\t#fewer chunks\nresourcePacks:[]\n", encoding="utf-8")
+        self.assertEqual(client.local_options(), {"soundCategory_master": "0.0", "renderDistance": "6", "resourcePacks": "[]"})
+        path.write_text("soundCategory_master:0.0#muted\n", encoding="utf-8")
+        with self.assertRaises(SystemExit) as caught:
+            client.local_options()
+        self.assertIn("soundCategory_master", str(caught.exception))
+        self.assertIn(client.LOCAL_OPTIONS, str(caught.exception))
+
+    def test_client_local_options_file_refuses_an_empty_value_and_names_the_file(self):
+        self._isolate_config_roots()
+        common.STATE.mkdir(parents=True)
+        path = common.STATE / client.LOCAL_OPTIONS
+        for line in ("soundCategory_master:\n", "soundCategory_master:   \n", "soundCategory_master:  # muted\n"):
+            path.write_text("renderDistance:6\n" + line, encoding="utf-8")
+            with self.assertRaises(SystemExit) as caught:
+                client.local_options()
+            self.assertIn(client.LOCAL_OPTIONS, str(caught.exception))
+            self.assertIn("soundCategory_master", str(caught.exception))
+            self.assertIn("no value", str(caught.exception))
+
+    def test_client_local_options_file_that_is_not_utf8_names_the_file(self):
+        self._isolate_config_roots()
+        common.STATE.mkdir(parents=True)
+        (common.STATE / client.LOCAL_OPTIONS).write_bytes("soundCategory_master:0.0 # \u9759\u97f3\n".encode("gbk"))
+        with self.assertRaises(SystemExit) as caught:
+            client.local_options()
+        self.assertIn(client.LOCAL_OPTIONS, str(caught.exception))
+        self.assertIn("UTF-8", str(caught.exception))
+
+    def start_args(self, local, **kw):
+        """the arguments of client.cmd_start with a local options file holding `local` and a captured argv"""
+        self._isolate_config_roots()
+        saved = common.CLIENTS
+        common.CLIENTS = self.root / "clients"
+        self.addCleanup(setattr, common, "CLIENTS", saved)
+        common.STATE.mkdir(parents=True)
+        (common.STATE / client.LOCAL_OPTIONS).write_text(local, encoding="utf-8")
+        captured = common.STATE / "argv.json"
+        common.write_json(captured, dict(argv=["/x/java", client.VM_ARGS, "net.neoforged.devlaunch.Main", client.PROGRAM_ARGS]))
+        args = dict(name="alice", argv=str(captured), server=None, world=None, lang="en_us", mute=False, render_distance=None, option=[],
+                    size=None, xmx="2G", jvm_prop=[], wait_join=False, timeout=1)
+        args.update(kw)
+        return Namespace(**args)
+
+    def start(self, **kw):
+        """client.cmd_start with a fake process; returns the options.txt of the client"""
+        args = self.start_args("soundCategory_master:0.0  # muted\nrenderDistance:6\n", **kw)
+        with mock.patch.object(client, "jvm_of", lambda name: []), \
+                mock.patch.object(client, "program_args", lambda *a: "--gameDir\n.\n"), \
+                mock.patch.object(client.subprocess, "Popen", lambda *a, **k: Namespace(pid=1)):
+            self.assertEqual(client.cmd_start(args), 0)
+        return dict(l.split(":", 1) for l in (common.CLIENTS / "alice" / "options.txt").read_text(encoding="utf-8").splitlines())
+
+    def test_start_applies_the_local_options_file_to_every_client(self):
+        values = self.start()
+        self.assertEqual(values["soundCategory_master"], "0.0")
+        self.assertEqual(values["renderDistance"], "6")
+        self.assertEqual(values["lang"], "en_us")
+
+    def test_option_overrides_the_local_options_file_for_one_start(self):
+        values = self.start(option=["soundCategory_master:1.0"], render_distance=12)
+        self.assertEqual(values["soundCategory_master"], "1.0")
+        self.assertEqual(values["renderDistance"], "12")
+
+    def test_a_bad_local_options_file_stops_the_start_before_the_client_directory_exists(self):
+        args = self.start_args("soundCategory_master:0.0#muted\n")
+        with mock.patch.object(client, "jvm_of", lambda name: []), self.assertRaises(SystemExit):
+            client.cmd_start(args)
+        self.assertFalse((common.CLIENTS / "alice").exists())
+
+    def _isolate_config_roots(self):
+        saved = {k: getattr(common, k) for k in ("STATE", "RUN", "CONFIG_BACKUPS")}
+        common.STATE, common.RUN = self.root / "state", self.root / "run"
+        common.CONFIG_BACKUPS = common.STATE / "config-backups"
+        self.addCleanup(lambda: [setattr(common, k, v) for k, v in saved.items()])
+
+    COMMON = ("[general]\r\n\tenableMeteorStrikes = true\r\n[explosion]\r\n\t#Toggles the spawning of meteors.\r\n"
+              "\tenableMeteorStrikes = true\r\n\t#Toggles meteor showers.\r\n\tenableMeteorShowers = true\r\n"
+              "\tenableMeteorTails = true\r\n[explosion.sub]\r\n\tenableMeteorShowers = true\r\n")
+
+    def test_meteor_switches_change_only_their_values_in_explosion(self):
+        self._isolate_config_roots()
+        config = common.RUN / "config" / common.COMMON_CONFIG
+        config.parent.mkdir(parents=True)
+        config.write_bytes(self.COMMON.encode("utf-8"))
+        record = common.write_meteors_off(config)
+        self.assertEqual(record["before"], {"enableMeteorStrikes": "true", "enableMeteorShowers": "true"})
+        self.assertTrue(common.meteors_off(record["written"]))
+        # CRLF, comments, the same key names in other tables and the other switches stay as they were
+        self.assertEqual(config.read_bytes().decode("utf-8"), self.COMMON.replace(
+            "[explosion]\r\n\t#Toggles the spawning of meteors.\r\n\tenableMeteorStrikes = true\r\n\t#Toggles meteor showers.\r\n\tenableMeteorShowers = true",
+            "[explosion]\r\n\t#Toggles the spawning of meteors.\r\n\tenableMeteorStrikes = false\r\n\t#Toggles meteor showers.\r\n\tenableMeteorShowers = false"))
+        before = config.read_bytes()
+        common.write_meteors_off(config)
+        self.assertEqual(config.read_bytes(), before)
+
+    def test_meteor_config_without_a_switch_line_or_outside_the_checkout_is_refused(self):
+        self._isolate_config_roots()
+        config = common.RUN / "config" / common.COMMON_CONFIG
+        config.parent.mkdir(parents=True)
+        config.write_text("[explosion]\n\tenableMeteorStrikes = true\n", encoding="utf-8")
+        with self.assertRaises(SystemExit) as caught:
+            common.write_meteors_off(config)
+        self.assertIn("enableMeteorShowers", str(caught.exception))
+        self.assertEqual(config.read_text(encoding="utf-8"), "[explosion]\n\tenableMeteorStrikes = true\n")
+        outside = self.root / "minecraft" / "config" / common.COMMON_CONFIG
+        with self.assertRaises(SystemExit):
+            common.write_meteors_off(outside)
+        self.assertFalse(outside.exists())
+        # a symlink that leads out of the allowed roots is refused as well
+        (self.root / "minecraft" / "config").mkdir(parents=True)
+        outside.write_text("[explosion]\n\tenableMeteorStrikes = true\n\tenableMeteorShowers = true\n", encoding="utf-8")
+        link = common.STATE / "clients" / "x" / "config"
+        link.parent.mkdir(parents=True)
+        link.symlink_to(self.root / "minecraft" / "config")
+        with self.assertRaises(SystemExit):
+            common.write_meteors_off(link / common.COMMON_CONFIG)
+        self.assertIn("enableMeteorStrikes = true", outside.read_text(encoding="utf-8"))
+
+    def test_client_config_backup_restore_after_neoforge_completed_a_new_file(self):
+        self._isolate_config_roots()
+        config_dir = common.STATE / "clients" / "acc_a" / "config"
+        config_dir.mkdir(parents=True)
+        old_bak = config_dir / "hbmsntm-common-1.toml.bak"
+        old_bak.write_bytes(b"older copy")
+        common.backup_config("acc_a", config_dir)
+        record = common.write_meteors_off(config_dir / common.COMMON_CONFIG)
+        self.assertFalse(record["existed"])
+        self.assertEqual((config_dir / common.COMMON_CONFIG).read_text(encoding="utf-8"),
+                         "[explosion]\n\tenableMeteorStrikes = false\n\tenableMeteorShowers = false\n")
+        # NeoForge's correction: the incomplete file rotated into the numbered copies, the full file written
+        old_bak.rename(config_dir / "hbmsntm-common-2.toml.bak")
+        (config_dir / common.COMMON_CONFIG).rename(old_bak)
+        (config_dir / common.COMMON_CONFIG).write_text("[explosion]\n\tenableMeteorStrikes = false\n\tenableMeteorShowers = false\n"
+                                                       "\tenableMeteorTails = true\n", encoding="utf-8")
+        report = common.restore_config("acc_a")
+        self.assertTrue(report["ok"])
+        self.assertEqual(sorted(p.name for p in config_dir.iterdir()), ["hbmsntm-common-1.toml.bak"])
+        self.assertEqual(old_bak.read_bytes(), b"older copy")
+        self.assertIsNone(common.restore_config("acc_a"))
+
+    def test_client_config_restore_mismatch_keeps_the_pending_backup(self):
+        self._isolate_config_roots()
+        config_dir = common.STATE / "clients" / "acc_b" / "config"
+        config_dir.mkdir(parents=True)
+        (config_dir / common.COMMON_CONFIG).write_bytes(self.COMMON.encode("utf-8"))
+        pending = common.backup_config("acc_b", config_dir)
+        common.write_meteors_off(config_dir / common.COMMON_CONFIG)
+        (Path(pending["backup"]) / "files" / common.COMMON_CONFIG).write_bytes(b"damaged backup")
+        report = common.restore_config("acc_b")
+        self.assertEqual(report["mismatched"], [common.COMMON_CONFIG])
+        self.assertTrue((common.CONFIG_BACKUPS / "acc_b.json").is_file())
+        (Path(pending["backup"]) / "files" / common.COMMON_CONFIG).write_bytes(self.COMMON.encode("utf-8"))
+        self.assertTrue(common.restore_config("acc_b")["ok"])
+        self.assertEqual((config_dir / common.COMMON_CONFIG).read_bytes(), self.COMMON.encode("utf-8"))
+
+    def test_a_restore_after_the_client_directory_was_removed_drops_the_marker(self):
+        self._isolate_config_roots()
+        client_dir = common.STATE / "clients" / "acc_c"
+        config_dir = client_dir / "config"
+        config_dir.mkdir(parents=True)
+        (config_dir / common.COMMON_CONFIG).write_bytes(self.COMMON.encode("utf-8"))
+        common.backup_config("acc_c", config_dir)
+        common.write_meteors_off(config_dir / common.COMMON_CONFIG)
+        # the run was killed, then client.py clean removed the client directory: the marker stays
+        shutil.rmtree(client_dir)
+        report = common.restore_config("acc_c")
+        self.assertTrue(report["ok"])
+        self.assertEqual((report["restored"], report["removed"], report["mismatched"]), ([], [], []))
+        self.assertIn("acc_c", report["config_dir_gone"])
+        self.assertFalse((common.CONFIG_BACKUPS / "acc_c.json").exists())
+        self.assertFalse(client_dir.exists())
+        self.assertIsNone(common.restore_config("acc_c"))
+
+    def test_config_paths_under_build_of_the_checkout_are_allowed_and_nothing_outside(self):
+        self._isolate_config_roots()
+        saved = common.REPO
+        common.REPO = self.root / "checkout"
+        self.addCleanup(setattr, common, "REPO", saved)
+        work = common.REPO / "build" / "migration" / "oldworld-work" / "run" / "config"
+        work.mkdir(parents=True)
+        self.assertEqual(common.config_path_allowed(work), work.resolve())
+        self.assertEqual(common.config_path_allowed(work / common.COMMON_CONFIG), (work / common.COMMON_CONFIG).resolve())
+        for outside in (self.root / "checkout" / "src" / "config", self.root / "home" / "build" / "config"):
+            with self.assertRaises(SystemExit):
+                common.config_path_allowed(outside)
+        # a link inside build/ that leads out of the checkout is refused
+        (self.root / "elsewhere").mkdir()
+        (common.REPO / "build" / "link").symlink_to(self.root / "elsewhere")
+        with self.assertRaises(SystemExit):
+            common.config_path_allowed(common.REPO / "build" / "link" / "config")
+
+    def test_a_base_directory_that_is_a_link_is_refused(self):
+        self._isolate_config_roots()
+        (self.root / "game" / "config").mkdir(parents=True)
+        common.RUN.symlink_to(self.root / "game")
+        with self.assertRaises(SystemExit):
+            common.config_path_allowed(common.RUN / "config")
+        with self.assertRaises(SystemExit):
+            common.write_meteors_off(common.RUN / "config" / common.COMMON_CONFIG)
+        self.assertFalse((self.root / "game" / "config" / common.COMMON_CONFIG).exists())
+        # a link below the state directory that leads out is refused as before
+        common.STATE.mkdir()
+        (common.STATE / "clients").symlink_to(self.root / "game")
+        with self.assertRaises(SystemExit):
+            common.config_path_allowed(common.STATE / "clients" / "config")
+
+    def test_restore_does_not_write_over_or_remove_a_link(self):
+        self._isolate_config_roots()
+        config_dir = common.STATE / "clients" / "acc_d" / "config"
+        config_dir.mkdir(parents=True)
+        (config_dir / common.COMMON_CONFIG).write_bytes(self.COMMON.encode("utf-8"))
+        common.backup_config("acc_d", config_dir)
+        outside = self.root / "outside.toml"
+        outside.write_bytes(b"user file")
+        (config_dir / common.COMMON_CONFIG).unlink()
+        (config_dir / common.COMMON_CONFIG).symlink_to(outside)
+        with self.assertRaises(SystemExit):
+            common.restore_config("acc_d")
+        self.assertEqual(outside.read_bytes(), b"user file")
+        self.assertTrue((config_dir / common.COMMON_CONFIG).is_symlink())
+        self.assertTrue((common.CONFIG_BACKUPS / "acc_d.json").is_file())
+        # a file the backup found absent is not removed through a link either
+        (config_dir / common.COMMON_CONFIG).unlink()
+        (common.CONFIG_BACKUPS / "acc_d.json").unlink()
+        common.backup_config("acc_d", config_dir)
+        (config_dir / common.COMMON_CONFIG).symlink_to(outside)
+        with self.assertRaises(SystemExit):
+            common.restore_config("acc_d")
+        self.assertEqual(outside.read_bytes(), b"user file")
+        self.assertTrue((config_dir / common.COMMON_CONFIG).is_symlink())
+
+    def test_client_names_are_checked_before_any_backup_path_is_written(self):
+        self._isolate_config_roots()
+        config_dir = common.STATE / "clients" / "acc_a" / "config"
+        config_dir.mkdir(parents=True)
+        for name in ("../../../../run", "../x", "ab", "a" * 17, "a/b"):
+            with self.assertRaises(SystemExit):
+                common.backup_config(name, config_dir)
+            with self.assertRaises(SystemExit):
+                common.restore_config(name)
+        self.assertFalse(common.CONFIG_BACKUPS.exists())
+        self.assertEqual([p.name for p in self.root.rglob("*.json")], [])
+
+    def test_server_stops_and_restores_when_the_config_cannot_be_read_after_done(self):
+        self._isolate_config_roots()
+        self._isolate_state()
+        run = self.root / "run"
+        (run / "config").mkdir(parents=True)
+        config = run / "config" / common.COMMON_CONFIG
+        stopped = []
+        saved = server.stop_and_restore
+        server.stop_and_restore = lambda session, force, timeout: stopped.append(force)
+        self.addCleanup(setattr, server, "stop_and_restore", saved)
+        for content in (b"[explosion]\n\tenableMeteorStrikes = false\n\tenableMeteorStrikes = false\n\tenableMeteorShowers = false\n",
+                        b"[explosion]\n\tenableMeteorStrikes = false\n\tenableMeteorShowers = \xff\xfe\n"):
+            config.write_bytes(content)
+            for allowed in (False, True):
+                stopped.clear()
+                session = dict(run=str(run), meteors=dict(allowed=allowed))
+                self.assertEqual(server.check_meteors(session), 1)
+                self.assertEqual(stopped, [True])
+                self.assertIsNone(common.read_json(common.SESSION)["meteors"]["after_start"])
+                self.assertIn("after_start_error", session["meteors"])
+
+    def test_server_checks_the_meteor_switches_after_done(self):
+        self._isolate_config_roots()
+        self._isolate_state()
+        run = self.root / "run"
+        (run / "config").mkdir(parents=True)
+        config = run / "config" / common.COMMON_CONFIG
+        stopped = []
+        saved = server.stop_and_restore
+        server.stop_and_restore = lambda session, force, timeout: stopped.append(force)
+        self.addCleanup(setattr, server, "stop_and_restore", saved)
+        config.write_text("[explosion]\n\tenableMeteorStrikes = false\n\tenableMeteorShowers = false\n", encoding="utf-8")
+        session = dict(run=str(run), meteors=dict(allowed=False))
+        self.assertEqual(server.check_meteors(session), 0)
+        self.assertTrue(common.meteors_off(common.read_json(common.SESSION)["meteors"]["after_start"]))
+        config.write_text("[explosion]\n\tenableMeteorStrikes = true\n\tenableMeteorShowers = false\n", encoding="utf-8")
+        self.assertEqual(server.check_meteors(dict(run=str(run), meteors=dict(allowed=False))), 1)
+        self.assertEqual(stopped, [True])
+        self.assertEqual(server.check_meteors(dict(run=str(run), meteors=dict(allowed=True))), 0)
+        self.assertEqual(stopped, [True])
 
     def test_chat_lines(self):
         lines = ["[08Nov2026 14:18:58.575] [Render thread/INFO] [x/]: [System] [CHAT] Loaded world",

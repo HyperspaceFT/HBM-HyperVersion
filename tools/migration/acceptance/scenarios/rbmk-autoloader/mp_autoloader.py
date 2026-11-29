@@ -18,6 +18,9 @@ Expected (original 1.7.10 / NEO):
   tritium (original TileEntityRBMKOutgasser.java:38,69-129, OutgasserRecipes.java:36; NEO RBMKOutgasserBlockEntity.java:35,70-125,
   OutgasserRecipes.java:157), which it offers at the port above the column (NEO RBMKBaseBlockEntity.getPortConnections :524-530).
 - the tank values reach the clients with the block entity packets (NEO RBMKOutgasserBlockEntity.serialize, barrel sync).
+- the autoloader sends its piston every tick; the client keeps the received value apart from its saved piston and moves the
+  drawn value onto it over two ticks (original TileEntityRBMKAutoloader.java:131-140; NEO RBMKAutoloaderBlockEntity.java:43-46,
+  150-158,238-252): the executor's dump reads those client fields (client_fields).
 """
 import importlib.util
 import sys
@@ -46,6 +49,7 @@ SITE = (-60, 60)
 LAYOUT = [['rbmk_rod', 'rbmk_rod', 'rbmk_outgasser']]
 TRITIUM_ID = 9                # the numeric id of Fluids.TRITIUM
 EXTEND = 200                  # ticks from the starting tick to the swap
+SPEED = 0.005                 # piston travel per tick (RBMKAutoloaderBlockEntity.SPEED)
 
 EXPECT = [
     ('rbmk-autoloader.mp-autoloader-swap', '专服：装料机装着 1 根新的天然铀 RBMK 燃料棒（命令发放）、下方燃料通道空着；冻结世界走到'
@@ -55,11 +59,11 @@ EXPECT = [
      '1,000 mB 氚，经管道进入钢桶（管道与桶用命令放下，命令搭建；两者的流体类型用命令写成氚，预写）：冲刺到桶里有 1,000 mB 为止，服务端的桶里是 1,000 mB 氚',
      'TileEntityRBMKOutgasser.java:38,69-129, OutgasserRecipes.java:36; RBMKOutgasserBlockEntity.java:35,70-125, OutgasserRecipes.java:157'),
     ('rbmk-outgasser.mp-outgasser-clients', '专服：冲刺结束、服务端空转稳定之后，两个客户端各自的桶与辐照通道罐量副本相同，并与服务端相同'
-     '（活塞位置不在本行：客户端把同步来的值放进只用于绘制的字段，执行器读不到，见 mp-autoloader-piston）',
+     '（活塞位置在 mp-autoloader-piston 一行比较）',
      'RBMKOutgasserBlockEntity serialize, barrel sync'),
-    ('rbmk-autoloader.mp-autoloader-piston', '专服（待人看）：活塞行程走到一半时冻结，两个客户端各截一张图，两张图上装料机的活塞位置相同'
-     '（客户端把同步来的活塞值写进 syncPiston 并插值成 renderPiston，只用于绘制；执行器导出的客户端方块实体数据里的 piston 是区块载入时的值，'
-     '比不出同步，所以只能看图）', 'TileEntityRBMKAutoloader.java:131-140; RBMKAutoloaderBlockEntity.java:43,150-158,238-252'),
+    ('rbmk-autoloader.mp-autoloader-piston', '专服：活塞行程走到一半时冻结，读两个客户端的装料机方块实体（执行器转储的客户端字段）：两个客户端收到的'
+     '活塞值 syncPiston 都与服务端的 piston 完全相同，绘制用的 renderPiston 与之相差不超过 2 刻的行程（2 × 0.005；客户端收到数据后用 2 刻插值追上）；'
+     '各截一张图留作附证', 'TileEntityRBMKAutoloader.java:131-140; RBMKAutoloaderBlockEntity.java:43-46,150-158,238-252'),
     ('rbmk-autoloader.mp-autoloader-restart', '专服重启后（静止、非默认的服务端读数）：燃料通道里的燃料棒、桶里的氚、装料机的设定与重启前相同',
      'RBMKAutoloaderBlockEntity.java:270-286, block entity save'),
 ]
@@ -87,6 +91,12 @@ def give_and_click(ctx, who, item, n_machine):
     ctx.step('close', client=who)
 
 
+def client_piston(ctx, who, pos):
+    """The autoloader's client-only piston fields on client `who` (dump client_fields): syncPiston, renderPiston, lastPiston."""
+    d = ctx.step('dump', client=who, client_fields=True, **{'from': list(pos)})
+    return (d['blocks'][0].get('client_fields') or {}) if d['blocks'] else {}
+
+
 def client_tank(ctx, who, pos, key):
     d = ctx.step('dump', client=who, **{'from': list(pos)})
     nbt = _lib.parse_snbt(d['blocks'][0]['nbt']) if d['blocks'] and d['blocks'][0].get('nbt') else {}
@@ -106,6 +116,11 @@ def run(ctx):
     ctx.rcon('item replace entity %s hotbar.0 with minecraft:air' % a)
     loader = (fuel[0], G + 4, fuel[2])
     placed = Z.block_is(ctx, loader, H + 'rbmk_autoloader')
+    # B within the autoloader's 100-block sync range (networkPackNT(100)) before the world is frozen, wherever an earlier
+    # scenario of the same session left it
+    ctx.step('view', client=b, pos=[loader[0] - 1.5, G + 6, loader[2] + 4.5], look_at=[loader[0] + 0.5, G + 5, loader[2] + 0.5],
+             fly=True, hide_gui=False)
+    ctx.step('wait', client=b, ticks=10)
     ctx.server('tick freeze')
     # the source and the lithium by their screens (opened from above, before the duct and the barrel cover the irradiation channel)
     R.open_column(ctx, a, src[0], src[2], 'RBMKRodScreen')
@@ -134,6 +149,7 @@ def run(ctx):
     ctx.step('wait', client=a, ticks=10)
     shots = [ctx.step('shot', client=who, file=ctx.shot_name('piston-half-%s' % who)).get('image', {}).get('file') for who in (a, b)]
     mid = _lib.block_data(ctx, loader)
+    pistons = {who: client_piston(ctx, who, loader) for who in (a, b)}
     _lib.server_steps(ctx, EXTEND // 2 - 1)
     l199 = _lib.block_data(ctx, loader)
     c199 = _lib.slot_count(_lib.block_data(ctx, fuel), 0)
@@ -170,8 +186,14 @@ def run(ctx):
     co = {n: client_tank(ctx, n, out, 'gas') for n in (a, b)}
     ctx.check('rbmk-outgasser.mp-outgasser-clients', sb2 is not None and cb[a] == cb[b] == sb2 and co[a] == co[b] == sgas2,
               'server after idling: barrel %s, outgasser tank %s; clients: barrel %s, outgasser %s' % (sb2, sgas2, cb, co))
-    ctx.review('rbmk-autoloader.mp-autoloader-piston', 'piston on the server half way %s; one picture per client, taken in the same frozen tick'
-               % mid.get('piston'), [s for s in shots if s])
+    srv_piston = mid.get('piston')
+    ok_piston = (isinstance(srv_piston, float) and 0 < srv_piston < 1
+                 and all(pistons[w].get('syncPiston') == srv_piston for w in (a, b))
+                 and all(isinstance(pistons[w].get('renderPiston'), float)
+                         and abs(pistons[w]['renderPiston'] - srv_piston) <= 2 * SPEED + 1e-9 for w in (a, b)))
+    ctx.check('rbmk-autoloader.mp-autoloader-piston', ok_piston,
+              'frozen half way: server piston %r; client fields A %s, B %s (syncPiston must equal it, renderPiston within %s); '
+              'one picture per client as extra evidence' % (srv_piston, pistons[a], pistons[b], 2 * SPEED), [s for s in shots if s])
 
     def reads():
         lo = _lib.block_data(ctx, loader)

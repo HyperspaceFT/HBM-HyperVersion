@@ -34,8 +34,8 @@ shell_steel, tank_steel, pipe_steel, reinforced_stone, furnace_combination, ingo
 planks, coal, iron ingots, stone bricks, furnace, crafting table, redstone blocks, water buckets, cobblestone). Not on that list but given as well:
 the steel anvil (made in stage 2 by smithing an iron anvil with 10 steel ingots) and the fluid identifier (dye, vacuum
 tube, iron plate). The identifier's fluid is chosen in its own screen (FluidScreen): with an empty search the screen
-lists the first nine fluids (water and steam among them); coal tar oil needs a typed search, which the executor cannot
-type, so the fluid burner's identifier is given already set to coal tar oil (the one pre-written state, marked 预写).
+lists the first nine fluids (water and steam among them); coal tar oil needs a typed search, so the fluid burner's identifier
+is given plain and set to coal tar oil in its screen by typing the fluid's language key (the first result checked by its tooltip).
 """
 import json
 import sys
@@ -153,9 +153,11 @@ E = [
     ('fluid-burner.craft', 'steel anvil: fluid burner (4 steel tanks, 3 steel pipes, 12 titanium ingots, 8 copper ingots) and a firebox',
      'AnvilRecipes.java:549-556,387-394; orig AnvilRecipes.java:293-300,273-278'),
     ('fluid-burner.line', 'combination oven on a burning firebox: 4 coal -> 4 coke + 4 x 100 mB coal tar oil, pushed into the fluid burner '
-     'beside it (identifier 预写: set to coal tar oil by command), switched on in its GUI at 1 mB/t: 250,000 / 1,000 = 250 TU per mB, '
+     'beside it (the identifier set to coal tar oil in its own screen by a typed search, the first result checked by its tooltip; '
+     'the identifier then holds the fluid, else the row is not run), switched on in its GUI at 1 mB/t: 250,000 / 1,000 = 250 TU per mB, '
      'no cooling while on, so its heat = 250 x mB burnt at every read and 100,000 TU with the tank empty at the end',
      'CombinationRecipes.java:30; MachineFurnaceCombinationBlockEntity.java:80-86; HeaterOilburnerBlockEntity.java:91-134; Fluids.java:737; '
+     'FluidScreen.java:130-152,172-188; '
      'orig CombinationRecipes.java:41, TileEntityHeaterOilburner.java:90-96, Fluids.java:763'),
     ('fluid-burner.reload', 'after leaving and opening the world: the burner heat, tank, fluid type, switch and burn setting and the oven\'s coke are unchanged',
      'HeaterOilburnerBlockEntity.java:291-307'),
@@ -851,11 +853,13 @@ def section_b(ctx, saved):
 def section_f(ctx, saved):
     x, z = SECTION_X['F'], Z0
     _lib.go_near(ctx, x, Y, z)
-    # 预写: the identifier's fluid (custom data Fluid1 = coal tar oil, FluidIDMultiItem.java:94-104) - see the module notes
     give(ctx, [('hbmsntm:tank_steel', 4), ('hbmsntm:pipe_steel', 3), ('hbmsntm:ingot_titanium', 12), ('hbmsntm:ingot_copper', 16),
                ('hbmsntm:plate_steel', 8), ('minecraft:furnace', 1), ('hbmsntm:furnace_combination', 1), ('minecraft:cobblestone', 1), (ANVIL, 1),
-               ('hbmsntm:fluid_identifier_multi[minecraft:custom_data={Fluid1:%d},hbmsntm:meta=%d]' % (COALCREOSOTE, COALCREOSOTE), 1),
+               ('hbmsntm:fluid_identifier_multi', 1),
                ('minecraft:coal', 5)])
+    # the identifier's fluid (FluidIDMultiItem.java:94-104) is set in its own screen, standing on the section's ground (survival,
+    # nothing built there yet, nothing overhead)
+    _lib.pick_fluid_typed(ctx, 'hbmfluid.coalcreosote', COALCREOSOTE, [x + 0.5, Y, z + 0.5])
     anvil, stand = build_anvil(ctx, x - 8, z + 8)
     recipes = anvil_recipes(ctx)
     ob_ok, ob_line = anvil_build(ctx, anvil, stand, recipes, 'hbmsntm:heater_oilburner', 'hbmsntm:ingot_copper')

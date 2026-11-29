@@ -42,7 +42,9 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -50,8 +52,11 @@ import java.util.function.Supplier;
 @NotableComments
 public class BulletConfig implements Cloneable {
     public static List<BulletConfig> configs = new ArrayList<>();
+    private static final Map<String, BulletConfig> byName = new HashMap<>();
 
+    /** Runtime index into {@link #configs}, only for entity sync; saved data uses the name */
     public int id;
+    private String name;
 
     private Supplier<ComparableStack> ammoSupplier;
     private Supplier<ItemStack> casingItemSupplier;
@@ -99,17 +104,24 @@ public class BulletConfig implements Cloneable {
     public BiConsumer<BulletBaseMK4, Float> renderer;
     public BiConsumer<BulletBeamBase, Float> rendererBeam;
 
-    public BulletConfig() {
-        this.id = configs.size();
-        configs.add(this);
+    /** The name is what guns save in their stacks, so it has to stay the same however the creation order changes */
+    public BulletConfig(String name) {
+        this.register(name);
     }
 
-    /** Required for the clone() operation to reset the ID, otherwise the ID and config entry will be the same as the original */
-    public BulletConfig forceReRegister() {
+    private void register(String name) {
+        if(name == null || name.isEmpty()) throw new IllegalArgumentException("A bullet config needs a name");
+        if(byName.containsKey(name)) throw new IllegalStateException("Duplicate bullet config name: " + name);
+        this.name = name;
         this.id = configs.size();
         configs.add(this);
-        return this;
+        byName.put(name, this);
     }
+
+    public String getName() { return this.name; }
+
+    @Nullable
+    public static BulletConfig getByName(String name) { return byName.get(name); }
 
     public BulletConfig setBeam() {														this.pType = ProjectileType.BEAM; return this; }
     public BulletConfig setChunkloading() {												this.pType = ProjectileType.BULLET_CHUNKLOADING; return this; }
@@ -268,13 +280,14 @@ public class BulletConfig implements Cloneable {
         if(!living.isAlive()) ConfettiUtil.createConfetti(living, bullet.config.dmgClass);
     };
 
-    @Override
-    public BulletConfig clone() {
+    /** The copy is registered as a config of its own under the given name */
+    public BulletConfig clone(String name) {
         try {
             BulletConfig clone = (BulletConfig) super.clone();
-            clone.forceReRegister();
+            clone.register(name);
             return clone;
-        } catch(CloneNotSupportedException ignored) { }
-        return null;
+        } catch(CloneNotSupportedException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

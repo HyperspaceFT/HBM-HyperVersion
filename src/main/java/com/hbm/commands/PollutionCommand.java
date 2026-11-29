@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Locale;
 
-// todo suggestions and make translatable strings
+// todo suggestions
 public class PollutionCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -45,7 +45,7 @@ public class PollutionCommand {
         float amount = FloatArgumentType.getFloat(context, "amount");
         String rad = StringArgumentType.getString(context, "type").toUpperCase(Locale.US);
         PollutionHandler.setPollution(level, player.blockPosition(), PollutionHandler.PollutionType.valueOf(rad), amount);
-        context.getSource().sendSuccess(() -> Component.literal("SET POLLUTION TO " + amount), true);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.pollution.set", amount), true);
 
         return 1;
     }
@@ -60,7 +60,7 @@ public class PollutionCommand {
         PollutionHandler.PollutionType pollutionType = PollutionHandler.PollutionType.valueOf(type);
         PollutionHandler.PollutionData data = PollutionHandler.getPollutionData(level,  player.blockPosition());
         if(data == null) return 0;
-        context.getSource().sendSuccess(() -> Component.literal("POLLUTION IS " + data.pollution[pollutionType.ordinal()]), true);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.pollution.get", data.pollution[pollutionType.ordinal()]), true);
 
         return 1;
     }

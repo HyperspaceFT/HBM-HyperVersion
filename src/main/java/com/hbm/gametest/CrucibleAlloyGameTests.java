@@ -85,7 +85,7 @@ import static com.hbm.gametest.SmokeTestSupport.guard;
  * {@link MaterialSystemGameTests}; every test has its own batch.
  * <p>
  * Expected values come from the ORIGINAL, cited beside each group of checks (CrucibleRecipes.java:58-127; TileEntityCrucible.java:64-65,
- * 408-430,455-503; MatDistribution.java:85; AnvilRecipes.java:60-72,868-951,1046-1064; NTMAnvil.java:42-49; CraftingManager.java:294-296;
+ * 408-430,455-503; MatDistribution.java:85; AnvilRecipes.java:60-72,879-962,1057-1076; NTMAnvil.java:42-49; CraftingManager.java:294-296;
  * SerializableRecipe.java:142-156), not from the NEO implementation. NEO-only expectations are marked as such.
  * <p>
  * Real classes and state: the recipe lists the server loaded, the registered items and recipes, a real crucible placed the way a player
@@ -372,7 +372,7 @@ public class CrucibleAlloyGameTests {
     }
 
     // 4. ferrouranium anvil (AnvilRecipes.java:62-72 iron / lead anvil + 10 ingot_ferrouranium -> anvil_ferrouranium, smithing tier 1;
-    // NTMAnvil.java:42-49 tiers; AnvilRecipes.java:868-872 moderator row at tier 4; :1046-1064 isTierValid: tier >= tierLower without an upper bound)
+    // NTMAnvil.java:42-49 tiers; AnvilRecipes.java:879-884 moderator row at tier 4; :1070-1076 isTierValid: tier >= tierLower without an upper bound)
     @GameTest(template = TEMPLATE, batch = "alloy_anvil_ferrouranium", timeoutTicks = 100)
     public static void anvil_ferrouranium(GameTestHelper helper) {
         guard(() -> {
@@ -424,8 +424,8 @@ public class CrucibleAlloyGameTests {
         done(helper, "anvil_ferrouranium");
     }
 
-    // 5. the twelve tier-4 RBMK recycling rows (original AnvilRecipes.java:868-901,914-925 and the !enable528 branch :927-951; the 1:many
-    // constructor's RECYCLING overlay :1026-1030; outputs without a chance = 1.0). Not ported: the ReaSim rows :902-913, reactor_research :952-962.
+    // 5. the twelve tier-4 RBMK recycling rows (original AnvilRecipes.java:879-912,925-936 and the !enable528 branch :938-962; the 1:many
+    // constructor's RECYCLING overlay :1039-1043; outputs without a chance = 1.0). Not ported: the ReaSim rows :913-924, reactor_research :963-973.
     @GameTest(template = TEMPLATE, batch = "alloy_rbmk_recycling_rows", timeoutTicks = 100)
     public static void rbmk_recycling_rows(GameTestHelper helper) {
         guard(() -> {
@@ -472,7 +472,7 @@ public class CrucibleAlloyGameTests {
                 indices.add(k);
                 order.add(in.item);
                 Object[] outs = want.get(in.item);
-                check(outs != null, "construction row " + k + " recycles " + in.item + ", which the original does not recycle at :868-951");
+                check(outs != null, "construction row " + k + " recycles " + in.item + ", which the original does not recycle at :879-962");
                 check(recipe.tierLower == TIER_NUCLEAR && recipe.tierUpper == -1 && recipe.getOverlay() == OverlayType.RECYCLING,
                         in.item + " row: tier " + recipe.tierLower + ".." + recipe.tierUpper + " overlay " + recipe.getOverlay() + ", expected 4..-1 RECYCLING");
                 check(recipe.output.size() * 2 == outs.length, in.item + " row has " + recipe.output.size() + " outputs, expected " + outs.length / 2);

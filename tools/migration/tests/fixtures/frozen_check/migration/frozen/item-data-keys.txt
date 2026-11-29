@@ -1,0 +1,4 @@
+# item data keys
+[ItemSample]
+Slot src/main/java/com/hbm/Sample.java.txt:3
+charge_state src/main/java/com/hbm/Sample.java.txt:4 charge state

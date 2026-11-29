@@ -1,0 +1,4 @@
+# block entity nbt keys
+[block_entity:hbmsntm:machine]
+Energy int
+Items[].Slot byte

@@ -200,7 +200,8 @@ public class Goal32BGameTests {
         MachineRadarBlockEntity radar = core(helper, rel, NtmBlocks.MACHINE_RADAR.get(), MachineRadarBlockEntity.class);
         BlockPos pos = radar.getBlockPos();
         int range = radar.getRange();
-        // the four corner cells; only those whose region file does not exist yet count as "never generated"
+        // the four corner cells; one counts as "never generated" only when no cell of its sweep tick (the 100 cells index / 100 * 100 .. + 99,
+        // :182-185) lies over an existing region file or a loaded chunk
         int[] corners = { 0, 199, 199 * 200, 199 * 200 + 199 };
         List<Integer> far = new ArrayList<>();
         guard(() -> {
@@ -208,11 +209,22 @@ public class Goal32BGameTests {
                 int cx = cellX(pos, range, index) >> 4;
                 int cz = cellZ(pos, range, index) >> 4;
                 Path region = MachineRadarBlockEntity.getRegionFile(level, cx, cz);
-                boolean absent = !Files.exists(region) && level.getChunkSource().chunkMap.getVisibleChunkIfPresent(ChunkPos.asLong(cx, cz)) == null;
                 LOGGER.info("{} radar_map: corner cell {} over chunk {} {} in {} (exists {})", TAG, index, cx, cz, region.getFileName(), Files.exists(region));
-                if(absent) far.add(index);
+                // a saved chunk read in the tick counts toward the load cap (MachineRadarBlockEntity.java:82, :163; TileEntityMachineRadarNT.java:192, counted at :196 and :200),
+                // and once it is reached the remaining cells of that tick stay 0 until the next sweep, so the corner's tick must be free of saved chunks
+                String excluded = null;
+                int first = index / 100 * 100;
+                for(int cell = first; cell < first + 100 && excluded == null; cell++) {
+                    int ccx = cellX(pos, range, cell) >> 4;
+                    int ccz = cellZ(pos, range, cell) >> 4;
+                    Path cellRegion = MachineRadarBlockEntity.getRegionFile(level, ccx, ccz);
+                    if(Files.exists(cellRegion)) excluded = "cell " + cell + " of its tick lies in the existing region file " + cellRegion.getFileName();
+                    else if(level.getChunkSource().chunkMap.getVisibleChunkIfPresent(ChunkPos.asLong(ccx, ccz)) != null) excluded = "cell " + cell + " of its tick lies over the loaded chunk " + ccx + " " + ccz;
+                }
+                if(excluded == null) far.add(index);
+                else LOGGER.info("{} radar_map: corner cell {} excluded: {}", TAG, index, excluded);
             }
-            check(!far.isEmpty(), "every corner of the radar's range lies in a region file that already exists; the test needs a never-generated region");
+            check(!far.isEmpty(), "no corner of the radar's range has a clean sweep tick (cells " + Arrays.toString(corners) + "): each tick crosses an existing region file or a loaded chunk; the test needs a never-generated tick");
             level.setBlockAndUpdate(new BlockPos(pos.getX(), 70, pos.getZ()), Blocks.STONE.defaultBlockState());
             radar.showMap = true;
         }).run();
@@ -475,7 +487,7 @@ public class Goal32BGameTests {
                 check(ok, BuiltInRegistries.BLOCK.getKey(ore) + " centrifuges to " + List.of(got) + ", expected 3 x 1 " + BuiltInRegistries.ITEM.getKey(powder) + " and 1 gravel");
             }
             int rowsNow = CentrifugeRecipes.getJeiRecipes().size();
-            check(rowsNow == 88 && CentrifugeRecipes.getDefaultRecipes().size() == 88, "the centrifuge table has " + rowsNow + " / " + CentrifugeRecipes.getDefaultRecipes().size() + " rows, expected 88");
+            check(rowsNow == 87 && CentrifugeRecipes.getDefaultRecipes().size() == 87, "the centrifuge table has " + rowsNow + " / " + CentrifugeRecipes.getDefaultRecipes().size() + " rows, expected 87");
         }).run();
         passed("centrifuge").run();
         helper.succeed();
@@ -557,11 +569,13 @@ public class Goal32BGameTests {
         guard(() -> {
             ServerLevel level = helper.getLevel();
             int[] freqs = { 900, 3, 77777, 12, 5, 4096, 1 };
-            check(!XSatelliteRegistry.satellites.isEmpty(), "no satellite types are registered");
+            List<Integer> ids = new ArrayList<>(XSatelliteRegistry.getSatellites().keySet());
+            check(!ids.isEmpty(), "no satellite types are registered");
             SatelliteSavedData data = new SatelliteSavedData();
-            for(int i = 0; i < freqs.length; i++) data.sats.put(freqs[i], XSatelliteRegistry.createFromId(i % XSatelliteRegistry.satellites.size()));
+            for(int i = 0; i < freqs.length; i++) data.sats.put(freqs[i], XSatelliteRegistry.createFromId(ids.get(i % ids.size())));
             check(Arrays.equals(data.sats.keySet().stream().mapToInt(Integer::intValue).toArray(), freqs), "the map iterates " + data.sats.keySet() + ", expected the insertion order " + Arrays.toString(freqs));
             CompoundTag tag = data.save(new CompoundTag(), level.registryAccess());
+            for(int i = 0; i < freqs.length; i++) check(tag.getInt("sat_id_" + i) == ids.get(i % ids.size()), "satellite " + i + " was saved with ID " + tag.getInt("sat_id_" + i) + ", expected " + ids.get(i % ids.size()));
             SatelliteSavedData loaded = SatelliteSavedData.load(tag, level.registryAccess());
             int[] order = loaded.sats.keySet().stream().mapToInt(Integer::intValue).toArray();
             check(Arrays.equals(order, freqs), "after save and load the satellites are in the order " + Arrays.toString(order) + ", expected " + Arrays.toString(freqs));

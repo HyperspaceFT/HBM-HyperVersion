@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbmsntm:powder_calcium"
+    },
+    {
+      "item": "hbmsntm:powder_fire"
+    },
+    {
+      "item": "hbmsntm:niter"
+    },
+    {
+      "item": "hbmsntm:sulfur"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "hbmsntm:powder_fertilizer"
+  }
+}

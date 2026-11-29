@@ -243,10 +243,10 @@ public class SoyuzLauncherBlockEntity extends MachineBaseBlockEntity implements 
         }
 
         if(mode == 1) {
-            NonNullList<ItemStack> payload = NonNullList.withSize(27, ItemStack.EMPTY);
+            NonNullList<ItemStack> payload = NonNullList.withSize(18, ItemStack.EMPTY);
 
             for(int i = 9; i < 27; i++) {
-                payload.add(slots.get(i));
+                payload.set(i - 9, slots.get(i));
                 this.setItem(i, ItemStack.EMPTY);
             }
 

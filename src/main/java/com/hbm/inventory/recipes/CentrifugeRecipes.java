@@ -161,7 +161,6 @@ public class CentrifugeRecipes extends SerializableRecipe {
         setRecipe(Blocks.NETHER_GOLD_ORE, stack(NtmItems.POWDER_GOLD.get(), 1), stack(NtmItems.POWDER_GOLD.get(), 1), stack(NtmItems.POWDER_GOLD.get(), 1), stack(Blocks.NETHERRACK, 1));
 
         setRecipe(NtmBlocks.ORE_LIGNITE.get(), stack(NtmItems.POWDER_LIGNITE.get(), 2), stack(NtmItems.POWDER_LIGNITE.get(), 2), stack(NtmItems.POWDER_LIGNITE.get(), 2), stack(Blocks.GRAVEL, 1));
-        setRecipe(NtmBlocks.ORE_LIGNITE_DEEPSLATE.get(), stack(NtmItems.POWDER_LIGNITE.get(), 2), stack(NtmItems.POWDER_LIGNITE.get(), 2), stack(NtmItems.POWDER_LIGNITE.get(), 2), stack(Blocks.GRAVEL, 1));
         // Original CentrifugeRecipes.java:90-94: the second output is two ilmenite chunks; NEO has no ilmenite item, so a second titanium
         // powder stands in (migration/GOAL19.md, kept linked to the titanium chain)
         setRecipe(NtmBlocks.ORE_TITANIUM.get(), stack(NtmItems.POWDER_TITANIUM.get(), 1), stack(NtmItems.POWDER_TITANIUM.get(), 1), stack(NtmItems.POWDER_IRON.get(), 1), stack(Blocks.GRAVEL, 1));

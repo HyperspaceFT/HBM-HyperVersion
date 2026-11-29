@@ -27,8 +27,9 @@ def _crane(ctx, x, z):
 
 
 def _sound(ctx, x, z):
-    ctx.step('cmd', command='setblock %d %d %d minecraft:gold_block' % (x, G - 1, z))
-    ctx.step('cmd', command='setblock %d %d %d minecraft:note_block[instrument=bell]' % (x, G, z))
+    # the gold block stands inside the cloned region (G..), so the reset button restores it with the note block
+    ctx.step('cmd', command='setblock %d %d %d minecraft:gold_block' % (x, G, z))
+    ctx.step('cmd', command='setblock %d %d %d minecraft:note_block[instrument=bell]' % (x, G + 1, z))
 
 
 STATIONS = [

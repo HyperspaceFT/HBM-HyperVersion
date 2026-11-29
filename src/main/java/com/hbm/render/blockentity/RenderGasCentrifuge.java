@@ -35,7 +35,7 @@ public class RenderGasCentrifuge extends BlockEntityRendererNT<MachineGasCentrif
         RenderContext.translate(0.5F, 0.0F, 0.5F);
 
         // Original RenderCentrifuge.java:26-31 angles for the placement direction (NEO FACING points the same way as the original
-        // dir): NORTH 90, WEST 180, SOUTH 270, EAST 0, like RenderArcWelder; NEO's RenderCentrifuge keeps its own older mapping.
+        // dir): NORTH 90, WEST 180, SOUTH 270, EAST 0, like RenderArcWelder and RenderCentrifuge.
         Direction facing = be.getBlockState().getValue(DummyableBlock.FACING);
         switch(facing) {
             case NORTH -> RenderContext.mulPose(Axis.YP.rotationDegrees(90F));

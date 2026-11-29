@@ -338,6 +338,7 @@ def run(ctx):
     def break_belt(hold_ticks):
         cmd(ctx, 'setblock %d %d 14 hbmsntm:conveyor[facing=west,shape=straight]' % (x0, Y))
         wands_before = count(ctx, WAND)
+        _lib.focused(ctx)  # a lost focus ends the scenario: the rows not yet decided are not run, not failed
         ctx.step('view', pos=[x0 + 0.5, Y, 16.5], look_at=[x0 + 0.5, Y + 0.1, 14.5], fly=False, hide_gui=False)
         ctx.step('attack', target=dict(pos=[x0, Y, 14], face='up', offset=[0, -0.8, 0]), any_hit=True, hold=hold_ticks, after=10)
         es = ctx.step('dump', **{'from': [x0 - 2, Y - 1, 12], 'to': [x0 + 2, Y + 2, 17]}, entities=True)['entities']

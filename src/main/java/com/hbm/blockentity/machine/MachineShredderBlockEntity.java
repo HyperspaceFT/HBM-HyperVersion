@@ -9,7 +9,6 @@ import com.hbm.inventory.recipes.ShredderRecipes;
 import com.hbm.items.NtmItems;
 import com.hbm.lib.Library;
 import com.hbm.util.fauxpointtwelve.DirPos;
-import com.hbm.sound.AudioWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -47,7 +46,6 @@ public class MachineShredderBlockEntity extends MachineBaseBlockEntity implement
     public int progress;
     public int soundCycle;
     private int operatingStatus = STATUS_IDLE;
-    private AudioWrapper audio;
 
     public MachineShredderBlockEntity(BlockPos pos, BlockState state) {
         super(NtmBlockEntityTypes.MACHINE_SHREDDER.get(), pos, state, 30);
@@ -62,26 +60,7 @@ public class MachineShredderBlockEntity extends MachineBaseBlockEntity implement
     public void updateEntity() {
         if(this.level == null) return;
 
-        if(this.level.isClientSide) {
-            if(this.operatingStatus == STATUS_RUNNING) {
-                if(this.audio == null) {
-                    this.audio = this.createAudioLoop();
-                    if(this.audio != null) {
-                        this.audio.startSound();
-                    }
-                } else if(!this.audio.isPlaying()) {
-                    this.audio = this.rebootAudio(this.audio);
-                }
-
-                if(this.audio != null) {
-                    this.audio.keepAlive();
-                }
-            } else if(this.audio != null) {
-                this.audio.stopSound();
-                this.audio = null;
-            }
-            return;
-        }
+        if(this.level.isClientSide) return;
 
         for(DirPos dirPos : this.getConPos()) {
             this.trySubscribe(this.level, dirPos);
@@ -89,9 +68,10 @@ public class MachineShredderBlockEntity extends MachineBaseBlockEntity implement
 
         long previousPower = this.power;
         int previousProgress = this.progress;
-        int previousSoundCycle = this.soundCycle;
         this.power = this.getPower();
         this.operatingStatus = this.findOperatingStatus();
+
+        if(this.progress == 0) this.soundCycle = 0;
 
         if(this.operatingStatus == STATUS_RUNNING) {
             this.progress++;
@@ -103,17 +83,20 @@ public class MachineShredderBlockEntity extends MachineBaseBlockEntity implement
                 this.setChanged();
             }
 
+            // One-shot minecart rumble every 50 running ticks, restarted with each item (original TileEntityMachineShredder.java:245, :261-266).
+            if(this.soundCycle == 0) {
+                this.level.playSound(null, this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), SoundEvents.MINECART_RIDING, SoundSource.BLOCKS, this.getVolume(1.0F), 0.75F);
+            }
             this.soundCycle++;
             if(this.soundCycle >= 50) {
                 this.soundCycle = 0;
             }
         } else {
             this.progress = 0;
-            this.soundCycle = 0;
         }
 
         this.setPower(Library.chargeTEFromItems(this.slots, BATTERY, this.power, this.getMaxPower()));
-        if(previousPower != this.power || previousProgress != this.progress || previousSoundCycle != this.soundCycle) {
+        if(previousPower != this.power || previousProgress != this.progress) {
             this.setChanged();
         }
         this.networkPackNT(25);
@@ -314,7 +297,6 @@ public class MachineShredderBlockEntity extends MachineBaseBlockEntity implement
         this.maxPower = tag.contains("maxPower") && tag.getLong("maxPower") > 0 ? tag.getLong("maxPower") : 10_000L;
         this.power = this.getPower();
         this.progress = Math.max(0, Math.min(tag.getInt("progress"), PROCESSING_SPEED - 1));
-        this.soundCycle = Math.max(0, Math.min(tag.getInt("soundCycle"), 49));
         this.operatingStatus = STATUS_IDLE;
     }
 
@@ -324,7 +306,6 @@ public class MachineShredderBlockEntity extends MachineBaseBlockEntity implement
         tag.putLong("power", this.power);
         tag.putLong("maxPower", this.maxPower);
         tag.putInt("progress", this.progress);
-        tag.putInt("soundCycle", this.soundCycle);
     }
 
     @Override
@@ -333,7 +314,6 @@ public class MachineShredderBlockEntity extends MachineBaseBlockEntity implement
         buf.writeLong(this.power);
         buf.writeLong(this.maxPower);
         buf.writeInt(this.progress);
-        buf.writeInt(this.soundCycle);
         buf.writeInt(this.operatingStatus);
     }
 
@@ -343,7 +323,6 @@ public class MachineShredderBlockEntity extends MachineBaseBlockEntity implement
         this.power = buf.readLong();
         this.maxPower = buf.readLong();
         this.progress = buf.readInt();
-        this.soundCycle = buf.readInt();
         this.operatingStatus = buf.readInt();
     }
 
@@ -378,29 +357,6 @@ public class MachineShredderBlockEntity extends MachineBaseBlockEntity implement
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
         return new MachineShredderMenu(id, inventory, this);
-    }
-
-    @Override
-    public AudioWrapper createAudioLoop() {
-        return AudioWrapper.getLoopedSound(SoundEvents.MINECART_RIDING, SoundSource.BLOCKS, this, 1.0F, 15F, 0.65F, 20);
-    }
-
-    @Override
-    public void onChunkUnloaded() {
-        super.onChunkUnloaded();
-        if(this.audio != null) {
-            this.audio.stopSound();
-            this.audio = null;
-        }
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        if(this.audio != null) {
-            this.audio.stopSound();
-            this.audio = null;
-        }
     }
 
     public boolean hasPermission(Player player) {

@@ -31,8 +31,8 @@ public class GunFactory {
         NtmItems.AMMO_STANDARD = itemRegistry.register("ammo_standard", () -> new EnumMultiItem(new Properties(), Ammo.class, true, true));
         NtmItems.AMMO_SECRET = itemRegistry.register("ammo_secret", () -> new EnumMultiItem(new Properties(), AmmoSecret.class, true, true));
 
-        ammo_debug = new BulletConfig().setItem(NtmItems.AMMO_DEBUG).setSpread(0.01F).setRicochetAngle(45).setCasing(CASING44.clone().register("DEBUG0"));
-        ammo_debug_shot = new BulletConfig().setItem(NtmItems.AMMO_DEBUG).setSpread(0.05F).setProjectiles(6).setRicochetAngle(45).setCasing(CASING44.clone().register("DEBUG1"));
+        ammo_debug = new BulletConfig("ammo_debug").setItem(NtmItems.AMMO_DEBUG).setSpread(0.01F).setRicochetAngle(45).setCasing(CASING44.clone().register("DEBUG0"));
+        ammo_debug_shot = new BulletConfig("ammo_debug_shot").setItem(NtmItems.AMMO_DEBUG).setSpread(0.05F).setProjectiles(6).setRicochetAngle(45).setCasing(CASING44.clone().register("DEBUG1"));
 
         NtmItems.GUN_DEBUG = itemRegistry.register("gun_debug",
                 () -> new GunBaseNTItem(WeaponQuality.DEBUG, new GunConfig()

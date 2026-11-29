@@ -5,6 +5,7 @@ import com.hbm.config.NtmConfig;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.NtmItems;
+import com.hbm.items.food.DrinkItem;
 import com.hbm.items.component.NtmDataComponents;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.item.ItemStack;
@@ -37,8 +38,32 @@ public class FluidContainerRegistry {
         FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BUCKET), Fluids.WATER, 1000));
         FluidContainerRegistry.registerContainer(new FluidContainer(PotionContents.createItemStack(Items.POTION, Potions.WATER), new ItemStack(Items.GLASS_BOTTLE), Fluids.WATER, 250));
 
-        // Original FluidContainerRegistry.java:45: gas shale holds petroleum gas and leaves nothing behind once emptied
+        // Original FluidContainerRegistry.java:35
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(Items.LAVA_BUCKET), new ItemStack(Items.BUCKET), Fluids.LAVA, 1000));
+
+        // Original FluidContainerRegistry.java:40-42: the three fuel barrels empty into a steel tank
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmBlocks.BARREL_RED.get()), new ItemStack(NtmItems.TANK_STEEL.get()), Fluids.DIESEL, 10000));
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmBlocks.BARREL_PINK.get()), new ItemStack(NtmItems.TANK_STEEL.get()), Fluids.KEROSENE, 10000));
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmBlocks.BARREL_LOX.get()), new ItemStack(NtmItems.TANK_STEEL.get()), Fluids.OXYGEN, 10000));
+
+        // Original FluidContainerRegistry.java:45: gas shale holds petroleum gas and leaves nothing behind once emptied. Oil ore (:44)
+        // stays out (GOAL11A.md:87).
         FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmBlocks.ORE_GNEISS_GAS.get()), ItemStack.EMPTY, Fluids.PETROLEUM, NtmConfig.enable528() ? 50 : 250));
+
+        // Original FluidContainerRegistry.java:47-53,55,57,63,65,67; the rows whose items NEO does not have are left out
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmItems.CELL_DEUTERIUM.get()), new ItemStack(NtmItems.CELL_EMPTY.get()), Fluids.DEUTERIUM, 1000));
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmItems.CELL_TRITIUM.get()), new ItemStack(NtmItems.CELL_EMPTY.get()), Fluids.TRITIUM, 1000));
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmItems.CELL_UF6.get()), new ItemStack(NtmItems.CELL_EMPTY.get()), Fluids.UF6, 1000));
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmItems.CELL_PUF6.get()), new ItemStack(NtmItems.CELL_EMPTY.get()), Fluids.PUF6, 1000));
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmItems.CELL_ANTIMATTER.get()), new ItemStack(NtmItems.CELL_EMPTY.get()), Fluids.AMAT, 1000));
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmItems.CELL_ANTI_SCHARBIDIUM.get()), new ItemStack(NtmItems.CELL_EMPTY.get()), Fluids.ASCHRAB, 1000));
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmItems.CELL_SAS3.get()), new ItemStack(NtmItems.CELL_EMPTY.get()), Fluids.SAS3, 1000));
+        // the original's ingot_mercury is the mercury droplet, NEO's nugget_mercury
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmItems.NUGGET_MERCURY.get()), ItemStack.EMPTY, Fluids.MERCURY, 125));
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmItems.ROD_ZIRNOX_TRITIUM.get()), new ItemStack(NtmItems.ROD_ZIRNOX_EMPTY.get()), Fluids.TRITIUM, 2000));
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(NtmItems.IV_BLOOD.get()), new ItemStack(NtmItems.IV_EMPTY.get()), Fluids.BLOOD, 100));
+        FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(Items.EXPERIENCE_BOTTLE), new ItemStack(Items.GLASS_BOTTLE), Fluids.XPJUICE, 100));
+        FluidContainerRegistry.registerContainer(new FluidContainer(MetaHelper.newStack(NtmItems.DRINK, DrinkItem.DrinkType.MUG), MetaHelper.newStack(NtmItems.DRINK, DrinkItem.DrinkType.CAN_EMPTY), Fluids.MUG, 100));
 
         FluidType[] fluids = Fluids.getAll();
         for (int i = 1; i < fluids.length; i++) {

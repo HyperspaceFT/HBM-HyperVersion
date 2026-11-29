@@ -53,6 +53,11 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:explosion_decay"
+            }
+          ],
           "name": "hbmsntm:cobalt_pickaxe",
           "weight": 10
         },
@@ -67,6 +72,9 @@
                 "min": 1.0
               },
               "function": "minecraft:set_count"
+            },
+            {
+              "function": "minecraft:explosion_decay"
             }
           ],
           "name": "hbmsntm:ingot_zirconium",
@@ -83,6 +91,9 @@
                 "min": 1.0
               },
               "function": "minecraft:set_count"
+            },
+            {
+              "function": "minecraft:explosion_decay"
             }
           ],
           "name": "hbmsntm:ingot_niobium",
@@ -99,6 +110,9 @@
                 "min": 1.0
               },
               "function": "minecraft:set_count"
+            },
+            {
+              "function": "minecraft:explosion_decay"
             }
           ],
           "name": "hbmsntm:ingot_cobalt",
@@ -115,6 +129,9 @@
                 "min": 1.0
               },
               "function": "minecraft:set_count"
+            },
+            {
+              "function": "minecraft:explosion_decay"
             }
           ],
           "name": "hbmsntm:ingot_boron",
@@ -122,6 +139,11 @@
         },
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:explosion_decay"
+            }
+          ],
           "name": "hbmsntm:ingot_starmetal",
           "weight": 5
         },
@@ -136,6 +158,9 @@
                 "min": 1.0
               },
               "function": "minecraft:set_count"
+            },
+            {
+              "function": "minecraft:explosion_decay"
             }
           ],
           "name": "hbmsntm:crystal_gold",
@@ -152,6 +177,9 @@
                 "min": 4.0
               },
               "function": "minecraft:set_count"
+            },
+            {
+              "function": "minecraft:explosion_decay"
             }
           ],
           "name": "hbmsntm:circuit_vacuum_tube",
@@ -168,6 +196,9 @@
                 "min": 2.0
               },
               "function": "minecraft:set_count"
+            },
+            {
+              "function": "minecraft:explosion_decay"
             }
           ],
           "name": "hbmsntm:circuit_microchip",
@@ -175,11 +206,21 @@
         },
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:explosion_decay"
+            }
+          ],
           "name": "hbmsntm:launch_code_piece",
           "weight": 5
         },
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:explosion_decay"
+            }
+          ],
           "name": "hbmsntm:gem_alexandrite"
         },
         {
@@ -190,6 +231,9 @@
                 "hbmsntm:meta": 1
               },
               "function": "minecraft:set_components"
+            },
+            {
+              "function": "minecraft:explosion_decay"
             }
           ],
           "name": "hbmsntm:blueprint_folder"

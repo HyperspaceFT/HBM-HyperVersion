@@ -212,6 +212,7 @@ def run(ctx):
     ctx.step('cmd', command='fill 0 %d 40 69 %d 40 hbmsntm:conveyor[facing=west,shape=straight]' % (Y, Y))
     ctx.step('cmd', command='fill 0 %d 44 9 %d 44 hbmsntm:conveyor[facing=west,shape=straight]' % (Y, Y))
     ctx.step('cmd', command='item replace entity @s weapon.mainhand with %s' % WAND)
+    _lib.focused(ctx)  # a lost focus ends the scenario: the rows not yet decided are not run, not failed
     ctx.step('view', pos=[35.5, Y, 42.5], look_at=[35.5, Y + 0.1, 40.5], fly=False, hide_gui=False)
     sneak(ctx, True)
     ctx.step('wait', ticks=3)
@@ -225,6 +226,7 @@ def run(ctx):
     drops = [e for e in ctx.step('dump', **{'from': [-2, Y - 1, 38], 'to': [72, Y + 2, 42]}, entities=True)['entities'] if e['type'] == 'minecraft:item']
     want = list(range(0, 4)) + list(range(65, 70))
     ctx.check('conveyors.break-line', left == [float(x) for x in want] and not drops, 'belts left at x %s (want %s); drops %d' % (left, want, len(drops)))
+    _lib.focused(ctx)  # a lost focus ends the scenario: the rows not yet decided are not run, not failed
     ctx.step('view', pos=[4.5, Y, 46.5], look_at=[4.5, Y + 0.1, 44.5], fly=False, hide_gui=False)
     ctx.step('attack', target=dict(pos=[4, Y, 44], face='up', offset=[0, -0.8, 0]), any_hit=True, after=6)
     ctx.step('wait', ticks=6)

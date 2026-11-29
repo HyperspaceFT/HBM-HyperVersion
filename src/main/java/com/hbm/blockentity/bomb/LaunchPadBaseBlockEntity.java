@@ -160,6 +160,8 @@ public abstract class LaunchPadBaseBlockEntity extends MachineBaseBlockEntity im
                 this.launchFromDesignator();
             }
 
+            this.prevRedstonePower = this.redstonePower;
+
             this.power = Library.chargeTEFromItems(slots, 2, power, maxPower);
             tanks[0].loadTank(level, 3, 4, slots);
             tanks[1].loadTank(level, 5, 6, slots);

@@ -1,0 +1,8 @@
+# enum ordinals
+[com.hbm.items.ItemEnums$EnumPlantType]
+0 NONE
+1 FERN
+2 MOSS
+
+[com.hbm.Other]
+0 A

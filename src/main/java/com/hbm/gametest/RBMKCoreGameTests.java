@@ -846,7 +846,7 @@ public class RBMKCoreGameTests {
 
             // Goal 26A registers rbmk_moderator (original CraftingManager.java:756) and rbmk_lid_glass x4 in both row orders (:753-754); nothing else makes
             // them. Since Goal 27B the only anvil construction rows that make or consume these columns are the tier-4 RECYCLING rows of
-            // AnvilRecipes.registerRBMKRecycling (original AnvilRecipes.java:868-951), identified by their input column; no smithing row makes one.
+            // AnvilRecipes.registerRBMKRecycling (original AnvilRecipes.java:879-962), identified by their input column; no smithing row makes one.
             Item glassLead = NtmBlocks.GLASS_LEAD.get().asItem(), glassBoron = NtmBlocks.GLASS_BORON.get().asItem();
             shaped(helper, "rbmk_moderator", NtmBlocks.RBMK_MODERATOR.get().asItem(), 1, new String[] { " G ", "GRG", " G " }, Map.of('G', NtmBlocks.BLOCK_GRAPHITE.get().asItem(), 'R', blank));
             shaped(helper, "rbmk_lid_glass", NtmItems.RBMK_LID_GLASS.get(), 4, new String[] { "LLL", "BBB", "P P" }, Map.of('L', glassLead, 'B', glassBoron, 'P', plate));
@@ -864,7 +864,7 @@ public class RBMKCoreGameTests {
                 if(recipe.outputItem == null) continue;
                 for(IOutput output : recipe.outputItem) for(ItemStack stack : output.getAllPossibilities()) check(!skipped.contains(stack.getItem()), recipe.getInternalName() + " produces " + stack);
             }
-            // the twelve recycled columns (AnvilRecipes.java:868-901,914-951 without ReaSim and reactor_research); the original outputs of this test's columns
+            // the twelve recycled columns (AnvilRecipes.java:879-912,925-962 without ReaSim and reactor_research); the original outputs of this test's columns
             Set<Item> recycled = Set.of(NtmBlocks.RBMK_MODERATOR.get().asItem(), NtmBlocks.RBMK_ABSORBER.get().asItem(), NtmBlocks.RBMK_REFLECTOR.get().asItem(),
                     NtmBlocks.RBMK_CONTROL.get().asItem(), NtmBlocks.RBMK_CONTROL_MOD.get().asItem(), NtmBlocks.RBMK_CONTROL_AUTO.get().asItem(), NtmBlocks.RBMK_OUTGASSER.get().asItem(),
                     NtmBlocks.RBMK_STORAGE.get().asItem(), NtmBlocks.RBMK_ROD.get().asItem(), NtmBlocks.RBMK_ROD_MOD.get().asItem(), NtmBlocks.RBMK_BOILER.get().asItem(), NtmBlocks.RBMK_COOLER.get().asItem());

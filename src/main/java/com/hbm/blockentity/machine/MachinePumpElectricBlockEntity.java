@@ -59,7 +59,8 @@ public class MachinePumpElectricBlockEntity extends LoadedBaseBlockEntity implem
 
     /**
      * The original's validBlocks. Its plain dirt and sand match on the block alone, so coarse dirt, podzol and red sand
-     * (the dirt and sand metadata variants) count as well. NEO has no dirty sand blocks, so those are not listed.
+     * (the dirt and sand metadata variants) count as well. The original's sand_dirty and sand_dirty_red are NEO's
+     * sand_oily and sand_oily_red.
      */
     public static Set<Block> getValidBlocks() {
         if(validBlocks == null) {
@@ -73,7 +74,9 @@ public class MachinePumpElectricBlockEntity extends LoadedBaseBlockEntity implem
                     Blocks.MYCELIUM,
                     NtmBlocks.WASTE_EARTH.get(),
                     NtmBlocks.DIRT_DEAD.get(),
-                    NtmBlocks.DIRT_OILY.get()
+                    NtmBlocks.DIRT_OILY.get(),
+                    NtmBlocks.SAND_OILY.get(),
+                    NtmBlocks.SAND_RED_OILY.get()
             );
         }
         return validBlocks;

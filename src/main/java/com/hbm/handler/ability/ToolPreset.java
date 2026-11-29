@@ -39,13 +39,13 @@ public class ToolPreset {
 
     public Component getMessage() {
         if (isNone()) {
-            return ChatBuilder.start("[Tool ability deactivated]").color(ChatFormatting.GOLD).flush();
+            return ChatBuilder.startTranslation("tool.ability.deactivated").color(ChatFormatting.GOLD).flush();
         }
 
         boolean hasArea = areaAbility != IToolAreaAbility.NONE;
         boolean hasHarvest = harvestAbility != IToolHarvestAbility.NONE;
 
-        ChatBuilder builder = ChatBuilder.start("[Enabled ");
+        ChatBuilder builder = ChatBuilder.startTranslation("tool.ability.enabled");
 
         if (hasArea) {
             builder.nextTranslation(areaAbility.getName());
@@ -61,7 +61,7 @@ public class ToolPreset {
             builder.next(harvestAbility.getExtension(harvestAbilityLevel));
         }
 
-        return builder.next("]").colorAll(ChatFormatting.YELLOW).flush();
+        return builder.colorAll(ChatFormatting.YELLOW).flush();
     }
 
 

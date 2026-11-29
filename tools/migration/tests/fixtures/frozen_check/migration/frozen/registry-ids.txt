@@ -1,0 +1,4 @@
+# registry-ids
+[minecraft:item]
+hbmsntm:a
+hbmsntm:b

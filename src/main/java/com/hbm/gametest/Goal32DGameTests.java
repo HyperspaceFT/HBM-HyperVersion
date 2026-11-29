@@ -188,7 +188,8 @@ public class Goal32DGameTests {
     // ---------------------------------------------------------------- 1. the assembler's side ports (TileEntityMachineAssemblyMachine.java:264-271)
 
     // canExtractItem is "i == 16 || isSlotClogged(i)" over the accessible slots 4-16 of every side: the output and inputs the selected recipe
-    // no longer accepts come out of the ports; inputs the recipe accepts, the battery, blueprint and upgrade slots do not. NEO reaches the core
+    // no longer accepts come out of the ports; inputs the recipe accepts do not, and the battery, blueprint and upgrade slots 0-3 are not among
+    // the accessible slots at all (the first check). NEO reaches the core
     // through the proxy cells' item handler (Goal 31 D3: the override was missing).
     @GameTest(template = TEMPLATE, batch = "hbm32d_assembler_ports", timeoutTicks = 100)
     public static void assembler_side_ports(GameTestHelper helper) {
@@ -212,7 +213,6 @@ public class Goal32DGameTests {
                 core.setItem(16, new ItemStack(Items.IRON_INGOT, 3));
                 core.setItem(4, valid.copy());
                 core.setItem(5, new ItemStack(Items.DIRT, 2));
-                core.setItem(0, new ItemStack(Items.REDSTONE, 1));
                 check(!core.assemblerModule.isSlotClogged(4) && core.assemblerModule.isSlotClogged(5), "the recipe's input is " + core.assemblerModule.isSlotClogged(4) + " clogged, dirt " + core.assemblerModule.isSlotClogged(5));
 
                 IItemHandler h = handler(level, portAbs, faces[k]);
@@ -222,8 +222,29 @@ public class Goal32DGameTests {
                 ItemStack clogged = h.extractItem(1, 64, false);
                 check(clogged.is(Items.DIRT) && clogged.getCount() == 2, "the port " + ports[k] + " gave " + clogged + " from the clogged input slot 5, expected the 2 dirt");
                 check(h.extractItem(0, 64, false).isEmpty() && core.getItem(4).is(valid.getItem()), "the port " + ports[k] + " let the recipe's own input out of slot 4");
-                for(int i = 2; i < 12; i++) check(h.extractItem(i, 64, false).isEmpty(), "wrapper slot " + i + " gave an item");
-                check(core.getItem(0).is(Items.REDSTONE), "the battery slot changed");
+
+                // A recipe with several item inputs, each of its inputs in its own input slot 4 + i: canExtractItem is "i == 16 || isSlotClogged(i)"
+                // (TileEntityMachineAssemblyMachine.java:264-266), so none of them comes out, neither simulated nor for real, and the counts stay;
+                // the dirt in the first input slot past the recipe's inputs is clogged and does (the control, as above).
+                GenericRecipe many = AssemblyMachineRecipes.INSTANCE.recipeNameMap.get("ass.machine_refinery");
+                check(many != null && many.inputItem != null && many.inputItem.length >= 3 && many.inputItem.length < 12, "ass.machine_refinery has no 3 to 11 item inputs");
+                core.assemblerModule.recipe = "ass.machine_refinery";
+                for(int i = 4; i < 16; i++) core.setItem(i, ItemStack.EMPTY);
+                for(int i = 0; i < many.inputItem.length; i++) {
+                    core.setItem(4 + i, many.inputItem[i].extractForJEI().get(0).copyWithCount(2));
+                    check(!core.assemblerModule.isSlotClogged(4 + i), "input " + i + " of ass.machine_refinery, " + core.getItem(4 + i) + ", is clogged in slot " + (4 + i));
+                }
+                int clogSlot = 4 + many.inputItem.length;
+                core.setItem(clogSlot, new ItemStack(Items.DIRT, 2));
+                check(core.assemblerModule.isSlotClogged(clogSlot), "the dirt in slot " + clogSlot + " is not clogged");
+                for(int i = 0; i < many.inputItem.length; i++) {
+                    ItemStack before = core.getItem(4 + i).copy();
+                    check(h.extractItem(i, 64, true).isEmpty() && h.extractItem(i, 64, false).isEmpty(), "the port " + ports[k] + " let the recipe's input " + i + " out of slot " + (4 + i));
+                    check(ItemStack.matches(core.getItem(4 + i), before) && core.getItem(4 + i).getCount() == 2, "slot " + (4 + i) + " holds " + core.getItem(4 + i) + " after the extraction, expected " + before);
+                }
+                ItemStack clogDirt = h.extractItem(many.inputItem.length, 64, false);
+                check(clogDirt.is(Items.DIRT) && clogDirt.getCount() == 2 && core.getItem(clogSlot).isEmpty(), "the port " + ports[k] + " gave " + clogDirt + " from the clogged slot " + clogSlot + ", expected the 2 dirt");
+                core.assemblerModule.recipe = "ass.boytarget";
             }
 
             // no recipe: every non-empty input counts as clogged (isItemValid is false without a recipe)
@@ -518,6 +539,11 @@ public class Goal32DGameTests {
      * What it does not catch: apart from the slots, every instance is in its constructor state, so a field saved under one key or type
      * and read under another passes whenever the missing read gives the same default, and a field that is never saved at all saves the
      * same way twice; the in-game acceptance's quit-and-reload readings cover both.
+     * <p>
+     * The key paths and tag types of every save it makes (first, second and third save, empty and filled pass, every block state tried)
+     * are written per type to build/migration/frozen-export/block-entity-nbt-keys.txt for tools/migration/frozen_check.py (format in
+     * {@link Goal33BGameTests#keyPaths}); a key a block entity writes only in a state these instances never reach is not in the export.
+     * The test fails when the game directory is not inside the NEO checkout or the file cannot be written.
      */
     @GameTest(template = TEMPLATE, batch = "hbm32d_round_trip", timeoutTicks = 100)
     public static void block_entity_round_trip(GameTestHelper helper) {
@@ -548,6 +574,7 @@ public class Goal32DGameTests {
 
             List<String> failures = new ArrayList<>();
             List<String> missing = new ArrayList<>();
+            Map<String, Set<String>> nbtKeys = new TreeMap<>();
             int pairs = 0;
             for(var holder : NtmBlockEntityTypes.BLOCK_ENTITY_TYPES.getEntries()) {
                 BlockEntityType<?> type = holder.get();
@@ -568,17 +595,28 @@ public class Goal32DGameTests {
                     if(!ROUND_TRIP_EXCLUDED.containsKey(name)) missing.add(name);
                     continue;
                 }
+                Set<String> keys = nbtKeys.computeIfAbsent("block_entity:" + BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), k -> new TreeSet<>());
                 for(BlockState state : states) {
                     pairs++;
                     String label = name + " / " + BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath() + " " + state + (byFactory ? " (type factory)" : "");
-                    String result = roundTrip(level, reg, pos, state, byFactory ? type : null, false, FIRST_SAVE_KEYS.get(name));
+                    String result = roundTrip(level, reg, pos, state, byFactory ? type : null, false, FIRST_SAVE_KEYS.get(name), keys);
                     if(result != null) failures.add(label + ": " + result);
-                    result = roundTrip(level, reg, pos, state, byFactory ? type : null, true, FIRST_SAVE_KEYS.get(name));
+                    result = roundTrip(level, reg, pos, state, byFactory ? type : null, true, FIRST_SAVE_KEYS.get(name), keys);
                     if(result != null) failures.add(label + " (slots filled): " + result);
                 }
             }
             LOGGER.info("{} round trip: {} types, {} type/block pairs, {} failures, {} types without a block", TAG, NtmBlockEntityTypes.BLOCK_ENTITY_TYPES.getEntries().size(), pairs, failures.size(), missing.size());
             for(String f : failures) LOGGER.info("{} round trip failure: {}", TAG, f);
+            Path root = FMLPaths.GAMEDIR.get().toAbsolutePath().getParent();
+            check(Files.isRegularFile(root.resolve("build.gradle")), "the game directory " + FMLPaths.GAMEDIR.get() + " is not inside the NEO checkout");
+            Path out = root.resolve("build/migration/frozen-export");
+            try {
+                Files.createDirectories(out);
+                Files.writeString(out.resolve("block-entity-nbt-keys.txt"), sections(nbtKeys), StandardCharsets.UTF_8);
+            } catch(IOException e) {
+                throw new IllegalStateException(e);
+            }
+            LOGGER.info("{} round trip: NBT key paths of {} types, {} lines, to {}", TAG, nbtKeys.size(), nbtKeys.values().stream().mapToInt(Set::size).sum(), out);
             check(missing.isEmpty(), "no block of this mod builds the types " + missing + "; add them to ROUND_TRIP_EXCLUDED with a reason or reach them");
             check(failures.isEmpty(), failures.size() + " round trip failures, first: " + (failures.isEmpty() ? "" : failures.get(0)));
         }).run();
@@ -586,9 +624,12 @@ public class Goal32DGameTests {
         helper.succeed();
     }
 
-    /** The round trip of one block state; {@code factory} builds the first instance when no block builds the type. */
+    /**
+     * The round trip of one block state; {@code factory} builds the first instance when no block builds the type. The key paths of every
+     * save it makes are added to {@code keys}.
+     */
     @Nullable
-    private static String roundTrip(ServerLevel level, HolderLookup.Provider reg, BlockPos pos, BlockState state, @Nullable BlockEntityType<?> factory, boolean fill, @Nullable String firstSaveKeys) {
+    private static String roundTrip(ServerLevel level, HolderLookup.Provider reg, BlockPos pos, BlockState state, @Nullable BlockEntityType<?> factory, boolean fill, @Nullable String firstSaveKeys, Set<String> keys) {
         CompoundTag first;
         try {
             BlockEntity a = factory != null ? factory.create(pos, state) : ((EntityBlock) state.getBlock()).newBlockEntity(pos, state);
@@ -601,12 +642,14 @@ public class Goal32DGameTests {
         } catch(RuntimeException e) {
             return "the first save threw " + e;
         }
+        Goal33BGameTests.keyPaths(first, "", keys);
         CompoundTag second;
         try {
             second = reload(level, reg, pos, state, first);
         } catch(RuntimeException e) {
             return "loading into a new instance or saving it threw " + e;
         }
+        Goal33BGameTests.keyPaths(second, "", keys);
         if(first.equals(second)) return null;
         if(firstSaveKeys != null && differingKeys(first, second).stream().allMatch(k -> k.matches(firstSaveKeys))) {
             CompoundTag third;
@@ -615,6 +658,7 @@ public class Goal32DGameTests {
             } catch(RuntimeException e) {
                 return "the third save threw " + e;
             }
+            Goal33BGameTests.keyPaths(third, "", keys);
             return second.equals(third) ? null : "the third save differs from the second: " + difference(second, third);
         }
         return "the second save differs: " + difference(first, second);
@@ -660,8 +704,8 @@ public class Goal32DGameTests {
      * in their own file), HBM's numeric fluid IDs with their names (tanks save the ID), and the keys of the three config specs. The keys of
      * the common config are also compared with the file NeoForge wrote for this run. NBT field names inside the saved data are
      * not exported. The test fails when the game directory is not inside the NEO checkout, when it cannot write, and when the keys
-     * of the run's common config file differ from the common spec (the server and client files are not compared: the server file is
-     * written per world and the client file only by a client).
+     * of the run's common config file differ from the common spec or the file does not exist (the server and client files are not
+     * compared: the server file is written per world and the client file only by a client).
      */
     @GameTest(template = TEMPLATE, batch = "hbm32d_frozen_export", timeoutTicks = 100)
     public static void frozen_name_export(GameTestHelper helper) {
@@ -697,10 +741,9 @@ public class Goal32DGameTests {
 
             // the common file of this run is written from the spec at startup; its keys must be the spec's
             Path commonFile = FMLPaths.CONFIGDIR.get().resolve(NuclearTechMod.MODID + "-common.toml");
-            if(Files.isRegularFile(commonFile)) {
-                Set<String> fileKeys = tomlKeys(commonFile);
-                check(fileKeys.equals(configs.get("common")), "the keys of " + commonFile + " differ from the common spec: file only " + minus(fileKeys, configs.get("common")) + ", spec only " + minus(configs.get("common"), fileKeys));
-            }
+            check(Files.isRegularFile(commonFile), "the common config file " + commonFile + " of this run does not exist, so its keys cannot be compared with the common spec");
+            Set<String> fileKeys = tomlKeys(commonFile);
+            check(fileKeys.equals(configs.get("common")), "the keys of " + commonFile + " differ from the common spec: file only " + minus(fileKeys, configs.get("common")) + ", spec only " + minus(configs.get("common"), fileKeys));
 
             try {
                 Files.createDirectories(out);

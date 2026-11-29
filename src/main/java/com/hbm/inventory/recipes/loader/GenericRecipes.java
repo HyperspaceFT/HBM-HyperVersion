@@ -8,6 +8,7 @@ import com.hbm.inventory.FluidStack;
 import com.hbm.util.ItemStackUtil;
 import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.util.WeightedRandom;
+import com.hbm.util.i18n.I18nUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -280,7 +281,7 @@ public abstract class GenericRecipes<T extends GenericRecipe> extends Serializab
 
         @Override
         public String[] getLabel() {
-            return new String[] {ChatFormatting.GRAY + "" + this.stack.getCount() + "x " + this.stack.getDisplayName().getString() + (this.chance >= 1 ? "" : " (" + (int)(this.chance * 1000) / 10F + "%)")};
+            return new String[] {ChatFormatting.GRAY + "" + this.stack.getCount() + "x " + this.stack.getHoverName().getString() + (this.chance >= 1 ? "" : " (" + (int)(this.chance * 1000) / 10F + "%)")};
         }
     }
 
@@ -329,12 +330,12 @@ public abstract class GenericRecipes<T extends GenericRecipe> extends Serializab
         @Override
         public String[] getLabel() {
             String[] label = new String[pool.size() + 1];
-            label[0] = "One of:";
+            label[0] = I18nUtil.resolveKey("container.recipe.one_of");
             int totalWeight = WeightedRandom.getTotalWeight(pool);
             for(int i = 1; i < label.length; i++) {
                 ChanceOutput output = pool.get(i - 1);
                 float chance = (float) output.itemWeight / (float) totalWeight * output.chance;
-                label[i] = "  " + ChatFormatting.GRAY + output.stack.getCount() + "x " + output.stack.getDisplayName() + " (" + (int)(chance * 1000F) / 10F + "%)";
+                label[i] = "  " + ChatFormatting.GRAY + output.stack.getCount() + "x " + output.stack.getHoverName().getString() + " (" + (int)(chance * 1000F) / 10F + "%)";
             }
             return label;
         }

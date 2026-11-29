@@ -6,11 +6,15 @@ Expected (original 1.7.10 / NEO):
 - an assembly machine with a running recipe plays a motor loop (volume 0.5, pitch 0.75, heard within 15 blocks) and a strike each
   time an arm comes down; its ring turns with a start sound (original TileEntityMachineAssemblyMachine.java:137-194, ELECTRIC_MOTOR_LOOP
   :194; NEO MachineAssemblyMachineBlockEntity.java:134-178,197-198);
-- a shredder with work plays the minecart roll sound at pitch 0.75 every 50 ticks while it works (original
-  TileEntityMachineShredder.java:261-267); NEO plays a minecart-riding loop at pitch 0.65 while it runs (NEO
-  MachineShredderBlockEntity.java:64-80,384-385), which is the person's call to judge by ear;
-- a centrifuge with work plays its loop while it processes, pitch and volume rising and falling with the work (original
-  TileEntityMachineCentrifuge.java:244-262,291; NEO MachineCentrifugeBlockEntity.java:131,337-338);
+- a shredder with work processing continuously plays the minecart roll sound at pitch 0.75 twice in each 60-tick item cycle, at
+  ticks 1 and 51 of the cycle (the sound counter restarts when the progress is 0 and after 50 ticks), so the sounds come 2.5 s and
+  0.5 s apart in turn and there is no continuous loop (original TileEntityMachineShredder.java:35,245-266; NEO
+  MachineShredderBlockEntity.java:74-94), which is the person's call to judge by ear;
+- a centrifuge with work plays its loop while it processes, heard within 10 blocks (the loop starts for a player within 25). The loop's pitch
+  follows an audio counter that gains 2 a tick while the machine works and loses 3 otherwise (clamped to 0..60): the loop starts once the
+  counter is above 10 (a few ticks after the work begins) at pitch 0.51, rises to 1.0 at 60 (1.5 s of work), and after the work ends falls to 0.5
+  in about 17 ticks, then the loop is stopped; the volume stays the same (original TileEntityMachineCentrifuge.java:242-269; NEO
+  MachineCentrifugeBlockEntity.java:132-161,352-354);
 - the recipe selector's search field has the focus when the screen opens, so typed letters (and input-method text) go into it and a
   letter bound to the inventory key does not close the screen (NEO RecipeSelectorScreen.init sets the focus; original
   GUIScreenRecipeSelector.java:85).
@@ -104,6 +108,7 @@ def _loops_probe(ctx, x, z):
 STATIONS = [
     dict(id='basic-assembly.station-assembler-loop', short=['ASSEMBLER', 'add niobium', 'listen'],
          stands_for=[],
+         sound=True,
          todo='装配机已经选好“磁控管”配方、插着钨线、也有电，只缺铌粉：从旁边的箱子里拿出铌粉，打开装配机，把铌粉放进输入格（Shift 点击即可）。走近、走远（15 格内都能听到）、绕着它走。看它的机械臂和圆环。听大约 30 秒（要重做先按复位按钮）。',
          expect='有输入开始工作后，持续的电机嗡鸣声（比较低沉，不刺耳），机械臂每落下一次有一声敲击声，圆环转动时有一声启动声；越远越小声、15 格外听不到；缺料或做完时嗡鸣声停止，不会拖尾或一直响。声音从机器的位置传来，机器不叠响（只有一个嗡鸣）。',
          build=_assembler_loop, probe=_assembler_loop_probe, size=(8, 4, 8)),
@@ -114,8 +119,9 @@ STATIONS = [
          build=_recipe_search, probe=_recipe_search_probe, size=(8, 4, 6)),
     dict(id='shredder.station-loops', short=['SHREDDER', 'CENTRIFUGE', 'load the ore'],
          stands_for=[],
+         sound=True,
          todo='左边粉碎机、右边离心机，各有一个装矿石的箱子。从左边箱子拿铅矿，打开粉碎机放进输入格；从右边箱子拿深层铅矿放进离心机的输入格。各听约 20 秒，走近走远。粉碎机会磨掉刀片耐久，要重做先按复位按钮。',
-         expect='粉碎机工作时有节奏的推车滚动声（原版是每 2.5 秒一段推车滚动声，音调偏低；NEO 用一段持续的滚动声，如果听起来明显不像原版的节奏、或者太尖太吵，记下来）；离心机工作时有持续的嗡嗡声，工作停下后声音逐渐减弱消失；两台同时响时各听各的、没有叠响，停了就静。',
+         expect='粉碎机连续加工时，每 60 刻（3 秒）的物品周期里响两声推车滚动声（周期的第 1 刻和第 51 刻，音调偏低），所以两声之间交替隔约 2.5 秒和 0.5 秒，没有持续不断的滚动声（如果一直连着响、间隔不对、或者太尖太吵，记下来）；离心机开工后很快响起持续的嗡嗡声，音调从很低沉在约 1 秒多的时间里渐渐升到正常（不是一开始就是最高），音量不变；只在离它约 10 格内听得见，走远就听不到；工作停下后音调约 1 秒内一路降低到很低沉，随后声音停止（不是停工的那一刻立刻掐断，也没有拖尾）；两台同时响时各听各的、没有叠响，停了就静。',
          build=_loops, probe=_loops_probe, size=(12, 4, 8)),
 ]
 

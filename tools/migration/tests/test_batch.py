@@ -218,6 +218,24 @@ class BatchTests(unittest.TestCase):
         _, output = self.run_step(batch.cmd_verify_delivery, item)
         self.assertEqual([JAVA + 'B.java'], json.loads(output.split('\nPaths changed')[0])['changed_after_the_package'])
 
+        (self.root / JAVA / 'B.java').write_bytes(b'class B {}\n')
+        self.write(self.root / 'gradle.properties', 'mod_id=mod\nmod_version=2\n')
+        bumped = batch.Batch(self.root, self.source, 'b1')
+        self.assertEqual('mod-2-b1.jar', bumped.release_name)
+        code, output = self.run_step(batch.cmd_verify_delivery, bumped)
+        report = json.loads(output.split('\nPaths changed')[0])
+        self.assertEqual((0, [], ['gradle.properties']), (code, report['problems'], report['changed_after_the_package']))
+
+    def test_previous_package_keeps_the_jar_name_of_its_own_version(self):
+        self.write(self.root / 'gradle.properties', 'mod_id=mod\nmod_version=2\n')
+        item = self.manifest()
+        self.assertEqual('mod-2.jar', item.jar.name)
+        self.assertEqual('mod-2-b1.jar', item.release_name)
+        self.assertEqual(self.root / 'build/migration/releases/p0/mod-1-p0.jar', item.previous_jar)
+        state, receipt = batch.previous_release_state(item)
+        self.assertEqual('build/migration/releases/p0/mod-1-p0.jar', state['path'])
+        self.assertEqual(sha(item.previous_jar), receipt['sha256'])
+
     def test_jar_equal_to_the_start_build_only_without_jar_input_changes(self):
         self.write(self.root / JAVA / 'A.java', 'class A { int fixed; }\n')
         self.build()
@@ -379,6 +397,70 @@ class BatchTests(unittest.TestCase):
             self.manifest(extra='recrods = []\n')
         with self.assertRaises(migration.MigrationError):
             self.manifest(carried='"fix" = ["src/*"]')
+
+    def test_batch_names_of_both_styles_are_accepted_and_name_every_derived_path(self):
+        for name in ('b1', 'goal33f', 'goal32close', 'v1', 'v1.1a', 'v1.1', 'v1.0.1', 'v10.20.30', 'v1.0.0-close', 'sync-9889c8e', 'sync-9889c8e8ff54754c55f96a90c5f042095d130ef4'):
+            with self.subTest(name=name):
+                batch.check_batch_name(name)
+        self.write(self.root / 'migration/v1.1a-batch.toml', MANIFEST.format(source_head=self.source_head, start_head=self.start_head, carried='', extra='')
+                   .replace('batch = "b1"', 'batch = "v1.1a"'))
+        item = batch.Batch(self.root, self.source, 'v1.1a')
+        self.assertEqual(self.root / 'migration/v1.1a-batch.toml', item.manifest_path)
+        self.assertEqual(self.root / 'build/migration/v1.1a', item.out)
+        self.assertEqual(self.root / 'build/migration/releases/v1.1a', item.release)
+        self.assertEqual('mod-1-v1.1a.jar', item.release_name)
+        self.assertEqual('migration/v1.1a-resource-ownership.json', item.ownership_record)
+        for record in ('migration/v1.1a-zh.toml', 'migration/v1.1a-features.toml', 'migration/V1.1A.md', 'migration/V1.1A-ACCEPTANCE.md'):
+            self.assertTrue(item.record_pattern.fullmatch(record), record)
+        # The dot is a literal, and another batch's files are not this batch's records.
+        for other in ('migration/v1x1a-zh.toml', 'migration/v1.1b-zh.toml', 'migration/v1.1-zh.toml', 'migration/v1.1a/zh.toml', 'migration/v1.1a-zh/x'):
+            self.assertFalse(item.record_pattern.fullmatch(other), other)
+
+    def test_a_name_that_is_the_start_of_the_close_batch_does_not_claim_its_records(self):
+        self.write(self.root / 'migration/v1.0.1-batch.toml', MANIFEST.format(source_head=self.source_head, start_head=self.start_head, carried='', extra='')
+                   .replace('batch = "b1"', 'batch = "v1.0.1"'))
+        patch_batch = batch.Batch(self.root, self.source, 'v1.0.1')
+        self.assertTrue(patch_batch.record_pattern.fullmatch('migration/v1.0.1-zh.toml'))
+        self.assertFalse(patch_batch.record_pattern.fullmatch('migration/v1.0.1-close-zh.toml'))
+        self.assertFalse(patch_batch.record_pattern.fullmatch('migration/V1.0.1-CLOSE.md'))
+        self.write(self.root / 'migration/v1.0.1-close-batch.toml', MANIFEST.format(source_head=self.source_head, start_head=self.start_head, carried='', extra='')
+                   .replace('batch = "b1"', 'batch = "v1.0.1-close"'))
+        close = batch.Batch(self.root, self.source, 'v1.0.1-close')
+        self.assertEqual('mod-1-v1.0.1-close.jar', close.release_name)
+        self.assertTrue(close.record_pattern.fullmatch('migration/v1.0.1-close-zh.toml'))
+        self.assertTrue(close.record_pattern.fullmatch('migration/V1.0.1-CLOSE.md'))
+        self.assertFalse(close.record_pattern.fullmatch('migration/v1.0.1-zh.toml'))
+
+    def test_batch_names_that_escape_a_directory_or_collide_are_rejected(self):
+        for name in ('', '.', '..', '../x', 'a/b', 'a\\b', '/abs', 'v1.1a/..', 'v1..1', 'v1.1.', 'v1.1A', 'V1.1a', 'Goal33f', '1.1a', 'v1.1ab', 'v01.1', 'v1.1-final',
+                     'v1.1a-close', 'sync-', 'sync-123456', 'sync-ABCDEF1', 'sync-xyz1234', 'sync-9889c8e/..', 'goal33f ', 'goal33f\n', '-x', 'a-b',
+                     'releases', 'accept', 'datagen', 'localization', 'sync', 'masterlist', 'logs', 'publication', 'retired', 'verifier',
+                     # digits other than ASCII 0-9 (Arabic-Indic, fullwidth, Devanagari)
+                     'v\u0661.1', 'v1.\u0662', 'v1.1.\uff13', 'v1\u0966.1', 'v1.1\u0662', 'v1.1.1\uff13', 'goal33\uff13f'):
+            with self.subTest(name=name):
+                with self.assertRaises(migration.MigrationError):
+                    batch.check_batch_name(name)
+        for previous in ('..', '../p0', 'a/b', '', '-p0', 'a\\b'):
+            with self.subTest(previous=previous):
+                with self.assertRaises(migration.MigrationError):
+                    batch.check_release_name(previous)
+        for previous in ('p0', 'goal5a-casting', 'review-g19-fixes-20261015', 'v1.1a', 'sync-9889c8e'):
+            batch.check_release_name(previous)
+
+    def test_main_reports_a_bad_batch_name_without_touching_the_disk(self):
+        for name in ('../escape', 'releases'):
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                code = batch.main(['--source', str(self.source), '--target', str(self.root), 'freeze', '--batch', name])
+            self.assertEqual(2, code)
+            self.assertIn('Batch step failed', stderr.getvalue())
+        self.assertFalse((self.root / 'build/migration/escape').exists())
+
+    def test_previous_must_be_a_plain_release_directory_name(self):
+        self.write(self.root / 'migration/b1-batch.toml', MANIFEST.format(source_head=self.source_head, start_head=self.start_head, carried='', extra='')
+                   .replace('previous = "p0"', 'previous = "../p0"'))
+        with self.assertRaises(migration.MigrationError):
+            batch.Batch(self.root, self.source, 'b1')
 
 
 if __name__ == '__main__':

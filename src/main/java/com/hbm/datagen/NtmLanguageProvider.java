@@ -230,6 +230,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("hbmmat.slag", "Slag");
         this.add(NtmItems.INGOT_RED_COPPER, "Minecraft Grade Copper Ingot");
         this.add(NtmItems.INGOT_SEMTEX, "Bar of Semtex");
+        this.add(NtmItems.INGOT_SEMTEX, DESC, "Semtex H Plastic Explosive$Performant explosive for many applications.$Edible");
         this.add(NtmItems.INGOT_STEEL_DUSTED, "Dusted Steel Ingot");
         this.add(NtmItems.INGOT_TENNESSINE, "Tennessine-294 Ingot");
         this.add(NtmItems.INGOT_TH232, "Thorium-232 Ingot");
@@ -250,13 +251,6 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmItems.PLATE_DESH, "Desh Compound Plate");
         this.add(NtmItems.PLATE_DINEUTRONIUM, "Dineutronium Compound Plate");
         this.add(NtmItems.PLATE_EUPHEMIUM, "Euphemium Compound Plate");
-        this.add(NtmItems.PLATE_FUEL_MOX, "MOX Plate Fuel");
-        this.add(NtmItems.PLATE_FUEL_PU238BE, "Pu238Be Plate Fuel");
-        this.add(NtmItems.PLATE_FUEL_PU239, "HEP-239 Plate Fuel");
-        this.add(NtmItems.PLATE_FUEL_RA226BE, "Ra226Be Plate Fuel");
-        this.add(NtmItems.PLATE_FUEL_SA326, "HES-326 Plate Fuel");
-        this.add(NtmItems.PLATE_FUEL_U233, "HEU-233 Plate Fuel");
-        this.add(NtmItems.PLATE_FUEL_U235, "HEU-235 Plate Fuel");
         this.add(NtmItems.PLATE_KEVLAR, "Kevlar Sheet");
 
         // Named assembly recipes of the alt..circuit blueprint pool (original en_US.lang:188-190)
@@ -502,6 +496,15 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("tool.ability.tooltip.sneak", "Sneak-click to turn ability off!");
         this.add("tool.ability.tooltip.gui", "Left Alt to open the ability GUI!");
         this.add("tool.ability.list", "Abilities:");
+        this.add("tool.ability.deactivated", "[Tool ability deactivated]");
+        this.add("tool.ability.enabled", "[Enabled ");
+        this.add("tool.ability.preset.reset", "Reset all presets");
+        this.add("tool.ability.preset.delete", "Delete current preset");
+        this.add("tool.ability.preset.add", "Add new preset");
+        this.add("tool.ability.preset.first", "Select first preset");
+        this.add("tool.ability.preset.next", "Next preset");
+        this.add("tool.ability.preset.previous", "Previous preset");
+        this.add("tool.ability.preset.close", "Close window");
         this.add("tool.ability.canmine", "can be mined");
         this.add("tool.ability.rightclick", "Right click to cycle through abilities!");
         this.add("tool.ability.shiftclick", "Sneak-click to turn ability off!");
@@ -802,7 +805,6 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmItems.SCRAPS, "%s Scraps");
         this.add("item.hbmsntm.scraps.generic", "Foundry Scraps");
         this.add("item.hbmsntm.scraps.desc", "Recovered metal; remelt in a crucible.");
-        this.add(NtmItems.PIPES_STEEL, "Steel Pipes");
         this.add(NtmItems.CRT_DISPLAY, "Cathode Ray Tube");
         this.add(NtmItems.RING_STARMETAL, "Starmetal Ring");
         this.add(NtmItems.TANK_STEEL, "Steel Tank");
@@ -829,10 +831,10 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmItems.TURBINE_TUNGSTEN, "Reinforced Turbofan Blades");
         this.add(NtmItems.FLYWHEEL_BERYLLIUM, "Beryllium Flywheel");
         this.add(NtmItems.DUCTTAPE, "Duct Tape");
-        this.add(NtmItems.PLANT_ITEM, "Rope");
+        this.add(NtmItems.PLANT_ITEM_ROPE, "Rope");
         this.add(NtmItems.PLANT_ITEM_MUSTARDWILLOW, "Mustard Willow Leaf");
         this.add(NtmItems.SCRAP_OIL, "Oily Scraps");
-        this.add(NtmBlocks.PLANT_FLOWER, "Hemp");
+        this.add(NtmBlocks.PLANT_HEMP, "Hemp");
         this.add(NtmItems.PART_GENERIC, "Generic Part");
         this.add("item.hbmsntm.part_generic.piston_pneumatic", "Pneumatic Piston");
         this.add("item.hbmsntm.part_generic.piston_hydraulic", "Hydraulic Piston");
@@ -864,6 +866,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmItems.ROCKET_FUEL, "Solid Fuel (Rocket Propellant)");
         this.add(NtmItems.CORDITE, "Cordite");
         this.add(NtmItems.CHOCOLATE, "Ithis-Brand Radium Chocolate");
+        this.add(NtmItems.CHOCOLATE, DESC, "Radium Chocolate? Pretty sure this is just meth.");
         this.add(NtmItems.BALL_DYNAMITE, "Dynamite");
         this.add(NtmItems.BALL_TNT, "TNT");
         this.add(NtmItems.BALL_TATB, "TATB");
@@ -1782,7 +1785,13 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("block.hbmsntm.brick_concrete_marked.msg7", "We built great tombs to hold the fire for one hundred thousand years, after which it would no longer kill.");
         this.add("block.hbmsntm.brick_concrete_marked.msg8", "If this place is opened, the fire will not be isolated from the world, and we will have failed to protect you.");
         this.add("block.hbmsntm.brick_concrete_marked.msg9", "Leave this place and never come back.");
-        this.add("upgrade.gui.none", "No upgrades installed"); // NEO's own line on the arc welder and soldering station screens
+        // GuiInfoContainer.java:74-98, en_US.lang:6699-6704
+        this.add("upgrade.gui.title", "§lAcceptable Upgrades:§r");
+        this.add("upgrade.gui.speed", " * §4Speed§r: Stacks to level %s");
+        this.add("upgrade.gui.power", " * §9Power-Saving§r: Stacks to level %s");
+        this.add("upgrade.gui.effectiveness", " * §aEffectiveness§r: Stacks to level %s");
+        this.add("upgrade.gui.afterburner", " * §dAfterburner§r: Stacks to level %s");
+        this.add("upgrade.gui.overdrive", " * §7Overdrive§r: Stacks to level %s");
         // GUIMachineSolderingStation.java:43-45
         this.add("container.machine_soldering_station.collision", "Recipe Collision Prevention: %s");
         this.add("container.machine_soldering_station.collision.on", "ON");
@@ -1868,6 +1877,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("digamma.playerDigamma", "Digamma exposure: %s");
         this.add("digamma.playerHealth", "Digamma influence: %s");
         this.add("digamma.playerRes", "Digamma resistance: %s");
+        this.add("general.na", "N/A");
         this.add(NtmItems.DIGAMMA_DIAGNOSTIC, "Digamma Diagnostic");
 
         this.add(NtmItems.PIN, "Bobby Pin");
@@ -2128,7 +2138,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmItems.RANGEFINDER, "Rangefinder");
         this.add("item.hbmsntm.obj_bomb_caller.desc0", "Type: Carpet bombing");
         this.add("item.hbmsntm.obj_bomb_caller.desc1", "Type: Napalm");
-        this.add("item.hbmsntm.obj_bomb_caller.desc2", "Type: Atomic bomb");
+        this.add("item.hbmsntm.obj_bomb_caller.desc4", "Type: Atomic bomb");
         this.add("item.hbmsntm.obj_bomb_caller.call", "Called in airstrike!");
         this.add("item.hbmsntm.obj_bomb_caller.call.unloaded", "Airstrike can't be called in unloaded chunks!");
         this.add(NtmItems.BOMB_CALLER, "Airstrike Designator");
@@ -2351,7 +2361,6 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmBlocks.ORE_SULFUR, "Sulfur Ore");
         this.add(NtmBlocks.ORE_SULFUR_DEEPSLATE, "Deepslate Sulfur Ore");
         this.add(NtmBlocks.ORE_LIGNITE, "Lignite Ore");
-        this.add(NtmBlocks.ORE_LIGNITE_DEEPSLATE, "Deepslate Lignite Ore");
         this.add(NtmBlocks.RESOURCE_LIMESTONE, "Limestone");
         this.add(NtmBlocks.RESOURCE_MALACHITE, "Malachite");
         this.add(NtmBlocks.RESOURCE_BAUXITE, "Bauxite");
@@ -3205,6 +3214,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("container.recipe.consumption", "Consumption");
         this.add("container.recipe.input", "Input");
         this.add("container.recipe.output", "Output");
+        this.add("container.recipe.one_of", "One of:");
         this.add("container.recipe.at_pressure", "at");
         this.add("container.recipe.set_recipe", "Click to set recipe");
         this.add("container.assembly_machine.select_recipe", "Select a recipe before filling inputs or using JEI; basic recipes need no blueprint.");
@@ -3253,6 +3263,8 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("commands.satellite.satellite_orbited", "Satellite launched.");
         this.add("commands.satellite.should_be_run_as_player", "This command should be run by a player!");
         this.add("commands.chunkrad.setrad", "Chunk radiation set to %s");
+        this.add("commands.pollution.get", "POLLUTION IS %s");
+        this.add("commands.pollution.set", "SET POLLUTION TO %s");
 
         // FLUIDS //
         this.add(NtmFluidTypes.VOLCANIC_LAVA_TYPE, "Volcanic Lava");
@@ -3465,6 +3477,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.addDamage("meteorite", "%1$s was hit by a falling rock from outer space");
         this.addDamage("euthanizedSelf", "%1$s euthanized himself, what a dork.");
         this.addDamage("euthanizedSelf2", "%1$s wins the Darwin Award.");
+        this.addDamage("overdose", "%1$s overdosed and asphyxiated.");
         // 1.21.1 DamageSource.getLocalizedDeathMessage uses <msgId>.player whenever the victim has kill credit and the source has
         // no entity; 1.7.10 fell back to the plain key when .player had no translation. The same text keeps that fallback.
         this.addDamagePlayer("nuclearBlast", "%1$s was blown away by a nuclear explosion");
@@ -3482,6 +3495,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.addDamagePlayer("meteorite", "%1$s was hit by a falling rock from outer space");
         this.addDamagePlayer("euthanizedSelf", "%1$s euthanized himself, what a dork.");
         this.addDamagePlayer("euthanizedSelf2", "%1$s wins the Darwin Award.");
+        this.addDamagePlayer("overdose", "%1$s overdosed and asphyxiated.");
 
         // ItemGunBaseNT damage classes: original death.sedna.<class> and .attacker, en_US.lang:953-968. The ".item" form is what 1.21 asks
         // for when the attacker holds a renamed item; the original has none (1.7.10 never asks), so it is local English.
@@ -3515,10 +3529,8 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("death.attack.sednaPlasma.item", "%1$s was vaporized by %2$s using %3$s.");
 
         // MISC //
-        this.add("message.hbmsntm.loaded", "Loaded world with Hbm's Nuclear Tech Mod: %s for Minecraft 1.21.1!");
+        this.add("message.hbmsntm.loaded", "Loaded world with Hbm's Nuclear Tech Mod: %1$s %2$s for Minecraft 1.21.1!");
         this.add("message.hbmsntm.neo", "Neo Edition");
-        this.add("message.hbmsntm.new_version", "New version %s is available! Click %s to download!");
-        this.add("message.hbmsntm.click_here", "[here]");
 
         this.add("itemGroup.parts", "NTM Resources and Parts");
         this.add("itemGroup.control", "NTM Machine Items and Fuel");
@@ -3527,6 +3539,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("itemGroup.nuke", "NTM Bombs");
         this.add("itemGroup.missile", "NTM Missiles and Satellites");
         this.add("itemGroup.consumable", "NTM Consumables and Gear");
+        this.add("itemGroup.weapon", "NTM Weapons");
 
         // Key bindings of HbmKeybinds: original hbm.key.* (en_US.lang:1427-1447) under NEO's key names (the original's
         // hbm.key.calculator and gunTertitary are calc and gunTertiary here).
@@ -3666,12 +3679,10 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.addConfigSection("biomes", "Biomes", "Crater biomes left by nuclear explosions.");
         this.addConfigSection("worldgen", "World Generation", "Ore generation switches and vein counts.");
         this.addConfigSection("528", "528 Mode");
-        this.addConfigSection("LESS BULLSHIT MODE", "Less Bullshit Mode");
         this.add("hbmsntm.configuration.enableDebugMode", "Debug Mode");
         this.add("hbmsntm.configuration.enableMOTD", "Join Message");
         this.add("hbmsntm.configuration.enableExtendedLogging", "Extended Logging");
         this.add("hbmsntm.configuration.enableBomberShortMode", "Bomber Short Mode");
-        this.add("hbmsntm.configuration.enableSilentCompStackErrors", "Silent ComparableStack Errors");
         this.add("hbmsntm.configuration.enableKeybindOverlap", "Keybind Overlap");
         this.add("hbmsntm.configuration.enableExplosionEffects", "Explosion Cloud Effects");
         this.add("hbmsntm.configuration.enableMachineGravity", "Machine Gravity");
@@ -3686,9 +3697,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("hbmsntm.configuration.soliniumRadius", "Blue Rinse Radius");
         this.add("hbmsntm.configuration.n2Radius", "N² Mine Radius");
         this.add("hbmsntm.configuration.missileRadius", "Nuclear Missile Radius");
-        this.add("hbmsntm.configuration.mirvRadius", "MIRV Radius");
         this.add("hbmsntm.configuration.fatmanRadius", "Fatman Launcher Radius");
-        this.add("hbmsntm.configuration.nukaRadius", "Nuka Grenade Radius");
         this.add("hbmsntm.configuration.aSchrabRadius", "Dropped Antischrabidium Radius");
         this.add("hbmsntm.configuration.enableMeteorStrikes", "Meteor Strikes");
         this.add("hbmsntm.configuration.enableMeteorShowers", "Meteor Showers");
@@ -3704,7 +3713,6 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("hbmsntm.configuration.limitExplosionLifespan", "Unloaded Explosion Lifespan");
         this.add("hbmsntm.configuration.dropCell", "Antimatter Cell Drops");
         this.add("hbmsntm.configuration.dropSing", "Singularity Drops");
-        this.add("hbmsntm.configuration.dropStar", "Star Blaster Cell Drops");
         this.add("hbmsntm.configuration.dropCrys", "Xen Crystal Drops");
         this.add("hbmsntm.configuration.dropDead", "Dead Man's Explosive Drops");
         this.add("hbmsntm.configuration.recursionDepth", "Vein Miner Depth");
@@ -3797,14 +3805,12 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("hbmsntm.configuration.worldgen.enableBauxite", "Bauxite Deposits");
         this.add("hbmsntm.configuration.enable528", "528 Mode");
         this.add("hbmsntm.configuration.enable528MachineGravity", "528 Machine Gravity");
-        this.add("hbmsntm.configuration.enableLBSM", "Less Bullshit Mode");
         this.add("hbmsntm.configuration.mine_ap_damage", "Anti-Personnel Mine Damage");
         this.add("hbmsntm.configuration.mine_he_damage", "Anti-Tank Mine Damage");
         this.add("hbmsntm.configuration.mine_shrap_damage", "Shrapnel Mine Damage");
         this.add("hbmsntm.configuration.mine_nuke_damage", "Fat Mine Damage");
         this.add("hbmsntm.configuration.mine_naval_damage", "Naval Mine Damage");
         this.add("hbmsntm.configuration.taint_trails", "Taint Trails");
-        this.add("hbmsntm.configuration.crate_open_held", "Open Held Crates");
         this.add("hbmsntm.configuration.crate_keep_contents", "Crates Keep Contents");
         this.add("hbmsntm.configuration.conveyor_cram_max", "Conveyor Cram Limit");
         this.add("hbmsntm.configuration.conveyor_cram_explode", "Crammed Conveyors Break");

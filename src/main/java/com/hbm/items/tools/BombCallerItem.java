@@ -43,7 +43,7 @@ public class BombCallerItem extends Item implements IMetaItem, ICustomItemModelR
 
             Bomber bomber = switch(MetaHelper.getMeta(stack)) {
                 case 1 -> Bomber.statFacNapalm(level, x, y, z);
-                case 2 -> Bomber.statFacABomb(level, x, y, z);
+                case 4 -> Bomber.statFacABomb(level, x, y, z);
                 default -> Bomber.statFacCarpet(level, x, y, z);
             };
 
@@ -64,20 +64,21 @@ public class BombCallerItem extends Item implements IMetaItem, ICustomItemModelR
         switch(MetaHelper.getMeta(stack)) {
             case 0 -> components.add(Component.translatable("item.hbmsntm.obj_bomb_caller.desc0").withStyle(ChatFormatting.GRAY));
             case 1 -> components.add(Component.translatable("item.hbmsntm.obj_bomb_caller.desc1").withStyle(ChatFormatting.GRAY));
-            case 2 -> components.add(Component.translatable("item.hbmsntm.obj_bomb_caller.desc2").withStyle(ChatFormatting.GRAY));
+            case 4 -> components.add(Component.translatable("item.hbmsntm.obj_bomb_caller.desc4").withStyle(ChatFormatting.GRAY));
         };
     }
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return MetaHelper.getMeta(stack) >= 2;
+        return MetaHelper.getMeta(stack) >= 4;
     }
 
     @Override
     public void getSubItems(Item item, List<ItemStack> stacks) {
-        for(int i = 0; i <= 2; i++) {
-            stacks.add(MetaHelper.newStack(item, 1, i));
-        }
+        // Metas 2 (poison gas) and 3 (agent orange) of the original ItemBombCaller.java:53-64 have no NEO bomber.
+        stacks.add(MetaHelper.newStack(item, 1, 0));
+        stacks.add(MetaHelper.newStack(item, 1, 1));
+        stacks.add(MetaHelper.newStack(item, 1, 4));
     }
 
     @Override

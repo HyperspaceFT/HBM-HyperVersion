@@ -3,8 +3,8 @@ press, the steel anvil, the first iron cast plate and its mold, the firebox, the
 steel alloyed in the crucible, the combination oven, the carbon chain and the steel structures. Expected values come from the recipes and machine code
 (NEO file:line, with the 1.7.10 original's file:line where the code is a port), never from a run.
 
-- The player starts in survival with the stage's handover items (START_ITEMS, items obtainable before this stage) and
-  vanilla materials, given by command. Everything else is made here: machines by the crafting table and the anvil, placed
+- The player starts in survival with the handover items (items obtainable before this stage) and vanilla materials, given
+  by command where each part needs them (the give() calls). Everything else is made here: machines by the crafting table and the anvil, placed
   with the item in hand on a face, opened with a right-click and loaded with slot clicks. No machine state is written.
 - Coal ash is given by command for the blast furnace fuel check only: its one source is the wood burner of the next stage
   (MachineWoodBurnerBlockEntity.java:172); the check is about the blast furnace fuel rule.
@@ -38,14 +38,6 @@ SCENARIO = dict(
     capture=dict(window=[854, 480], gui_scale=2, lang='zh_cn', fov=70),
 )
 
-# Items a stage-2 scene may hand out at its start (survival-source closure of the mainline, stage 1 products and earlier).
-START_ITEMS = ['block:hbmsntm:ore_oil', 'hbmsntm:cinnabar', 'hbmsntm:coil_tungsten', 'hbmsntm:ingot_aluminium', 'hbmsntm:ingot_beryllium',
-               'hbmsntm:ingot_copper', 'hbmsntm:ingot_lead', 'hbmsntm:ingot_titanium', 'hbmsntm:ingot_tungsten', 'hbmsntm:niter',
-               'hbmsntm:nugget_zirconium', 'hbmsntm:ore_beryllium', 'hbmsntm:ore_cobalt', 'hbmsntm:ore_lead_deepslate',
-               'hbmsntm:ore_thorium', 'hbmsntm:ore_titanium_deepslate', 'hbmsntm:pipe_copper', 'hbmsntm:plate_aluminium',
-               'hbmsntm:plate_copper', 'hbmsntm:plate_iron', 'hbmsntm:plate_lead', 'hbmsntm:plate_polymer', 'hbmsntm:plate_titanium',
-               'hbmsntm:resource_limestone', 'hbmsntm:sulfur', 'hbmsntm:wire_copper', 'hbmsntm:wire_gold', 'hbmsntm:wire_lead',
-               'hbmsntm:wire_tungsten']
 # Stage-1 items the handover list leaves out (see the module notes): the cobalt of the high-speed steel.
 STAGE1_EXTRA = ['hbmsntm:ingot_cobalt']
 
@@ -626,6 +618,8 @@ def firebricks_and_anvils(ctx):
 
 def blast_furnace(ctx):
     need('anvil1', 'the iron anvil and 64 firebricks')
+    # copper plates are an anvil recipe of tier 3 and so a stage-2 item (AnvilRecipes.java:177-181); this scene builds no tier-3 anvil,
+    # so the plates the tier-1 construction takes are given here
     give(ctx, ('minecraft:stone_bricks', 4), (H + 'plate_copper', 8))
     hud = open_anvil(ctx, A1)
     before = inv(ctx)
@@ -713,7 +707,7 @@ def stamps_press(ctx):
 def steel_parts(ctx):
     """Bolts, the first iron cast plate, beams and grates in the crafting table; the anvil upgrade on the iron anvil."""
     need('steel', 'the steel of the blast furnace')
-    give(ctx, (H + 'plate_iron', 3))
+    give(ctx, (H + 'plate_iron', 3))   # a stage-2 item like the copper plates above: its anvil recipe is tier 3 (AnvilRecipes.java:177)
     open_table(ctx)
     craft(ctx, [' A ', ' A '], dict(A=(STEEL, None)))
     bolts = count(ctx, H + 'bolt', 30)

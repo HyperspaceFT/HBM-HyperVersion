@@ -29,6 +29,11 @@ public class EnumMultiItem extends Item implements IMetaItem, ICustomItemModelRe
         this.multiTexture = multiTexture;
     }
 
+    /** The enum whose ordinal the stacks save as their META. */
+    public Class<? extends Enum<?>> getEnumClass() {
+        return theEnum;
+    }
+
     @Override
     public void getSubItems(Item item, List<ItemStack> stacks) {
 

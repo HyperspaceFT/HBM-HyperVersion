@@ -10,19 +10,20 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.util.TriState;
 
-public class WasteMyceliumBlock extends Block {
+public class WasteMyceliumBlock extends WasteEarthBlock {
 
     public WasteMyceliumBlock(Properties properties) {
         super(properties);
     }
 
+    // Original WasteEarth.java:90-92: onEntityWalking skipped sneaking players
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        if (entity.isSteppingCarefully()) return;
         if (entity instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(ModEffect.RADIATION, 600, 3));
         }

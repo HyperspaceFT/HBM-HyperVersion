@@ -140,6 +140,8 @@ public class MachineRadarBlockEntity extends MachineBaseBlockEntity implements I
             if(this.showMap) {
                 boolean mapChanged = false;
                 int chunkLoads = 0;
+                // chunks the saved-chunk branch read this tick; the value is null when the request returned no chunk
+                Map<Long, ChunkAccess> readChunks = new HashMap<>();
                 for(int i = 0; i < 100; i++) {
                     int index = (int) (level.getGameTime() % 400) * 100 + i;
                     int iX = (index % 200) * this.getRange() * 2 / 200;
@@ -153,7 +155,12 @@ public class MachineRadarBlockEntity extends MachineBaseBlockEntity implements I
                     if(level.hasChunk(x >> 4, z >> 4)) {
                         mapChanged |= this.setMapCell(index, (byte) Mth.clamp(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), 50, 128));
                     } else {
-                        if(this.map[index] == 0 && chunkLoads < chunkLoadCap) {
+                        long chunkKey = ChunkPos.asLong(x >> 4, z >> 4);
+                        if(readChunks.containsKey(chunkKey)) {
+                            // Original TileEntityMachineRadarNT.java:189-190: once provideChunk has loaded a chunk, further samples in it are written
+                            // unconditionally and are not loads. level.hasChunk stays false for a chunk read at EMPTY, so it is remembered here.
+                            mapChanged |= this.setMapCell(index, savedChunkCell(readChunks.get(chunkKey), x, z));
+                        } else if(this.map[index] == 0 && chunkLoads < chunkLoadCap) {
                             if(generateChunks) {
                                 level.getChunk(x >> 4, z >> 4);
                                 mapChanged |= this.setMapCell(index, (byte) Mth.clamp(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), 50, 128));
@@ -162,11 +169,8 @@ public class MachineRadarBlockEntity extends MachineBaseBlockEntity implements I
                                 // Original WorldUtil.provideChunk (WorldUtil.java:129-155): read a chunk that is already saved, never generate one.
                                 // Requesting only EMPTY loads it from disk; every such load counts toward the cap.
                                 ChunkAccess chunk = level.getChunk(x >> 4, z >> 4, ChunkStatus.EMPTY, true);
-                                if(chunk != null && chunk.getPersistedStatus().isOrAfter(ChunkStatus.FULL)) {
-                                    mapChanged |= this.setMapCell(index, (byte) Mth.clamp(chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15) + 1, 50, 128));
-                                } else {
-                                    mapChanged |= this.setMapCell(index, (byte) 50);
-                                }
+                                readChunks.put(chunkKey, chunk);
+                                mapChanged |= this.setMapCell(index, savedChunkCell(chunk, x, z));
                                 chunkLoads++;
                             } else {
                                 // Like the original (TileEntityMachineRadarNT.java:197-200) a chunk missing on disk is not loaded but its cell is
@@ -184,6 +188,8 @@ public class MachineRadarBlockEntity extends MachineBaseBlockEntity implements I
             this.networkPackNT(50);
             if(this.clearFlag) {
                 this.map = new byte[40_000];
+                // the original has no header cache and probes the chunk loader for every cell of the cleared map (WorldUtil.java:140-155)
+                this.regionHeaders.clear();
                 this.clearFlag = false;
                 this.setChanged();
             }
@@ -236,6 +242,14 @@ public class MachineRadarBlockEntity extends MachineBaseBlockEntity implements I
             saved.clear();
         }
         return saved;
+    }
+
+    /** The map value for a block column of a chunk read from disk: its height if it was fully generated, else 50. */
+    private static byte savedChunkCell(ChunkAccess chunk, int x, int z) {
+        if(chunk != null && chunk.getPersistedStatus().isOrAfter(ChunkStatus.FULL)) {
+            return (byte) Mth.clamp(chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15) + 1, 50, 128);
+        }
+        return (byte) 50;
     }
 
     /** Writes a map cell and reports whether its value changed, so the caller marks the block entity changed only for a real change. */

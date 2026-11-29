@@ -1,0 +1,4 @@
+// a sample source of the sourced lists
+public static final String KEY = "hbmsntm_data";
+String slot = "Slot";
+String state = "charge state";

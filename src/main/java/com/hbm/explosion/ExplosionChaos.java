@@ -6,8 +6,15 @@ import com.hbm.entity.projectile.Rocket;
 import com.hbm.items.weapon.sedna.factory.XFactoryCatapult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class ExplosionChaos {
@@ -107,6 +114,73 @@ public class ExplosionChaos {
             bullet.setPos(x, y, z);
             bullet.setDeltaMovement(bullet.getDeltaMovement().scale(speed));
             level.addFreshEntity(bullet);
+        }
+    }
+
+    /**
+     * Upstream ExplosionChaos.java:224-254: lifts every block of the sphere {@code height} blocks up, liquids included; block entity data
+     * is not carried over.
+     */
+    public static void floater(Level level, int x, int y, int z, int radi, int height) {
+
+        int r = radi;
+        int r2 = r * r;
+        int r22 = r2 / 2;
+        for (int xx = -r; xx < r; xx++) {
+            int X = xx + x;
+            int XX = xx * xx;
+            for (int yy = -r; yy < r; yy++) {
+                int Y = yy + y;
+                int YY = XX + yy * yy;
+                for (int zz = -r; zz < r; zz++) {
+                    int Z = zz + z;
+                    int ZZ = YY + zz * zz;
+                    if (ZZ < r22) {
+                        BlockPos pos = new BlockPos(X, Y, Z);
+                        BlockState save = level.getBlockState(pos);
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+                        if (!save.isAir()) {
+                            level.setBlock(pos.above(height), save, 3);
+                        }
+                    }
+                }
+            }
+        }
+
+    }
+
+    /**
+     * Upstream ExplosionChaos.java:256-305: names the mobs within twice the radius Dinnerbone or Grumm (sheep jeb_), overwriting their
+     * names, then moves every entity whose eyes are closer than the radius by (a, b, c). The search box only reaches the radius plus one.
+     */
+    public static void move(Level level, int x, int y, int z, int radius, int a, int b, int c) {
+        double wat = radius;
+        double reach = radius * 2;
+
+        AABB box = new AABB(x - wat - 1.0D, y - wat - 1.0D, z - wat - 1.0D, x + wat + 1.0D, y + wat + 1.0D, z + wat + 1.0D);
+
+        for (Entity entity : level.getEntities((Entity) null, box)) {
+            double d4 = Math.sqrt(entity.distanceToSqr(x, y, z)) / reach;
+
+            if (d4 <= 1.0D) {
+                double d5 = entity.getX() - x;
+                double d6 = entity.getEyeY() - y;
+                double d7 = entity.getZ() - z;
+                if (entity instanceof Sheep) {
+                    entity.setCustomName(Component.literal("jeb_"));
+                } else if (entity instanceof Mob) {
+                    entity.setCustomName(Component.literal(level.random.nextInt(2) == 0 ? "Dinnerbone" : "Grumm"));
+                }
+
+                double d9 = Math.sqrt(d5 * d5 + d6 * d6 + d7 * d7);
+                if (d9 < wat) {
+                    if (entity instanceof ServerPlayer player) {
+                        player.teleportTo(entity.getX() + a, entity.getY() + b, entity.getZ() + c);
+                    } else {
+                        entity.setPos(entity.getX() + a, entity.getY() + b, entity.getZ() + c);
+                    }
+                }
+            }
         }
     }
 }

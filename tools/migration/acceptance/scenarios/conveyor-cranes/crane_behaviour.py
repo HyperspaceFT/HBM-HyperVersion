@@ -135,12 +135,23 @@ def overflow(ctx):
         cmd(ctx, 'item replace block %d %d 0 container.%d with minecraft:stone 64' % (x, Y, slot))
     cmd(ctx, 'data merge block %d %d 0 {destroyer:0b}' % (x, Y))  # the original's default is on (TileEntityCraneInserter.java:27)
     summon_item(ctx, x - 2.5, Y + 0.6, 0.5, 'minecraft:iron_ingot')
-    dropped, seen = [], []
-    for _ in range(8):  # the iron rides the belt into the full inserter, which drops it
+    dropped, seen, transit = [], [], set()
+    for poll in range(8):  # the iron rides the belt into the full inserter, which drops it
         ctx.step('wait', ticks=20)
         iron = [e for e in entities(ctx, [x - 4, Y - 1, -3], [x + 3, Y + 2, 3]) if e.get('item') == 'minecraft:iron_ingot']
         seen.append([(e['type'][-4:], e['pos']) for e in iron])
-        dropped = [e['pos'] for e in iron if e['type'] == 'minecraft:item' and x - 1 <= e['pos'][0] <= x + 2]
+        moving = {e['id'] for e in iron if e['type'] == 'hbmsntm:moving_item'}
+        if not transit:
+            # the belt turns the summoned item entity into a moving item only after 10 ticks (ConveyorBaseBlock.java:151): the riding
+            # iron is the first moving one seen
+            transit = moving
+        # a drop that rolled onto the belt is picked up again as a new moving item: any moving iron but the one that rode in,
+        # counted once that one is gone (it entered the inserter)
+        rode_in = bool(transit & moving)
+        # a plain iron from x - 1 on is a drop (the summoned one lies at x - 2.5 until the belt takes it); a drop can roll on past
+        # x + 2 before the poll that first sees it (g33f-cranes4: x + 2.67), so the read box bounds it on that side
+        dropped = [e['pos'] for e in iron if (e['type'] == 'minecraft:item' and x - 1 <= e['pos'][0])
+                   or (e['type'] == 'hbmsntm:moving_item' and transit and not rode_in and e['id'] not in transit)]
         if dropped:
             break
     cmd(ctx, 'data merge block %d %d 0 {destroyer:1b}' % (x, Y))
@@ -228,16 +239,51 @@ def wrong_face(ctx):
     belts(ctx, (x - 4, 0), (x - 1, 0), 'west')
     _lib.placed(ctx)
     summon_item(ctx, x - 3.5, Y + 0.6, 0.5, 'minecraft:emerald')
-    ctx.step('wait', ticks=100)
-    early = [(e['type'], [round(c, 2) for c in e['pos']]) for e in entities(ctx, [x - 5, Y - 1, -2], [x + 2, Y + 2, 2])
-             if e['type'] == 'hbmsntm:moving_item' or e.get('item') == 'minecraft:emerald']
-    # the dropped item lives 1200 ticks (EntityMovingItem.java:118-133) from its drop at the belt end, some 60-90 ticks after
-    # the summon; 1400 more ticks leave room for a server running behind the client's tick count
-    ctx.step('wait', ticks=1400)
-    late = [e['type'] for e in entities(ctx, [x - 5, Y - 1, -2], [x + 2, Y + 2, 2]) if e['type'] == 'hbmsntm:moving_item' or e.get('item') == 'minecraft:emerald']
+
+    def emeralds():
+        return [(e['type'], e['id'], [round(c, 2) for c in e['pos']]) for e in entities(ctx, [x - 5, Y - 1, -2], [x + 2, Y + 2, 2])
+                if e['type'] == 'hbmsntm:moving_item' or e.get('item') == 'minecraft:emerald']
+    # The dropped item lives 1200 ticks (EntityMovingItem.java:118-133). A drop can land back on the last belt cell, which takes it
+    # up again and drops a new item entity at the end (g33f-cranes3b: item 183, moving item 185, item 187), so the lifetime is
+    # that of the last item entity, followed by its entity id. Each poll is bracketed by the server's game time (client wait
+    # ticks undercount: the reads between them let the server run on), so that item's drop lies after the last poll before it
+    # was first seen and before the first poll that saw it, its disappearance after the last poll that saw it and before the
+    # first that did not: the lifetime is bounded from both sides and 1200 must lie within the bounds (5 ticks of slack each
+    # way for the client's copy of the entities).
+    elapsed, early, polls = 0, None, []
+    while elapsed < 1800:
+        step = 10 if elapsed < 300 else 20
+        ctx.step('wait', ticks=step)
+        elapsed += step
+        t0 = ctx.server()['game_time']
+        now = emeralds()
+        t1 = ctx.server()['game_time']
+        polls.append((t0, t1, now))
+        if early is None and elapsed >= 100:
+            early = [(t, pos) for t, _, pos in now]
+        if not now and any(t == 'minecraft:item' for _, _, seen in polls for t, _, _ in seen):
+            break
+    drops = []
+    for _, _, seen in polls:
+        for t, eid, _ in seen:
+            if t == 'minecraft:item' and eid not in drops:
+                drops.append(eid)
+    bounds = first = last = None
+    if drops and not polls[-1][2]:
+        seen_at = [i for i, (_, _, seen) in enumerate(polls) if any(eid == drops[-1] for _, eid, _ in seen)]
+        first, last = seen_at[0], seen_at[-1]
+        if first > 0 and last + 1 < len(polls):
+            bounds = (polls[last][0] - polls[first][1] - 5, polls[last + 1][1] - polls[first - 1][0] + 5)
+    ok_life = bounds is not None and bounds[0] <= 1200 <= bounds[1] and bounds[1] - bounds[0] <= 120
     chest = counts(data(ctx, x, Y, 1, 'Items'))
-    ctx.check('conveyor-cranes.wrong-face', len(early) == 1 and not late and chest == 0,
-              'after 100 ticks %s; after 1500 ticks %s; chest %d' % (early, late, chest))
+
+    def at(i, k):
+        return polls[i][k] if i is not None and 0 <= i < len(polls) else None
+    ctx.check('conveyor-cranes.wrong-face', early is not None and len(early) == 1 and ok_life and chest == 0,
+              'at the first poll from tick 100 %s; item entities dropped in turn %s; game time for the last one: not yet seen %s, '
+              'first seen %s, last seen %s, gone %s: lifetime between %s (want 1200 inside, bounds at most 120 apart); chest %d' % (
+                  early, drops, at(first - 1 if first is not None else None, 0), at(first, 1), at(last, 0),
+                  at(last + 1 if last is not None else None, 1), bounds, chest))
 
 
 def grabbers(ctx):

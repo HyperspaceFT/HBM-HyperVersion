@@ -337,7 +337,8 @@ public class NtmItemModelProvider extends ItemModelProvider {
         this.basicItem(NtmItems.TURBINE_TUNGSTEN.get());
         this.basicItem(NtmItems.FLYWHEEL_BERYLLIUM.get());
         this.basicItem(NtmItems.DUCTTAPE.get());
-        this.basicItem(NtmItems.PLANT_ITEM.get());
+        this.basicItem(NtmItems.PLANT_ITEM_ROPE.get());
+        this.withExistingParent("plant_hemp", "item/generated").texture("layer0", this.modLoc("block/plant_hemp"));
         this.basicItem(NtmItems.CANISTER_EMPTY.get());
         this.basicItem(NtmItems.CANISTER_NAPALM.get());
         this.basicItem(NtmItems.BIOMASS.get());
@@ -413,7 +414,6 @@ public class NtmItemModelProvider extends ItemModelProvider {
         this.basicItem(NtmItems.MOLD_WIRES_DENSE.get());
         this.basicItem(NtmItems.MOLD_BLOCK.get());
         this.registerScraps();
-        this.basicItem(NtmItems.PIPES_STEEL.get());
         this.basicItem(NtmItems.CRT_DISPLAY.get());
         this.basicItem(NtmItems.RING_STARMETAL.get());
 
@@ -535,13 +535,6 @@ public class NtmItemModelProvider extends ItemModelProvider {
         this.basicItem(NtmItems.PLATE_DESH.get());
         this.basicItem(NtmItems.PLATE_DINEUTRONIUM.get());
         this.basicItem(NtmItems.PLATE_EUPHEMIUM.get());
-        this.basicItem(NtmItems.PLATE_FUEL_MOX.get());
-        this.basicItem(NtmItems.PLATE_FUEL_PU238BE.get());
-        this.basicItem(NtmItems.PLATE_FUEL_PU239.get());
-        this.basicItem(NtmItems.PLATE_FUEL_RA226BE.get());
-        this.basicItem(NtmItems.PLATE_FUEL_SA326.get());
-        this.basicItem(NtmItems.PLATE_FUEL_U233.get());
-        this.basicItem(NtmItems.PLATE_FUEL_U235.get());
         this.basicItem(NtmItems.PLATE_KEVLAR.get());
         this.basicItem(NtmItems.PLATE_MIXED.get());
         this.basicItem(NtmItems.PLATE_PAA.get());

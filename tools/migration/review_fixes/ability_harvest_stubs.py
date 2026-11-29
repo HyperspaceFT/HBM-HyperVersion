@@ -345,6 +345,7 @@ final class NtmConfig {
     static final class Server { final ConfigValue<Boolean> CRATE_KEEP_CONTENTS = new ConfigValue<>(true); }
     static final class Common {
         final ConfigValue<Boolean> ABILITY_SILK = new ConfigValue<>(true), ABILITY_LUCK = new ConfigValue<>(true),
+                ABILITY_FURNACE = new ConfigValue<>(true), ABILITY_SHREDDER = new ConfigValue<>(true),
                 ABILITY_VEIN = new ConfigValue<>(true), ABILITY_HAMMER = new ConfigValue<>(true), ABILITY_EXPLOSION = new ConfigValue<>(true),
                 RECURSION_STONE = new ConfigValue<>(false), RECURSION_NETHERRACK = new ConfigValue<>(false);
         final ConfigValue<Integer> RECURSION_DEPTH = new ConfigValue<>(1000);

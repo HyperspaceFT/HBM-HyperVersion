@@ -26,6 +26,9 @@ Expected (original 1.7.10 / NEO):
   group key sends assignColor for the selected rods (original GUIRBMKConsole.java:183-208, TileEntityRBMKConsole.java:304-318;
   NEO RBMKConsoleScreen.java:248-271, RBMKConsoleBlockEntity.java:341-352). The grid tooltip names a rod's group (NEO
   RBMKConsoleScreen.java:155-160).
+- the console's save key sends the number typed into its text field, clamped to 0-100 and times 0.01, as the target of the
+  selected manual rods (original GUIRBMKConsole.java:243-262, TileEntityRBMKConsole.java:259-276; NEO RBMKConsoleScreen.java:293-317,
+  RBMKConsoleBlockEntity.java:285-315); a rod below its target rises by 0.00277 a tick (RBMKControlBlockEntity.java:53-61).
 - the dedicated server registers no client classes: the console, crane and column screens and renderers and the RBMK particles
   are registered on the client only, so the server log has no NoClassDefFoundError or invalid-dist lines.
 """
@@ -57,6 +60,8 @@ SITE = (-60, -60)
 LAYOUT = [['rbmk_control', 'rbmk_blank', 'rbmk_control']]
 SPEED = 0.00277
 STEPS = 100
+DEPTH = 90                  # typed into the console's field: above the rods' level after AZ-5, so they turn and rise
+DEPTH_STEPS = 20
 CX = 'rbmk-console.'
 EXPECT = [
     ('mp-start-isolation', '专服：这次专服会话的全部服务端日志（含启动与每次重启）里没有 NoClassDefFoundError、'
@@ -69,8 +74,11 @@ EXPECT = [
      '红组的棒（选择只在 A 的客户端里），再右键点黄组键把选中的棒改成黄组：服务端两根棒的颜色都是黄组（1），冻结世界走 11 刻（含一次刷新）后'
      'B 的控制台网格提示里两根棒都显示黄组',
      'GUIRBMKConsole.java:183-208, TileEntityRBMKConsole.java:304-318; RBMKConsoleScreen.java:155-160,248-271, RBMKConsoleBlockEntity.java:341-352'),
-    ('mp-console-set-depth', '专服：A 给选中的组设深度、B 的网格竖条随之变化：深度要在控制台界面的文本框里输入数字再点保存键，执行器只能按键、不能输入字符，做不到',
-     'GUIRBMKConsole.java:241-262; RBMKConsoleScreen.java:293-317'),
+    ('mp-console-set-depth', '专服：AZ-5 之后，A 在控制台界面的文本框里点一下、输入 90（执行器的 type 步，经客户端的字符回调）再点保存键：'
+     '选中的两根棒（前面左键红组键选中的）在服务端的目标位都是 90 × 0.01；冻结世界走 20 刻后两根棒在服务端从保存前的位置每刻上升 0.00277'
+     '（双精度逐刻相加），B 的控制台网格提示（与网格竖条读同一份棒位数据）显示的百分比是最后一次刷新（游戏时间 ≡ 0 (mod 10)）时的棒位 (int)(位置×100)%',
+     'GUIRBMKConsole.java:243-262, TileEntityRBMKConsole.java:259-276; RBMKConsoleScreen.java:293-317, RBMKConsoleBlockEntity.java:285-315, '
+     'RBMKControlBlockEntity.java:53-61'),
     ('mp-console-toggle', '专服：A 点第 1 块屏幕的类型键，冻结世界走 2 刻：服务端 t0 从 0 变 1，B 客户端的控制台副本也是 1（每刻都发数据包，但游戏时间 '
      '≡ 0 (mod 10) 那一刻的整包不带屏幕类型，2 刻里至少有一个带类型的包）',
      'TileEntityRBMKConsole.java:191-220,257-337; RBMKConsoleScreen.java:320-330, RBMKConsoleBlockEntity.java:191-221,309-320'),
@@ -179,8 +187,6 @@ def run(ctx):
     ctx.check(CX + 'mp-console-select-group', built and linked and col_srv == [1, 1] and all(yellow in tips for tips in rod_tips),
               'built %s, linked %s; server rod colours after A\'s left click on red and right click on yellow %s (want [1, 1]); B grid tooltips %s '
               '(want %r on both rods)' % (built, linked, col_srv, grid_sel, yellow))
-    ctx.not_run(CX + 'mp-console-set-depth', 'setting the depth needs a number typed into the console screen\'s text field before the save key '
-                '(RBMKConsoleScreen.java:293-317); the executor\'s key step presses keys only and types no characters')
 
     # (b) screen type
     t_before = _lib.block_data(ctx, console).get('t0')
@@ -231,6 +237,46 @@ def run(ctx):
               '(want %r), clients %s; B grid tooltips %s (last rescan at %d, %d decrements, want %d%%)'
               % (out, names[a], names[b], snd[a].get('engine_loaded'), snd[b].get('engine_loaded'), targets, t_az, STEPS, srv, want, cli, grid,
                  t_r, t_r - t_az, want_pct))
+
+    # (c2) set depth: A's selection still holds both rods (the left click on the red key in (a)); a click on the field focuses it
+    # (RBMKConsoleScreen.mouseClicked), the type step sends the digits through the client's char callback to the field, and the
+    # save key sends level = DEPTH * 0.01 with the selection (GUIRBMKConsole.java:243-262; RBMKConsoleScreen.java:293-317)
+    before_d = [_lib.block_data(ctx, p).get('level') for p in rods]
+    Z.click_at(ctx, a, hud_a, 20, 88)          # the field at (9, 84), 35 x 9
+    typed = ctx.step('type', client=a, text=str(DEPTH), after=2)
+    shown = [t['text'] for t in ctx.step('hud', client=a, frames=3)['texts']]
+    Z.click_at(ctx, a, hud_a, 54, 88)          # save key at (48, 82), 12 x 12
+    targets_d = [_lib.block_data(ctx, p).get('targetLevel') for p in rods]
+    t_d = ctx.server()['game_time']
+    _lib.server_steps(ctx, DEPTH_STEPS)
+    ctx.step('wait', client=b, ticks=10)
+    target_d = DEPTH * 0.01                    # the screen's j * 0.01D
+
+    def moved(level, n):
+        for _ in range(n):                     # RBMKControlBlockEntity.updateEntity, control speed dial 1
+            if level < target_d:
+                level += SPEED
+                if level > target_d:
+                    level = target_d
+            if level > target_d:
+                level -= SPEED
+                if level < target_d:
+                    level = target_d
+        return level
+    srv_d = [_lib.block_data(ctx, p).get('level') for p in rods]
+    want_d = [moved(v, DEPTH_STEPS) if isinstance(v, float) else None for v in before_d]
+    grid_d = b_grid()
+    pct_d = [int(m) for tips in grid_d for t in tips for m in re.findall(r'(\d+)%', t)]
+    t_end_d = t_d + DEPTH_STEPS
+    t_r_d = t_end_d - t_end_d % 10             # the last rescan, rods first in the same tick (see AZ-5 above)
+    want_pct_d = [int(moved(v, t_r_d - t_d) * 100) if isinstance(v, float) else None for v in before_d]
+    ok_d = (all(isinstance(v, float) and v < target_d for v in before_d) and targets_d == [target_d, target_d]
+            and srv_d == want_d and pct_d == want_pct_d)
+    ctx.check(CX + 'mp-console-set-depth', ok_d,
+              'rods before %s; A typed %r (type step: screen %s, focused %s, %d characters; A\'s screen draws %r: %s); after the save key '
+              'server targets %s (want %r); after %d ticks from game time %d: server %s (want %s); B grid tooltips %s (last rescan at %d, '
+              'want %s%%)' % (before_d, str(DEPTH), typed.get('screen'), typed.get('focused'), typed.get('typed', 0), str(DEPTH),
+                              str(DEPTH) in shown, targets_d, target_d, DEPTH_STEPS, t_d, srv_d, want_d, grid_d, t_r_d, want_pct_d))
 
     # (d) reach: B 12 blocks away (inside the console's 20 blocks), then 21
     ctx.step('close', client=a)

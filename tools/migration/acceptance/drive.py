@@ -15,6 +15,11 @@ run      solo: starts one dev client (client.py start with -Dhbm.accept.dir and 
          clients joined to it, runs the scenarios (steps go to a named client, server commands over RCON), then stops
          the clients and the server, restores run/ and deletes the server world. The client names, the world names
          and the server tag come from the options; they must not be ones another session uses.
+         Meteors are off in every game a run starts: each client's config/hbmsntm-common.toml gets enableMeteorStrikes and
+         enableMeteorShowers = false before it starts and back after it stops (a backup a crashed run left is restored by
+         the next start of that client), server.py start does the same for run/config; results.json world.meteors records
+         the files as the started games left them. --allow-meteors leaves the switches as they are for every client (and
+         passes server.py start's flag of that name through), recorded as allowed.
 judge    records the reviewer's verdict for an expectation the run left "review" (or overrides one with a note);
          judgments.json is kept apart from the machine verdicts and both are shown by report.
 report   rewrites results.md from results.json and judgments.json.
@@ -89,10 +94,11 @@ def tool(script, *argv):
 class Channel:
     """The step directory of one client: in/<seq>.json written atomically, out/<seq>.json read back."""
 
-    def __init__(self, name, directory, alive=lambda: True):
+    def __init__(self, name, directory, alive=lambda: True, after_hello=None):
         self.name = name
         self.dir = Path(directory)
         self.alive = alive
+        self.after_hello = after_hello
         (self.dir / 'in').mkdir(parents=True, exist_ok=True)
         (self.dir / 'out').mkdir(parents=True, exist_ok=True)
         done = [int(p.stem) for p in (self.dir / 'out').glob('*.json') if p.stem.isdigit()]
@@ -105,7 +111,10 @@ class Channel:
         path = self.dir / 'hello.json'
         while time.time() < end:
             if path.is_file():
-                return json.loads(path.read_text(encoding='utf-8'))
+                hello = json.loads(path.read_text(encoding='utf-8'))
+                if self.after_hello is not None:
+                    self.after_hello()
+                return hello
             if not self.alive():
                 raise ClientGone('%s exited before the executor started' % self.name)
             time.sleep(0.25)
@@ -156,6 +165,7 @@ class Context:
         self.default = next(iter(channels))
         self._rcon = rcon
         self.verdicts = {}
+        self.volumes = {}
         self.capture = dict(DEFAULT_CAPTURE, **self.meta.get('capture', {}))
         if getattr(getattr(run, 'args', None), 'scenario_lang', None):  # the one English pass over scenarios written for Chinese
             self.capture['lang'] = run.args.scenario_lang
@@ -177,6 +187,14 @@ class Context:
 
     def shot_name(self, name):
         return '%s/%s' % (self.prefix, name)
+
+    def volume(self, value, client=None, source='master'):
+        """Sets a sound category's volume on one client (option step with `sound`; 0.0 mutes it), for rows where only one of
+        two clients on this machine may be heard. The volume it had before is set again after the scenario."""
+        name = client or self.default
+        r = self.step('option', client=name, sound=source, value=float(value))
+        self.volumes.setdefault((name, source), float(r['old']))
+        return r
 
     def server(self, command=None, allow_error=False, client=None):
         """Server-side data, never the client's copy: in a single-player run the executor's `server` step runs `command`
@@ -272,6 +290,8 @@ class Context:
     def _set(self, eid, verdict, detail, evidence):
         if eid in self.verdicts:
             raise ValueError('expectation decided twice: ' + eid)
+        if isinstance(evidence, str):
+            evidence = [evidence]
         self.verdicts[eid] = dict(verdict=verdict, detail=detail, evidence=list(evidence or []))
 
     def check(self, eid, ok, detail='', evidence=()):
@@ -342,14 +362,63 @@ class Run:
         self.sprints = []
         self.records = []
         self.hello = {}
+        self.meteors = {}
         self.started = time.time()
 
     def mark(self, key, since):
         self.timings[key] = round(time.time() - since, 2)
 
 
+def client_meteors_off(name, allow=False):
+    """Before client `name` starts: restores a backup an earlier run left behind (that client not running), backs up its
+    common-config files and sets both meteor switches to false (common.write_meteors_off). Returns the record. With `allow`
+    the file is left as it is and the record says so (allowed, with the switches as they stand)."""
+    import client as client_tool
+    if client_tool.jvm_of(name):
+        raise ClientGone('%s is already running' % name)
+    try:
+        common.client_name_ok(name)
+        leftover = common.restore_config(name)
+        if leftover is not None and not leftover['ok']:
+            raise ClientGone('%s: the config backup a previous run left does not restore (%s)' % (name, leftover['mismatched']))
+        config = common.CLIENTS / name / 'config' / common.COMMON_CONFIG
+        if allow:
+            record = dict(path=common.rel(config), allowed=True, before=common.read_meteors(config))
+        else:
+            common.check_meteor_lines(config)
+            common.backup_config(name, config.parent)
+            record = common.write_meteors_off(config)
+    except OSError as e:
+        # a write that failed after the backup leaves the file half done: put the backup back now, not at the next start
+        try:
+            common.restore_config(name)
+        except (Exception, SystemExit):
+            pass
+        raise ClientGone('%s: the config backup %s cannot be restored or written: %s' % (
+            name, common.rel(common.CONFIG_BACKUPS / ('%s.json' % name)), e))
+    except SystemExit as e:
+        try:
+            common.restore_config(name)
+        except SystemExit:
+            pass
+        raise ClientGone('%s: %s' % (name, e))
+    if leftover is not None:
+        record['leftover_restored'] = leftover
+    return record
+
+
+def check_client_meteors(run, name):
+    """After the executor's hello (NeoForge has read and, if incomplete, rewritten the common config while loading): both
+    switches must still be false in the file the game uses."""
+    record = run.meteors.setdefault(name, {})
+    record['after_start'] = common.read_meteors(common.CLIENTS / name / 'config' / common.COMMON_CONFIG)
+    if not record.get('allowed') and not common.meteors_off(record['after_start']):
+        raise ClientGone('%s: meteors are not off after the start: %s' % (name, record['after_start']))
+
+
 def start_client(run, name, capture, server=None):
     directory = run.dir / name
+    run.meteors[name] = client_meteors_off(name, allow=getattr(run.args, 'allow_meteors', False))
     directory.mkdir(parents=True, exist_ok=True)
     w, h = capture['window']
     argv = ['start', name, '--argv', run.args.argv, '--jvm-prop', 'hbm.accept.dir=%s' % directory, '--size', '%dx%d' % (w, h),
@@ -360,27 +429,39 @@ def start_client(run, name, capture, server=None):
     if server:
         argv += ['--server', server]
     if tool('client.py', *argv) != 0:
+        try:
+            run.meteors[name]['restored'] = common.restore_config(name)
+        except (Exception, SystemExit) as e:
+            run.meteors[name]['restored'] = dict(ok=False, mismatched=[], note='config restore failed: %s' % e)
         raise ClientGone('client.py start %s failed' % name)
     # The start wrapper writes exit-code.txt when the JVM ends (client.py removes it before the start); the JVM itself
     # shows up in the process list only a moment after the wrapper.
     exit_file = common.CLIENTS / name / 'exit-code.txt'
-    return Channel(name, directory, alive=lambda: not exit_file.exists())
+    return Channel(name, directory, alive=lambda: not exit_file.exists(), after_hello=lambda: check_client_meteors(run, name))
 
 
 def stop_client(name, channel, timeout=120):
     """Ends the client through the executor (Minecraft.stop after leaving the world, so the world is saved), then
-    falls back to client.py stop (TERM)."""
+    falls back to client.py stop (TERM). Then restores the client's common config (start_client's backup) and returns that
+    report; while the JVM still runs the backup stays for the next start. A restore that raises is a report with ok false
+    and the error as its note, so the caller's teardown goes on."""
     import client as client_tool
     if channel is not None and client_tool.jvm_of(name):
         try:
             channel.send(dict(op='quit'), timeout=timeout)
-        except ClientGone:
+        except (ClientGone, OSError):
             pass
         end = time.time() + timeout
         while time.time() < end and client_tool.jvm_of(name):
             time.sleep(0.5)
     if client_tool.jvm_of(name):
         tool('client.py', 'stop', name, '--no-kick')
+    if client_tool.jvm_of(name):
+        return dict(ok=False, mismatched=[], note='client still running; config backup kept for the next start')
+    try:
+        return common.restore_config(name)
+    except (Exception, SystemExit) as e:
+        return dict(ok=False, mismatched=[], note='config restore failed: %s' % e)
 
 
 def join(run, name, channels, old=None):
@@ -446,8 +527,11 @@ def run_scenarios(run, modules, channels, rcon=None):
                 if error:
                     # a scenario that ended early may have left the client in another language; the next one sets its own
                     run.current_lang = None
-                # Modifier flags and keys a scenario held with the key step (sneak, the settings tool's two keys) are
-                # released here as well, so a scenario that ended early does not leave the next one sneaking.
+                # A volume the scenario changed goes back first (ctx.volume), then modifier flags and keys a scenario held
+                # with the key step (sneak, the settings tool's two keys) are released here as well, so a scenario that
+                # ended early does not leave the next one sneaking or muted.
+                for (name, source), old in ctx.volumes.items():
+                    channels[name].send(dict(op='option', sound=source, value=old))
                 for channel in channels.values():
                     channel.send(dict(op='mod', shift=False, control=False, alt=False))
                     for key in HELD_KEYS:
@@ -499,7 +583,7 @@ def cmd_run(args):
             run.mark('%s_s' % op, t)
             if opened.get('status') != 'ok':
                 raise StepFailed(opened)
-            run.world = dict(name=args.world, op=op, **{k: opened[k] for k in WORLD_KEYS if k in opened})
+            run.world = dict(name=args.world, op=op, **{k: opened[k] for k in WORLD_KEYS if k in opened}, meteors=run.meteors)
             run_scenarios(run, modules, channels)
         else:
             import rcon as rcon_tool
@@ -507,14 +591,26 @@ def cmd_run(args):
             argv = ['start', '--tag', args.tag]
             for name in args.players:
                 argv += ['--op', name]
+            if args.allow_meteors:
+                argv.append('--allow-meteors')
             if tool('server.py', *argv) != 0:
                 raise ClientGone('server.py start failed')
             session = args.tag
             run.mark('server_start_s', t)
+            run.meteors['server'] = (common.read_json(common.SESSION) or {}).get('meteors')
+            if args.allow_meteors:
+                if not (run.meteors['server'] or {}).get('allowed'):
+                    raise ClientGone('the server session does not record meteors allowed: %s' % run.meteors['server'])
+            elif not common.meteors_off((run.meteors['server'] or {}).get('after_start') or {}):
+                raise ClientGone('the server session does not record meteors off: %s' % run.meteors['server'])
             for name in args.players:
-                names.append(name)
-                run.timings['client_%s_join_s' % name] = join(run, name, channels)
-            run.world = dict(name=common.WORLD_PREFIX + args.tag, op='server')
+                # a start that is refused (the client already runs) leaves the name out: that client is not this run's to stop
+                try:
+                    run.timings['client_%s_join_s' % name] = join(run, name, channels)
+                finally:
+                    if name in channels and name not in names:
+                        names.append(name)
+            run.world = dict(name=common.WORLD_PREFIX + args.tag, op='server', meteors=run.meteors)
             run_scenarios(run, modules, channels, rcon=lambda: rcon_tool.connect())
     except (ClientGone, StepFailed) as e:
         failure = str(e)
@@ -522,11 +618,17 @@ def cmd_run(args):
     finally:
         t = time.time()
         for name in names:
-            stop_client(name, channels.get(name))
-            log = common.CLIENTS / name / 'logs' / 'latest.log'
-            if log.is_file():
-                (run.dir / name).mkdir(parents=True, exist_ok=True)
-                (run.dir / name / 'client-latest.log').write_bytes(log.read_bytes())
+            try:
+                restored = stop_client(name, channels.get(name))
+                run.meteors.setdefault(name, {})['restored'] = restored
+                if restored is not None and not restored['ok']:
+                    failure = (failure + '; ' if failure else '') + '%s config not restored: %s' % (name, restored.get('note') or restored['mismatched'])
+                log = common.CLIENTS / name / 'logs' / 'latest.log'
+                if log.is_file():
+                    (run.dir / name).mkdir(parents=True, exist_ok=True)
+                    (run.dir / name / 'client-latest.log').write_bytes(log.read_bytes())
+            except (Exception, SystemExit) as e:
+                failure = (failure + '; ' if failure else '') + '%s teardown failed: %s' % (name, e)
         run.mark('clients_stop_s', t)
         if session:
             t = time.time()
@@ -592,6 +694,16 @@ def effective(e, judgments):
     return (j['verdict'], j) if j else (e['verdict'], None)
 
 
+def evidence_texts(evidence):
+    """An expectation's evidence as strings for the report: None is no evidence, a lone string one item, any other element
+    (a number, a dict from a step result) its JSON."""
+    if evidence is None:
+        return []
+    if isinstance(evidence, str):
+        return [evidence]
+    return [e if isinstance(e, str) else json.dumps(e, ensure_ascii=False) for e in evidence]
+
+
 def write_report(directory):
     directory = Path(directory)
     data = common.read_json(directory / 'results.json')
@@ -600,6 +712,11 @@ def write_report(directory):
              'Group `%s`, clients %s, world `%s`; total %.1f s; capture %s.' % (
                  data['group'], ', '.join(data['clients']) or '-', (data.get('world') or {}).get('name'), data['total_s'],
                  json.dumps(data['capture'], ensure_ascii=False)), '']
+    meteors = (data.get('world') or {}).get('meteors')
+    if meteors:
+        lines += ['Meteors after the start (%s): %s.' % (', '.join(common.METEOR_KEYS), ', '.join(
+            '%s %s' % (name, 'allowed' if (r or {}).get('allowed') else 'off' if common.meteors_off((r or {}).get('after_start') or {}) else 'NOT off')
+            for name, r in meteors.items())), '']
     if data.get('failure'):
         lines += ['**Run failure:** %s' % data['failure'], '']
     lines += ['| Timing | s |', '| --- | --- |'] + ['| %s | %s |' % (k, v) for k, v in data['timings'].items()] + ['']
@@ -624,7 +741,7 @@ def write_report(directory):
                 detail = 'reviewer: %s (machine: %s %s)' % (j.get('note', ''), VERDICT_ZH[e['verdict']], e.get('detail') or '')
             lines.append('| %s | %s | %s | %s | %s |' % (e['id'], e.get('text', '').replace('|', '/'), VERDICT_ZH[v],
                                                          str(detail).replace('|', '/').replace('\n', ' '),
-                                                         ', '.join(e.get('evidence', []))))
+                                                         ', '.join(evidence_texts(e.get('evidence')))))
         lines.append('')
     (directory / 'results.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
@@ -687,6 +804,8 @@ def main(argv=None):
     p.add_argument('--seed', type=int, help='solo: seed of a new world (default 31)')
     p.add_argument('--preset', choices=('flat', 'normal'), help='solo: flat or the default terrain for a new world (default flat)')
     p.add_argument('--no-cheats', action='store_true', help='solo: a new world without commands (scenarios that send commands fail)')
+    p.add_argument('--allow-meteors', action='store_true', help='leave the meteor switches as they are for every client (mp: server.py start '
+                   '--allow-meteors), recorded as allowed in results.json world.meteors; the default is meteors off')
     p.set_defaults(func=cmd_run)
     p = sub.add_parser('judge')
     p.add_argument('run_dir')

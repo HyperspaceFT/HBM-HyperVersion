@@ -172,6 +172,7 @@ def run(ctx):
     ctx.step('close', client=holder)
     Z.open_screen(ctx, b, rtg, 'north', [x + 0.5, G, z - 1.5], 'MachineRTGScreen')
     in4 = _lib.slot_count(_lib.block_data(ctx, rtg), 0, PELLET)
+    _lib.focused(ctx, client=a)  # a lost focus ends the scenario: the rows not yet decided are not run, not failed
     ctx.step('key', client=a, key='key.keyboard.9', action='tap', after=2)
     ctx.step('view', client=a, pos=[x + 0.5, G, z + 2.5], look_at=_lib.face_point(rtg, 'south'), fly=False, hide_gui=False)
     hit = ctx.step('attack', client=a, target=dict(pos=list(rtg), face='south'), after=6)

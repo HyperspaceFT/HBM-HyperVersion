@@ -155,7 +155,7 @@ public class Goal29BGameTests {
         return lang.has(key) && lang.get(key).isJsonPrimitive() ? lang.get(key).getAsString() : null;
     }
 
-    // ConfigurationScreen.java:280,328,554-579,927-939 key rules; the 153 values (Common 131, Server 10, Client 12) and 16 Common sections
+    // ConfigurationScreen.java:280,328,554-579,927-939 key rules; the 147 values (Common 126, Server 9, Client 12) and 15 Common sections
     @GameTest(template = TEMPLATE, batch = "hbm29b_config_keys", timeoutTicks = 100)
     public static void config_screen_keys(GameTestHelper helper) {
         guard(() -> {
@@ -172,9 +172,9 @@ public class Goal29BGameTests {
             long server = values.stream().filter(v -> v.spec().equals("server")).count();
             long client = values.stream().filter(v -> v.spec().equals("client")).count();
             Set<String> commonSections = sections.stream().filter(s -> s.spec().equals("common")).map(ConfigSection::key).collect(Collectors.toCollection(TreeSet::new));
-            check(values.size() == 153, "the three specs hold " + values.size() + " values (common " + common + ", server " + server + ", client " + client + "), expected 153");
-            check(common == 131 && server == 10 && client == 12, "values per spec: common " + common + ", server " + server + ", client " + client + ", expected 131 / 10 / 12");
-            check(commonSections.size() == 16, "the common spec holds " + commonSections.size() + " sections " + commonSections + ", expected 16");
+            check(values.size() == 147, "the three specs hold " + values.size() + " values (common " + common + ", server " + server + ", client " + client + "), expected 147");
+            check(common == 126 && server == 9 && client == 12, "values per spec: common " + common + ", server " + server + ", client " + client + ", expected 126 / 9 / 12");
+            check(commonSections.size() == 15, "the common spec holds " + commonSections.size() + " sections " + commonSections + ", expected 15");
 
             // every value: the name and the .tooltip, in both languages
             for(ConfigValue value : values) {

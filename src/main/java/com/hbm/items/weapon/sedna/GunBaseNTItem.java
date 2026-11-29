@@ -420,6 +420,9 @@ public class GunBaseNTItem extends Item implements IKeybindReceiver, IHUDItem, I
     public static int getValueInt(ItemStack stack, String name) { return TagsUtil.getCustomData(stack).getInt(name); }
     public static void setValueInt(ItemStack stack, String name, int value) { CompoundTag tag = TagsUtil.getCustomData(stack); tag.putInt(name, value); TagsUtil.putCustomData(stack, tag); }
 
+    public static String getValueString(ItemStack stack, String name) { return TagsUtil.getCustomData(stack).getString(name); }
+    public static void setValueString(ItemStack stack, String name, String value) { CompoundTag tag = TagsUtil.getCustomData(stack); tag.putString(name, value); TagsUtil.putCustomData(stack, tag); }
+
     public static float getValueFloat(ItemStack stack, String name) { return TagsUtil.getCustomData(stack).getFloat(name); }
     public static void setValueFloat(ItemStack stack, String name, float value) { CompoundTag tag = TagsUtil.getCustomData(stack); tag.putFloat(name, value); TagsUtil.putCustomData(stack, tag); }
 

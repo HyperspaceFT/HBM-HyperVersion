@@ -120,7 +120,6 @@ public class Goal32TBlockPropertiesGameTests {
             row("ore_sulfur", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1242
             row("ore_sulfur_deepslate", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1242
             row("ore_lignite", 5.0F, 9.0F, true, "pickaxe"), // ModBlocks.java:1253
-            row("ore_lignite_deepslate", 5.0F, 9.0F, true, "pickaxe"), // ModBlocks.java:1253
             row("ore_schrabidium", 15.0F, 360.0F, true, "pickaxe"), // ModBlocks.java:1251
             row("ore_nether_uranium", 0.4F, 6.0F, true, "pickaxe"), // ModBlocks.java:1263
             row("ore_nether_uranium_scorched", 0.4F, 6.0F, true, "pickaxe"), // ModBlocks.java:1264
@@ -247,7 +246,7 @@ public class Goal32TBlockPropertiesGameTests {
             row("block_graphite", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1413
             row("bobblehead", 0.0F, 0.0F, false, "pickaxe"), // ModBlocks.java:1454
             row("plushie", 0.0F, 0.0F, false, null), // ModBlocks.java:1456
-            row("plant_flower", 0.0F, 0.0F, false, null), // ModBlocks.java:1660
+            row("plant_hemp", 0.0F, 0.0F, false, null), // ModBlocks.java:1660
             row("plant_mustard_willow", 0.0F, 0.0F, false, null), // ModBlocks.java:1661
             row("glass_quartz", 1.0F, 24.0F, false, null), // ModBlocks.java:1651
             row("glass_boron", 0.3F, 0.3F, false, null), // ModBlocks.java:1645

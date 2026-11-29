@@ -77,7 +77,7 @@ EXPECT = [
     ('mp-purex-simultaneous-upgrade', '专服：两人开着界面，A 拿 1 个速度升级 I、B 拿 1 个能耗升级 I（都不在主线阶段清单里，用命令发放，预写）同时 Shift 点进机器：'
      '两个升级格各有 1 个，两人手里都没有了',
      'ContainerMachinePUREX.java:57; MachinePUREXMenu.java:53-54, MachinePUREXBlockEntity.java:292-297'),
-    ('mp-purex-break', '专服：B 开着界面、A 破坏机器：B 的界面关闭，地上的小撮核废料一共 2 个（机器里留下的那 2 个），没有复制',
+    ('mp-purex-break', '专服：一人开着界面、另一人（窗口有焦点的那个客户端，A 与 B 都没有焦点时这一行未执行）破坏机器：开着的界面关闭，地上的小撮核废料一共 2 个（机器里留下的那 2 个），没有复制',
      'MachinePUREXBlock drops; menu stillValid'),
     ('mp-purex-craft', '专服：在命令放下的工作台里，2 个反应堆级钚粒加 4 个铀-238 粒（缺的 3 个命令发放）无序合成 1 个钚燃料坯料，'
      '服务端背包多 1 个 billet_plutonium_fuel，原料少 2 与 4',
@@ -141,6 +141,19 @@ def client_nbt(ctx, who, pos):
 def hovered(ctx, who, slot):
     r = ctx.step('hover', client=who, slot=slot, frames=3)
     return r.get('item')
+
+
+FOCUS_ROUNDS = 120          # focused_client: rounds of one 1 s wait on each client
+
+
+def focused_client(ctx, a, b):
+    """The client whose window has the focus, polling A and B in turn (one 1 s wait each) for FOCUS_ROUNDS rounds; None when
+    neither window had it. Two clients on one desktop: the one started later usually holds it."""
+    for _ in range(FOCUS_ROUNDS):
+        for who in (a, b):
+            if ctx.step('wait', ticks=20, client=who).get('window_active'):
+                return who
+    return None
 
 
 def open_both(ctx, a, b, core):
@@ -244,7 +257,7 @@ def run(ctx):
     cmp = _lib.compare_static(pre, post, not_quantity=('recipe0',))
     ctx.check(PX + 'mp-purex-restart', cmp['ok'], 'before %s, after %s; %s' % (pre, post, cmp['detail']))
 
-    # both open again, A breaks the machine
+    # both open again; further down the client whose window has the focus breaks the machine
     open_both(ctx, a, b, core)
     # both put one cold natural uranium waste each into the machine at once: a shift-click from the player inventory tops up the
     # input slot 4 where the machine accepts it (original ContainerMachinePUREX.java:59; NEO MachinePUREXMenu.java:73-84; the selected
@@ -280,17 +293,35 @@ def run(ctx):
 
     ctx.step('close', client=a)
     cx, cy, cz = core
-    ctx.step('key', client=a, key='key.keyboard.9', action='tap', after=2)
-    ctx.step('view', client=a, pos=[cx + 0.5, G, cz + 5.5], look_at=_lib.face_point((cx, cy, cz + 2), 'south'), fly=True, hide_gui=False)
-    hit = ctx.step('attack', client=a, target=dict(pos=[cx, cy, cz + 2], face='south'), any_hit=True, after=6)
-    ctx.step('wait', client=b, ticks=10)
-    gone = Z.block_is(ctx, core, 'minecraft:air')
-    b_screen = ctx.step('screen', client=b, expect='none', allow_fail=True)
-    drops = Z.rcon1(ctx, 'execute as @e[type=minecraft:item,nbt={Item:{id:"%snuclear_waste_tiny"}}] run data get entity @s Item.count' % H)
-    tiny_dropped = sum(int(v) for v in re.findall(r'entity data:\s*(\d+)', drops))
-    ctx.check(PX + 'mp-purex-break', gone and b_screen['status'] == 'ok' and tiny_dropped == 2,
-              'break hit %s, block gone %s, B screen closed %s (%s); tiny waste dropped %d (%r)'
-              % (hit.get('hit'), gone, b_screen['status'] == 'ok', b_screen.get('reason'), tiny_dropped, drops[:200]))
+    # a held attack mines only in a focused window (_lib.focused): whichever client has the focus breaks the machine while the
+    # other keeps its screen open; neither focused leaves this row not run, the crafting rows below do not need the focus
+    breaker = focused_client(ctx, a, b)
+    if breaker is not None:
+        try:
+            _lib.focused(ctx, client=breaker)
+        except _lib.FocusLost as e:
+            ctx.not_run(PX + 'mp-purex-break', 'FocusLost on %s: %s' % (breaker, e))
+            breaker = None
+    else:
+        ctx.not_run(PX + 'mp-purex-break', 'FocusLost: neither client window had the focus for %d s, so a held attack cannot mine'
+                    % (2 * FOCUS_ROUNDS))
+    if breaker is not None:
+        other = b if breaker == a else a
+        side = {a: ((cx, cy, cz + 2), 'south', [cx + 0.5, G, cz + 5.5]), b: ((cx, cy, cz - 2), 'north', [cx + 0.5, G, cz - 4.5])}
+        if breaker == b:            # B's screen was closed for the focus: A opens it instead
+            Z.open_screen(ctx, a, side[a][0], side[a][1], side[a][2], 'MachinePUREXScreen')
+        tgt, face, stand = side[breaker]
+        ctx.step('key', client=breaker, key='key.keyboard.9', action='tap', after=2)
+        ctx.step('view', client=breaker, pos=stand, look_at=_lib.face_point(tgt, face), fly=True, hide_gui=False)
+        hit = ctx.step('attack', client=breaker, target=dict(pos=list(tgt), face=face), any_hit=True, after=6)
+        ctx.step('wait', client=other, ticks=10)
+        gone = Z.block_is(ctx, core, 'minecraft:air')
+        o_screen = ctx.step('screen', client=other, expect='none', allow_fail=True)
+        drops = Z.rcon1(ctx, 'execute as @e[type=minecraft:item,nbt={Item:{id:"%snuclear_waste_tiny"}}] run data get entity @s Item.count' % H)
+        tiny_dropped = sum(int(v) for v in re.findall(r'entity data:\s*(\d+)', drops))
+        ctx.check(PX + 'mp-purex-break', gone and o_screen['status'] == 'ok' and tiny_dropped == 2,
+                  'broken by %s (focused), hit %s, block gone %s, %s screen closed %s (%s); tiny waste dropped %d (%r)'
+                  % (breaker, hit.get('hit'), gone, other, o_screen['status'] == 'ok', o_screen.get('reason'), tiny_dropped, drops[:200]))
     ctx.rcon('kill @e[type=minecraft:item]')
 
     # crafting: whoever holds the 2 Pu mix nuggets crafts with 4 U238 nuggets (A has 1 from the machine, 3 more given)

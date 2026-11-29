@@ -16,7 +16,6 @@ public class CommonConfig {
     public final BooleanValue ENABLE_MOTD;
     public final BooleanValue ENABLE_EXTENDED_LOGGING;
     public final BooleanValue ENABLE_BOMBER_SHORT_MODE;
-    public final BooleanValue ENABLE_SILENT_COMPSTACK_ERRORS;
     public final BooleanValue ENABLE_KEYBIND_OVERLAP;
     public final BooleanValue ENABLE_EXPLOSION_EFFECTS;
     public final BooleanValue ENABLE_MACHINE_GRAVITY;
@@ -34,9 +33,7 @@ public class CommonConfig {
     public final IntValue SOLINIUM_RADIUS;
     public final IntValue N2_RADIUS;
     public final IntValue MISSLE_RADIUS;
-    public final IntValue MIRV_RADIUS;
     public final IntValue FATMAN_RADIUS;
-    public final IntValue NUKA_RADIUS;
     public final IntValue ASCHRAB_RADIUS;
 
     // METEORS (05)
@@ -58,7 +55,6 @@ public class CommonConfig {
     // DANGEROUS DROPS (10)
     public final BooleanValue DROP_CELL;
     public final BooleanValue DROP_SINGULARITY;
-    public final BooleanValue DROP_STAR;
     public final BooleanValue DROP_CRYSTAL;
     public final BooleanValue DROP_DEAD_MANS_EXPLOSIVE;
 
@@ -177,9 +173,6 @@ public class CommonConfig {
     public final BooleanValue ENABLE_528;
     public final BooleanValue ENABLE_528_MACHINE_GRAVITY;
 
-    // LESS BULLSHIT MODE
-    public final BooleanValue ENABLE_LBSM;
-
     CommonConfig(ModConfigSpec.Builder builder) {
 
         /// GENERAL ///
@@ -190,7 +183,7 @@ public class CommonConfig {
                 .translation("hbmsntm.configuration.enableDebugMode")
                 .define("enableDebugMode", false);
         ENABLE_MOTD = builder
-                .comment("If enabled, shows the 'Loaded mod!' chat message as well as update notifications when joining a world.")
+                .comment("If enabled, shows the 'Loaded mod!' chat message when joining a world.")
                 .translation("hbmsntm.configuration.enableMOTD")
                 .define("enableMOTD", true);
         ENABLE_EXTENDED_LOGGING = builder
@@ -201,10 +194,6 @@ public class CommonConfig {
                 .comment("Has bomber planes spawn in closer to the target for use with smaller render distances.")
                 .translation("hbmsntm.configuration.enableBomberShortMode")
                 .define("enableBomberShortMode", false);
-        ENABLE_SILENT_COMPSTACK_ERRORS = builder
-                .comment("Enabling this will disable log spam created by unregistered items in ComparableStack instances.")
-                .translation("hbmsntm.configuration.enableSilentCompStackErrors")
-                .define("enableSilentCompStackErrors", false);
         ENABLE_KEYBIND_OVERLAP = builder
                 .comment("If enabled, will handle keybinds that would otherwise be ignored due to overlapping.")
                 .translation("hbmsntm.configuration.enableKeybindOverlap")
@@ -268,18 +257,10 @@ public class CommonConfig {
                 .comment("Radius of the nuclear missile")
                 .translation("hbmsntm.configuration.missileRadius")
                 .defineInRange("missileRadius", 100, 0, Integer.MAX_VALUE);
-        MIRV_RADIUS = builder
-                .comment("Radius of a MIRV.")
-                .translation("hbmsntm.configuration.mirvRadius")
-                .defineInRange("mirvRadius", 100, 0, Integer.MAX_VALUE);
         FATMAN_RADIUS = builder
                 .comment("Radius of the Fatman Launcher.")
                 .translation("hbmsntm.configuration.fatmanRadius")
                 .defineInRange("fatmanRadius", 35, 0, Integer.MAX_VALUE);
-        NUKA_RADIUS = builder
-                .comment("Radius of the nuka grenade.")
-                .translation("hbmsntm.configuration.nukaRadius")
-                .defineInRange("nukaRadius", 25, 0, Integer.MAX_VALUE);
         ASCHRAB_RADIUS = builder
                 .comment("Radius of dropped anti schrabidium.")
                 .translation("hbmsntm.configuration.aSchrabRadius")
@@ -358,10 +339,6 @@ public class CommonConfig {
                 .comment("Whether singularities and black holes should spawn when dropped.")
                 .translation("hbmsntm.configuration.dropSing")
                 .define("dropSing", true);
-        DROP_STAR = builder
-                .comment("Whether rigged star blaster cells should explode when dropped.")
-                .translation("hbmsntm.configuration.dropStar")
-                .define("dropStar", true);
         DROP_CRYSTAL = builder
                 .comment("Whether xen crystals should move blocks when dropped.")
                 .translation("hbmsntm.configuration.dropCrys")
@@ -813,19 +790,6 @@ public class CommonConfig {
                 .comment("Requires most large machines to have a proper foundation, or else they tilt and break")
                 .translation("hbmsntm.configuration.enable528MachineGravity")
                 .define("enable528MachineGravity", true);
-
-        builder.pop();
-
-        /// LESS BULLSHIT MODE ///
-        builder.comment("Will most likely break standard progression!");
-        builder.comment("However, the game gets generally easier and more enjoyable for casual players.");
-        builder.comment("Progression-braking recipes are usually not too severe, so the mode is generally server-friendly!");
-        builder.push("LESS BULLSHIT MODE");
-
-        ENABLE_LBSM = builder
-                .comment("The central toggle for LBS mode. Forced OFF when 528 is enabled!")
-                .translation("hbmsntm.configuration.enableLBSM")
-                .define("enableLBSM", false);
 
         builder.pop();
     }

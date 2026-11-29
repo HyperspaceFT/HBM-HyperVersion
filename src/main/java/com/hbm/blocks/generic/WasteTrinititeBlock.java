@@ -17,16 +17,20 @@ public class WasteTrinititeBlock extends Block {
         super(properties);
     }
 
-    // Original BlockOre.java:161-162: radiation for 5 seconds at amplifier 2
+    // Original BlockOre.java:161-162: radiation for 5 seconds at amplifier 2; onEntityWalking skipped sneaking players
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        if (entity.isSteppingCarefully()) return;
         if (entity instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(ModEffect.RADIATION, 5 * 20, 2));
         }
     }
 
+    // Original BlockOre.java:185-187
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        level.addParticle(ParticleTypes.MYCELIUM, pos.getX() + random.nextFloat(), pos.getY() + 1.1F, pos.getZ() + random.nextFloat(), 0.0D, 0.0D, 0.0D);
+        if (random.nextInt(5) == 0) {
+            level.addParticle(ParticleTypes.MYCELIUM, pos.getX() + random.nextFloat(), pos.getY() + 1.0625D, pos.getZ() + random.nextFloat(), 0.0D, 0.0D, 0.0D);
+        }
     }
 }

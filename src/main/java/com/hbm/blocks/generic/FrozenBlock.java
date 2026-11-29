@@ -15,8 +15,10 @@ public class FrozenBlock extends Block {
         super(properties);
     }
 
+    // Original BlockOre.java:152-154 and WasteEarth.java:87-89: onEntityWalking skipped sneaking players
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        if (entity.isSteppingCarefully()) return;
         if (entity instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 2400, 2));
         }

@@ -34,17 +34,17 @@ public class XFactory44 {
     public static void init(DeferredRegister.Items registry) {
 
         SpentCasing casing44 = new SpentCasing(SpentCasingType.STRAIGHT).setColor(SpentCasing.COLOR_CASE_BRASS).setupSmoke(1F, 0.5D, 60, 20);
-        m44_bp = new BulletConfig().setItem(Ammo.M44_BP).setCasing(CasingType.SMALL, 12).setDamage(0.75F).setBlackPowder(true)
+        m44_bp = new BulletConfig("m44_bp").setItem(Ammo.M44_BP).setCasing(CasingType.SMALL, 12).setDamage(0.75F).setBlackPowder(true)
                 .setCasing(casing44.clone().register("m44bp"));
-        m44_sp = new BulletConfig().setItem(Ammo.M44_SP).setCasing(CasingType.SMALL, 6)
+        m44_sp = new BulletConfig("m44_sp").setItem(Ammo.M44_SP).setCasing(CasingType.SMALL, 6)
                 .setCasing(casing44.clone().register("m44"));
-        m44_fmj = new BulletConfig().setItem(Ammo.M44_FMJ).setCasing(CasingType.SMALL, 6).setDamage(0.8F).setThresholdNegation(3F).setArmorPiercing(0.1F)
+        m44_fmj = new BulletConfig("m44_fmj").setItem(Ammo.M44_FMJ).setCasing(CasingType.SMALL, 6).setDamage(0.8F).setThresholdNegation(3F).setArmorPiercing(0.1F)
                 .setCasing(casing44.clone().register("m44fmj"));
-        m44_jhp = new BulletConfig().setItem(Ammo.M44_JHP).setCasing(CasingType.SMALL, 6).setDamage(1.5F).setHeadshot(1.5F).setArmorPiercing(-0.25F)
+        m44_jhp = new BulletConfig("m44_jhp").setItem(Ammo.M44_JHP).setCasing(CasingType.SMALL, 6).setDamage(1.5F).setHeadshot(1.5F).setArmorPiercing(-0.25F)
                 .setCasing(casing44.clone().register("m44jhp"));
-        m44_ap = new BulletConfig().setItem(Ammo.M44_AP).setCasing(CasingType.SMALL_STEEL, 6).setDoesPenetrate(true).setDamageFalloffByPen(false).setDamage(1.25F).setThresholdNegation(7.5F).setArmorPiercing(0.15F)
+        m44_ap = new BulletConfig("m44_ap").setItem(Ammo.M44_AP).setCasing(CasingType.SMALL_STEEL, 6).setDoesPenetrate(true).setDamageFalloffByPen(false).setDamage(1.25F).setThresholdNegation(7.5F).setArmorPiercing(0.15F)
                 .setCasing(casing44.clone().setColor(SpentCasing.COLOR_CASE_44).register("m44ap"));
-        m44_express = new BulletConfig().setItem(Ammo.M44_EXPRESS).setCasing(CasingType.SMALL, 6).setDoesPenetrate(true).setDamage(1.5F).setThresholdNegation(3F).setArmorPiercing(0.1F).setWear(1.5F)
+        m44_express = new BulletConfig("m44_express").setItem(Ammo.M44_EXPRESS).setCasing(CasingType.SMALL, 6).setDoesPenetrate(true).setDamage(1.5F).setThresholdNegation(3F).setArmorPiercing(0.1F).setWear(1.5F)
                 .setCasing(casing44.clone().register("m44express"));
 
         NtmItems.GUN_HANGMAN = registry.register("gun_hangman", () -> new GunBaseNTItem(WeaponQuality.LEGENDARY, new GunConfig()

@@ -25,6 +25,7 @@ public class GasFlammableBlock extends GasBaseBlock {
             fireSources.add(Blocks.FIRE);
             fireSources.add(Blocks.LAVA);
             fireSources.add(Blocks.TORCH);
+            fireSources.add(Blocks.WALL_TORCH);
             fireSources.add(Blocks.JACK_O_LANTERN);
         }
     }
