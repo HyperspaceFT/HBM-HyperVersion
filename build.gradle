@@ -134,6 +134,8 @@ dependencyLocking {
     lockAllConfigurations()
     // Minecraft ships this library for macOS only, so the runtime classpaths resolve it on macOS and nowhere else.
     ignoredDependencies.add('ca.weblite:java-objc-bridge')
+    // Minecraft ships this library for Linux only, so the runtime classpaths resolve it on Linux and nowhere else.
+    ignoredDependencies.add('io.netty:netty-transport-native-epoll')
 }
 
 repositories {
