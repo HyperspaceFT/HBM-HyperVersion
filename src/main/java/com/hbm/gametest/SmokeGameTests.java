@@ -140,8 +140,8 @@ public class SmokeGameTests {
         check(!custom.exists(), "a custom acidizer table is active: " + custom.getAbsolutePath());
         int rows = CrystallizerRecipes.getJeiRecipes().size();
         // 41 rows through Goal 20A; Goal 22A appends the nether/schist uranium ores and the nether plutonium ore; Goal 26A appends the coal block -> graphite block row (original CrystallizerRecipes.java:99).
-        // Goal28A appends the nether phosphorus, sulfur, tungsten and cobalt ores, trixite and infernal coal rows (53); Goal28B the graphitic schist, schist ore and depth cinnabar rows (60); Goal28D the mustard willow leaf, oily scraps and three tar to wax rows (65).
-        check(rows == 65, "the default acidizer table has " + rows + " rows, expected 65");
+        // Goal28A appends the nether phosphorus, sulfur, tungsten and cobalt ores, trixite and infernal coal rows (53); Goal28B the graphitic schist, schist ore and depth cinnabar rows (60); Goal28D the mustard willow leaf, oily scraps and three tar to wax rows (65); 1.1C the three Sa326 ore rows (68).
+        check(rows == 68, "the default acidizer table has " + rows + " rows, expected 68");
         check(CrystallizerRecipes.getOutput(new ItemStack(Blocks.IRON_ORE), Fluids.SULFURIC_ACID) == null, "iron ore must not have a sulfuric acid row");
         check(CrystallizerRecipes.getOutput(new ItemStack(NtmBlocks.ORE_URANIUM.get()), Fluids.PEROXIDE) == null, "uranium ore must not have a peroxide row");
         CrystallizerRecipe uranium = CrystallizerRecipes.getOutput(new ItemStack(NtmBlocks.ORE_URANIUM_SCORCHED.get()), Fluids.SULFURIC_ACID);

@@ -1,10 +1,12 @@
-# Batch manifest for tools/migration/batch.py. Copy to migration/<batch>-batch.toml before the batch's first write,
-# fill in the header and [carried], run `batch.py freeze`, then add what the batch owns as it changes files.
+# Batch manifest for tools/migration/batch.py. `batch.py init --batch v1.2a --previous v1.1i --task-book migration/1.2/A.md`
+# writes migration/<batch>-batch.toml in this form before the batch's first write (both HEADs, the latest snapshot and the paths
+# changed after the previous package in [carried]); regroup [carried] by migration/LOG.md, run `batch.py freeze`, then add
+# what the batch owns as it changes files.
 # `batch.py package --check` lists every changed path that nothing here owns.
 
-batch = "goal31a"                                            # release directory and owner name
-previous = "goal30c"                                         # the package this one builds on
-task_book = "migration/GOAL31A.md"
+batch = "v1.2a"                                              # release directory and owner name
+previous = "v1.1i"                                           # the package this one builds on
+task_book = "migration/1.2/A.md"
 source_head = "0000000000000000000000000000000000000000"     # original HEAD, clean
 start_head = "0000000000000000000000000000000000000000"      # NEO HEAD at the start; it must not move during the batch
 snapshot = "migration/baselines/review-000000000000.json"    # current observation snapshot (a new one when the original moved)
@@ -14,16 +16,18 @@ compare = false                                              # true when the bat
 scope = "What the package contains and its gameplay impact."
 evidence = "What the final chain proved and what was not run (client, saved worlds, real players)."
 gametest_note = "What the GameTests cover and what they cannot see."
-radiation_note = "Goal31A: no new radiation source."
-meltdown_note = "Goal31A: no new meltdown path."
+radiation_note = "1.2A: no new radiation source."               # this batch only; the receipt does not repeat earlier ones
+meltdown_note = "1.2A: no new meltdown path."
 
-# Shared records this batch must change, may change, and the ones that must name the package JAR.
-records = ["migration/LOG.md", "migration/features.json", "migration/UPSTREAM-REVIEWS-LOG.md"]
-optional_records = ["migration/GOAL31.md", "migration/LOCALIZATION-LOG.md"]
-names_package = ["migration/LOG.md", "migration/UPSTREAM-REVIEWS-LOG.md"]
+# Shared records this batch must change, may change, and the ones that must name the package JAR. A batch whose original HEAD
+# moved adds migration/UPSTREAM-REVIEWS-LOG.md to records and names_package (README "任务书与卡片的写法" item 9). Modified lists
+# of migration/frozen/ are owned without being listed.
+records = ["migration/LOG.md", "migration/features.json"]
+optional_records = ["migration/1.2/PLAN.md"]
+names_package = ["migration/LOG.md"]
 
 # GameTests: new classes, and existing files this batch changed with the reason (批次验证链 item 6).
-gametests_new = ["src/main/java/com/hbm/gametest/Goal31AGameTests.java"]
+gametests_new = ["src/main/java/com/hbm/gametest/V12AGameTests.java"]
 [gametests_changed]
 "src/main/java/com/hbm/gametest/Goal29BGameTests.java" = "config_screen_keys: one more client value because ClientConfig gained an option"
 
@@ -35,9 +39,9 @@ gametests_new = ["src/main/java/com/hbm/gametest/Goal31AGameTests.java"]
 # What the batch owns, by group. A path may sit in several groups. Patterns use fnmatch, and * also crosses "/".
 # Every literal path must change and every pattern must match a changed path, unless `optional` lists it.
 # Owned without being listed: the generation stamp, en_us.json, zh_cn.json and its mapping record, the task book,
-# this batch's own records (migration/goal31a-*, migration/GOAL31A*.md; the data files goal31a-zh.toml and
-# goal31a-features.toml are among them), `records`, and the byte-identical imports
-# of migration/goal31a-resource-ownership.json.
+# this batch's own records (migration/v1.2a-*, migration/V1.2A*.md; the data files v1.2a-zh.toml, v1.2a-features.toml and
+# v1.2a-candidates.toml are among them), `records`, the modified lists of migration/frozen/, and the byte-identical imports
+# of migration/v1.2a-resource-ownership.json (`batch.py record-import` fills their facts).
 [groups]
 machine = ["src/main/java/com/hbm/blockentity/machine/Example*.java", "src/main/java/com/hbm/blocks/machine/ExampleBlock.java"]
 registration = ["src/main/java/com/hbm/blocks/NtmBlocks.java", "src/main/java/com/hbm/items/NtmItems.java"]

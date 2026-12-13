@@ -37,18 +37,18 @@ filled_by = "统一验收主运行"
 
 [[run]]
 scenario = "blast-furnace/mainline_stage2"
-run = "g33g2-s2"
-history = ["g33g-s2", "g32acc-s2", "g32s-s2b", "g32e-final3-s2"]
-source = "32E 阶段 2；Goal 33 重跑（33F）；补修重跑（g33g2-s2，在 _lib.empty_hand 读回之后的新库上）"
+run = "v11fix-s2"
+history = ["v11acc-s2", "g33g2-s2", "g33g-s2", "g32acc-s2", "g32s-s2b", "g32e-final3-s2"]
+source = "32E 阶段 2；Goal 33 重跑（33F）；补修重跑（g33g2-s2，在 _lib.empty_hand 读回之后的新库上）；1.1 统一验收（v11acc-s2，2026-12-10，在被验的 JAR v1.1i2 的同一份代码上）；统一验收之后的补修与补跑（v11fix-s2，2026-12-11，在工作树上：高炉照原版补了烟道气的量与溢出泄放、燃料上限 38,400、送出速度，阶段 2 读燃料与两个罐，按第 8 条重跑）"
 lane = "脚本（单人）"
 group = "单人·阶段 2"
 filled_by = "统一验收主运行"
 
 [[run]]
 scenario = "wood-burner/mainline_stage3"
-run = "g33g2-s3"
-history = ["g33f-s3", "g32acc-s3", "g32e-final3-s3"]
-source = "32E 阶段 3；33F 重跑（流体识别码改成界面操作）；补修重跑（g33g2-s3，在 _lib.empty_hand 读回之后的新库上）"
+run = "v11acc-s3b"
+history = ["v11acc-s3", "g33g2-s3", "g33f-s3", "g32acc-s3", "g32e-final3-s3"]
+source = "32E 阶段 3；33F 重跑（流体识别码改成界面操作）；补修重跑（g33g2-s3，在 _lib.empty_hand 读回之后的新库上）；1.1 统一验收（v11acc-s3b，2026-12-10，在被验的 JAR v1.1i2 的同一份代码上）：主运行的 v11acc-s3 有 5 行未执行（B 段第 913 步 view 超时，客户端朝向没到位，偏航与俯仰都偏，原因不明；同一步在 g33g2-s3 与 v11acc-s3b 都 2 刻到位，判为偶发），照卡片单独重跑一次，两次都记，采用后一次"
 lane = "脚本（单人）"
 group = "单人·阶段 3"
 filled_by = "统一验收主运行"
@@ -65,9 +65,9 @@ note = "批次证据：basic-assembly.overview 的图在 g33f-s4b/judgments.json
 
 [[run]]
 scenario = "oil-extraction/mainline_stage5"
-run = "g33g2-s5"
-history = ["g33f-s5", "g32acc-s5b", "g32acc-s5", "g32g-s5", "g32e-final3-s5"]
-source = "32E 阶段 5；33F 重跑（验收世界关陨石，G-54）；补修重跑（g33g2-s5，在 _lib.empty_hand 读回之后的新库上）"
+run = "v11acc-s5"
+history = ["g33g2-s5", "g33f-s5", "g32acc-s5b", "g32acc-s5", "g32g-s5", "g32e-final3-s5"]
+source = "32E 阶段 5；33F 重跑（验收世界关陨石，G-54）；补修重跑（g33g2-s5，在 _lib.empty_hand 读回之后的新库上）；1.1 统一验收（v11acc-s5，2026-12-10，在被验的 JAR v1.1i2 的同一份代码上）"
 lane = "脚本（单人）"
 group = "单人·阶段 5"
 filled_by = "统一验收主运行"
@@ -75,18 +75,18 @@ note = "Goal 32 的 g32acc-s5 里 13 条重开比对行未执行：陨石砸掉�
 
 [[run]]
 scenario = "power-transmission/mainline_stage6"
-run = "g33g2-s6"
-history = ["g32acc-s6", "g32g-s6", "g32e-final3-s6"]
-source = "32E 阶段 6；补修重跑（g33g2-s6，在 _lib.empty_hand 读回之后的新库上）"
+run = "v11acc-s6"
+history = ["g33g2-s6", "g32acc-s6", "g32g-s6", "g32e-final3-s6"]
+source = "32E 阶段 6；补修重跑（g33g2-s6，在 _lib.empty_hand 读回之后的新库上）；1.1 统一验收（v11acc-s6，2026-12-10，在被验的 JAR v1.1i2 的同一份代码上）"
 lane = "脚本（单人）"
 group = "单人·阶段 6"
 filled_by = "统一验收主运行"
 
 [[run]]
 scenario = "world-generation/default_terrain_smoke"
-run = "g33g-terrain"
-history = ["g33f-terrain", "g32u-smoke3", "g32u-smoke2", "g32u-smoke", "g32g-smoke", "g32t-smoke", "g32e-final-smoke", "g32s-smoke3"]
-source = "32E 冒烟；33E、33F 之后重跑（加末地取样，world-generation.block-ore_tikite）"
+run = "v11i2-terrain2"
+history = ["v11i2-terrain", "g33g-terrain", "g33f-terrain", "g32u-smoke3", "g32u-smoke2", "g32u-smoke", "g32g-smoke", "g32t-smoke", "g32e-final-smoke", "g32s-smoke3"]
+source = "32E 冒烟；33E、33F 之后重跑（加末地取样，world-generation.block-ore_tikite）；1.1I 续修第 5 条：1.1G、1.1B 改过油泡与油矿，整份在续修的构建上重跑（v11i2-terrain 漏了 --gamemode survival --difficulty normal，world-settings 不通过，不算；改后 v11i2-terrain2）"
 lane = "脚本（单人）"
 group = "只在批次里跑（预算，用户 2026-11-18；G-49）"
 filled_by = "32U-solo"
@@ -181,9 +181,9 @@ note = "G-51：统一验收开场重跑两次（g32acc-g51-rmelt、g32acc-g51-rm
 
 [[run]]
 scenario = "rbmk-reactor/mp_meltdown_chunk"
-run = "g33fix-mp-chunk"
-history = ["g33acc-mp-chunk", "g33acc-mp-chunk2", "g32acc-mp-chunk", "g32g-mpfix-chunk", "g32t-mp-rchunk-3", "g32t-mp-rchunk-2", "g32t-mp-rchunk", "g32f-mpn-39"]
-source = "32F 专服组；Goal 33 统一验收（g33acc-mp-chunk，在被验的 JAR 的同一份代码上）；Goal 33 统一验收之后的补修与补跑（g33fix-mp-chunk，在工作树上：被验的 JAR 的代码加 2026-11-28 的三行小修）"
+run = "v11acc-mp-chunk"
+history = ["g33fix-mp-chunk", "g33acc-mp-chunk", "g33acc-mp-chunk2", "g32acc-mp-chunk", "g32g-mpfix-chunk", "g32t-mp-rchunk-3", "g32t-mp-rchunk-2", "g32t-mp-rchunk", "g32f-mpn-39"]
+source = "32F 专服组；Goal 33 统一验收（g33acc-mp-chunk，在被验的 JAR 的同一份代码上）；Goal 33 统一验收之后的补修与补跑（g33fix-mp-chunk，在工作树上：被验的 JAR 的代码加 2026-11-28 的三行小修）；1.1 统一验收（v11acc-mp-chunk，2026-12-10，在被验的 JAR v1.1i2 的同一份代码上），单独一次专服会话"
 lane = "脚本（专服）"
 group = "专服·RBMK 区块辐射世界"
 filled_by = "补修与补跑"
@@ -220,9 +220,9 @@ filled_by = "统一验收主运行"
 
 [[run]]
 scenario = "purex-reprocessing/mp_purex"
-run = "g33fix-mp-core"
-history = ["g33acc-mp-purex3", "g33acc-mp-core", "g33g-mp", "g32acc-mp-core", "g32g-mpfix-group2", "g32g-mpfix-group", "g32t-mp-rtgpurex", "g32f-mpn-40"]
-source = "32F 专服组；Goal 33 重跑（长按攻击前等窗口焦点）；Goal 33 统一验收（g33acc-mp-purex3，在被验的 JAR 的同一份代码上）；共用会话 g33acc-mp-core 与单独重跑 g33acc-mp-purex3 都因执行器 A 的窗口没有焦点而 3 行未执行，采用后一次（G-67）；Goal 33 统一验收之后的补修与补跑（g33fix-mp-core，在工作树上：被验的 JAR 的代码加 2026-11-28 的三行小修）"
+run = "v11acc-mp-purex"
+history = ["g33fix-mp-core", "g33acc-mp-purex3", "g33acc-mp-core", "g33g-mp", "g32acc-mp-core", "g32g-mpfix-group2", "g32g-mpfix-group", "g32t-mp-rtgpurex", "g32f-mpn-40"]
+source = "32F 专服组；Goal 33 重跑（长按攻击前等窗口焦点）；Goal 33 统一验收（g33acc-mp-purex3，在被验的 JAR 的同一份代码上）；共用会话 g33acc-mp-core 与单独重跑 g33acc-mp-purex3 都因执行器 A 的窗口没有焦点而 3 行未执行，采用后一次（G-67）；Goal 33 统一验收之后的补修与补跑（g33fix-mp-core，在工作树上：被验的 JAR 的代码加 2026-11-28 的三行小修）；1.1 统一验收（v11acc-mp-purex，2026-12-10，在被验的 JAR v1.1i2 的同一份代码上），这次核能共用会话只跑它一个"
 lane = "脚本（专服）"
 group = "专服·核能共用会话"
 filled_by = "补修与补跑"
@@ -230,12 +230,12 @@ note = "G-67：只有挖下一行要窗口焦点，由当时有焦点的客户�
 
 [[run]]
 scenario = "rbmk-console/mp_console"
-run = "g33fix-mp-core"
-history = ["g33acc-mp-core", "g33f-mp", "g32acc-mp-core", "g32u-console-crane", "g32g-mpfix-group", "g32t-mp-console", "g32f-mpn-41"]
-source = "32F 专服组；33F 重跑（执行器 type 步骤，G-31）；Goal 33 统一验收（g33acc-mp-core，在被验的 JAR 的同一份代码上）；Goal 33 统一验收之后的补修与补跑（g33fix-mp-core，在工作树上：被验的 JAR 的代码加 2026-11-28 的三行小修）"
+run = "v11i-mp"
+history = ["g33fix-mp-core", "g33acc-mp-core", "g33f-mp", "g32acc-mp-core", "g32u-console-crane", "g32g-mpfix-group", "g32t-mp-console", "g32f-mpn-41"]
+source = "32F 专服组；33F 重跑（执行器 type 步骤，G-31）；Goal 33 统一验收（g33acc-mp-core，在被验的 JAR 的同一份代码上）；Goal 33 统一验收之后的补修与补跑（g33fix-mp-core，在工作树上：被验的 JAR 的代码加 2026-11-28 的三行小修）；1.1I 重跑（1.1A 把控制棒读数改成四舍五入，期望随之改）"
 lane = "脚本（专服）"
 group = "专服·核能共用会话"
-filled_by = "补修与补跑"
+filled_by = "1.1I"
 
 [[run]]
 scenario = "radio-torch/mp_selfdestruct"
@@ -247,17 +247,18 @@ group = "只在批次里跑（预算，用户 2026-11-18；G-49）"
 
 [[run]]
 scenario = "radar/mp_first_scan"
-run = "g33acc-mp-radar"
-history = ["g32acc-mp-radar", "g32g-mpfix-radar", "g32t-mp-radar", "g32f-mpm-7"]
-source = "32F 专服组；Goal 33 统一验收（g33acc-mp-radar，在被验的 JAR 的同一份代码上）"
+run = "v11i-mp"
+history = ["g33acc-mp-radar", "g32acc-mp-radar", "g32g-mpfix-radar", "g32t-mp-radar", "g32f-mpm-7"]
+source = "32F 专服组；Goal 33 统一验收（g33acc-mp-radar，在被验的 JAR 的同一份代码上）；1.1I 重跑（1.1G 把大雷达的范围改成服务器配置 radarLargeRange，默认 3000）"
 lane = "脚本（专服）"
 group = "专服·其他共用会话"
-filled_by = "统一验收主运行"
+filled_by = "1.1I"
 
 [[run]]
 scenario = "goal30-fixes/mp_item_nbt_string"
-run = "g32f-mpm-7"
-source = "32F 专服组（G-22）"
+run = "v11i2-mp"
+history = ["g32f-mpm-7"]
+source = "32F 专服组（G-22）；1.1I 续修第 5 条：1.1 加了三个配方处理器、启动时都要跑完，在续修的构建上重跑（v11i2-mp，还原报告只删了 hbmBlastFurnace.json、没有新模板文件）"
 lane = "脚本（专服）"
 group = "只在批次里跑（预算，用户 2026-11-18；G-49）"
 feature = "blast-furnace"
@@ -288,12 +289,12 @@ filled_by = "统一验收主运行"
 
 [[run]]
 scenario = "machine-item-capability/automation"
-run = "g33g-automation"
-history = ["g32acc-g31", "g32c-base-solo2"]
-source = "Goal 31 场景（预算表：自动化）；33G 重跑（heater-insert-record 改成判定行，小修之二十一）"
+run = "v11i-solo"
+history = ["v11i-trial2", "g33g-automation", "g32acc-g31", "g32c-base-solo2"]
+source = "Goal 31 场景（预算表：自动化）；33G 重跑（heater-insert-record 改成判定行，小修之二十一）；1.1I 重跑（1.1C 把 ass.boytarget 改成 18 个铀-235 粒，预放的原料随之改）"
 lane = "脚本（单人）"
 group = "单人·Goal 31 三个文件"
-filled_by = "统一验收主运行"
+filled_by = "1.1I"
 
 [[run]]
 scenario = "settings-tool/paste"
@@ -307,12 +308,13 @@ filled_by = "统一验收主运行"
 # Goal 31 files changed by this Goal only in the named expectations (G-24: not rerun in full).
 [[run]]
 scenario = "conveyor-cranes/survival"
-run = "g33g-solo-focus"
-history = ["g32g-survival2", "g32t-survival", "g32c-base-solo2"]
-source = "32T 第四、五节（Goal 31 文件）；Goal 33 重跑（长按攻击前等窗口焦点）"
+run = "v11i-survival"
+history = ["g33g-solo-focus", "g32g-survival2", "g32t-survival", "g32c-base-solo2"]
+source = "32T 第四、五节（Goal 31 文件）；Goal 33 重跑（长按攻击前等窗口焦点）；1.1I 重跑整份（TG-27：1.1B 把文件自己的 empty_hand 换成公用库带读回的，改后没有跑过）"
 lane = "脚本（单人）"
 group = "只在批次里跑（G-24）"
 only = ["conveyor-cranes.bare-hand-belt"]
+filled_by = "1.1I"
 
 [[run]]
 scenario = "conveyor-cranes/sorter_splitter_partitioner"
@@ -326,22 +328,22 @@ only = ["conveyor-cranes.splitter-break"]
 # --- Language two-layer scan ------------------------------------------------------------------
 [[run]]
 scenario = "localization-zh-cn/items"
-run = "g33acc-lang-zh"
-history = ["g32acc-lang-zh", "g32d-lang1"]
-source = "32C、32D 候选（语言第一层）；Goal 33 统一验收（g33acc-lang-zh，在被验的 JAR 的同一份代码上）"
+run = "v11acc-solo"
+history = ["g33acc-lang-zh", "g32acc-lang-zh", "g32d-lang1"]
+source = "32C、32D 候选（语言第一层）；Goal 33 统一验收（g33acc-lang-zh，在被验的 JAR 的同一份代码上）；1.1 统一验收（v11acc-solo，2026-12-10，在被验的 JAR v1.1i2 的同一份代码上）"
 lane = "脚本（单人）"
 group = "单人·语言扫描（中文、英文各一遍）"
 filled_by = "统一验收主运行"
 
 [[run]]
 scenario = "localization-zh-cn/screens"
-run = "g33g2-screens-b"
-history = ["g33g2-screens", "g33g-screens2", "g33g-screens", "g32acc-lang-zh", "g32d-lang1"]
-source = "32C、32D 候选（语言第二层）；33G 加三行界面文字检查（内燃机、柴油发电机无标题、配方选择界面产物标签无方括号）；补修：方括号那一行改成读整个提示（八个标题与二十八条输入行，不再只读输出行），g33g2-screens-b"
+run = "v11i2-solo"
+history = ["g33g2-screens-b", "g33g2-screens", "g33g-screens2", "g33g-screens", "g32acc-lang-zh", "g32d-lang1"]
+source = "32C、32D 候选（语言第二层）；33G 加三行界面文字检查（内燃机、柴油发电机无标题、配方选择界面产物标签无方括号）；补修：方括号那一行改成读整个提示（八个标题与二十八条输入行，不再只读输出行），g33g2-screens-b；1.1I 续修第 10 条加 1.1 的六台机器与电解机翻页，在续修的构建上重跑（v11i2-solo）"
 lane = "脚本（单人）"
 group = "单人·语言扫描（中文、英文各一遍）"
 filled_by = "统一验收主运行"
-note = "英文一遍另跑（drive.py --scenario-lang en_us），结果记在补充文件 P5（S0.4）；Goal 33 统一验收的英文一遍是 g33acc-lang-en（4 通过、2 记录，补充项 P5），不是本文件各行引的运行；Goal 32 的英文一遍是 g32acc-lang-en"
+note = "1.1 统一验收的英文一遍是 v11acc-lang-en（4 通过、2 记录，补充清单 P1，2026-12-10），中文一遍是本文件引的 v11i2-solo；以下是 Goal 33 时的说明：英文一遍另跑（drive.py --scenario-lang en_us），结果记在补充文件 P5（S0.4）；Goal 33 统一验收的英文一遍是 g33acc-lang-en（4 通过、2 记录，补充项 P5），不是本文件各行引的运行；Goal 32 的英文一遍是 g32acc-lang-en"
 
 # --- 32C tool checks (batch only) -------------------------------------------------------------
 [[run]]
@@ -380,11 +382,11 @@ note = "g32u-stab-restart-b1、b2、b3 是停服后、开服前读区域文件�
 
 [[run]]
 scenario = "rbmk-reactor/mp_overpressure"
-run = "g33g2-overpressure"
-history = ["g32g-overpressure4"]
-source = "32G 第一节（RBMK 过压时对未加载位置取方块实体；G-39）；补修重跑（g33g2-overpressure：用户 2026-11-26 同意临时打开 dialEnableMeltdownOverpressure，跑完恢复；run/config/hbmsntm-common.toml 的 SHA-256 前后相同，dial 为 false）"
+run = "v11acc-overpressure"
+history = ["g33g2-overpressure", "g32g-overpressure4"]
+source = "32G 第一节（RBMK 过压时对未加载位置取方块实体；G-39）；补修重跑（g33g2-overpressure：用户 2026-11-26 同意临时打开 dialEnableMeltdownOverpressure，跑完恢复；run/config/hbmsntm-common.toml 的 SHA-256 前后相同，dial 为 false）。现用的 g33g2-overpressure 早于 2026-11-28 的浓氡小修（g33fix-*）与 1.1B 对辐射尘放置的改动（FalloutBlock.canPlaceBlockAt），所以统一验收开场重跑（1.1I 续修，PLAN 决定 11）；1.1 统一验收开场（v11acc-overpressure，2026-12-10：用户同意临时打开 dialEnableMeltdownOverpressure，跑完 server.py stop 还原，run/config/hbmsntm-common.toml 的 SHA-256 前后都是 7d0aa424…59fe3，dial 为 false；记录复制在 build/migration/v11acc/overpressure-config.*.json）"
 lane = "脚本（专服）"
-group = "只在批次里跑（观察项；G-39，要临时改 dialEnableMeltdownOverpressure，每次要用户单独同意）"
+group = "统一验收开场（UV-09：经用户当时同意临时打开 dialEnableMeltdownOverpressure 后跑，跑完恢复；单独一次专服会话）"
 
 [[run]]
 scenario = "network-architecture/longrun"
@@ -406,36 +408,36 @@ filled_by = "统一验收主运行"
 # --- 32U 第五节：原占位行（station.xxx）改成脚本行 ------------------------------------------------
 [[run]]
 scenario = "recipe-completion/jei_pages"
-run = "g33acc-u8"
-history = ["g32acc-u8", "g32u-solo2"]
-source = "32U 第五节（原占位行 station.jei-centrifuge-gravel、station.jei-fuel-recipes、station.jei-laminate-cycle、station.jei-outgasser-potato、station.jei-centrifuge-sellafield、station.jei-burn-times）；Goal 33 统一验收（g33acc-u8，在被验的 JAR 的同一份代码上）"
+run = "v11i-tg27"
+history = ["g33acc-u8", "g32acc-u8", "g32u-solo2"]
+source = "32U 第五节（原占位行 station.jei-centrifuge-gravel、station.jei-fuel-recipes、station.jei-laminate-cycle、station.jei-outgasser-potato、station.jei-centrifuge-sellafield、station.jei-burn-times）；Goal 33 统一验收（g33acc-u8，在被验的 JAR 的同一份代码上）；1.1I 在 v11i-tg27 跑过（6 通过、5 看图）；1.1 统一验收照补充清单 S0.5 不重跑，代理看 5 张图判通过，判定写进 v11i-tg27 的 judgments.json"
 lane = "脚本（单人）"
 group = "单人·32U 补的脚本行"
 filled_by = "统一验收主运行"
 
 [[run]]
 scenario = "press/press_bar"
-run = "g33g2-press"
-history = ["g32acc-u8", "g32u-solo2"]
-source = "32U 第五节（原占位行 station.press-progress-bar）"
+run = "v11i-tg27"
+history = ["g33g2-press", "g32acc-u8", "g32u-solo2"]
+source = "32U 第五节（原占位行 station.press-progress-bar）；1.1I 在 TG-27 的次序里重跑（v11i-tg27，2 通过 1 看图），统一验收之后的补修（2026-12-11）由代理判看图行、映射改引它"
 lane = "脚本（单人）"
 group = "单人·32U 补的脚本行"
 filled_by = "统一验收主运行"
 
 [[run]]
 scenario = "materials/outgas_visible"
-run = "g33g2-outgas-b"
-history = ["g33g2-late", "g32acc-u8", "g32u-outgas2"]
-source = "32U 第五节（原占位行 station.ore-outgas-visible，截图由代理审阅）；补修重跑（g33g2-outgas-b，三行看图由代理判通过；g33g2-late 里戴头盔那一行没有放气，未执行）"
+run = "v11i-solo"
+history = ["v11i-trial2", "g33g2-outgas-b", "g33g2-late", "g32acc-u8", "g32u-outgas2"]
+source = "32U 第五节（原占位行 station.ore-outgas-visible，截图由代理审阅）；补修重跑（g33g2-outgas-b，三行看图由代理判通过；g33g2-late 里戴头盔那一行没有放气，未执行）；1.1I 重跑（1.1B 之后石棉放的是菌丝粒子，期望文字随之改）"
 lane = "脚本（单人）"
 group = "单人·32U 补的脚本行"
-filled_by = "统一验收主运行"
+filled_by = "1.1I"
 
 [[run]]
 scenario = "materials/survival_hand"
-run = "g33g2-late"
-history = ["g32acc-u8", "g32u-solo3"]
-source = "32U 第五节（原占位行 station.steel-block-hand、station.belt-cable-hand、station.explosion-info-tooltip、station.anvil-batch-shift）；补修重跑（g33g2-late）"
+run = "v11acc-solo"
+history = ["g33g2-late", "g32acc-u8", "g32u-solo3"]
+source = "32U 第五节（原占位行 station.steel-block-hand、station.belt-cable-hand、station.explosion-info-tooltip、station.anvil-batch-shift）；补修重跑（g33g2-late）；1.1 统一验收（v11acc-solo，2026-12-10，在被验的 JAR v1.1i2 的同一份代码上）"
 lane = "脚本（单人）"
 group = "单人·32U 补的脚本行"
 filled_by = "统一验收主运行"
@@ -521,9 +523,9 @@ filled_by = "补修与补跑"
 # --- Goal 33 runs of files that Goal 32 did not map -----------------------------------------------
 [[run]]
 scenario = "goal33-looks/looks"
-run = "g33g2-looks"
-history = ["g33g-looks2", "g33g-looks"]
-source = "33G 第四节（33C、33E 的看图项与读数）；补修重跑（g33g2-looks：九行由代理看图判通过，见该运行的 judgments.json）"
+run = "v11acc-solo"
+history = ["g33g2-looks", "g33g-looks2", "g33g-looks"]
+source = "33G 第四节（33C、33E 的看图项与读数）；补修重跑（g33g2-looks：九行由代理看图判通过，见该运行的 judgments.json）；1.1 统一验收（v11acc-solo，2026-12-10，在被验的 JAR v1.1i2 的同一份代码上）"
 lane = "脚本（单人）"
 group = "单人·Goal 33 看图与读数"
 filled_by = "统一验收主运行"
@@ -572,8 +574,9 @@ filled_by = "补修新场景"
 
 [[run]]
 scenario = "mod-version/login_message"
-run = "g33g2-new"
-source = "33C 候选 3（客户端一面）；补修清单“统一验收之前要补上的”第 1 条"
+run = "v11acc-solo"
+history = ["g33g2-new"]
+source = "33C 候选 3（客户端一面）；补修清单“统一验收之前要补上的”第 1 条；1.1 统一验收（v11acc-solo，2026-12-10，在被验的 JAR v1.1i2 的同一份代码上）"
 lane = "脚本（单人）"
 group = "单人·补修新场景（Goal 33 补修，2026-11-26 写成并跑过）"
 filled_by = "补修新场景"
@@ -588,9 +591,9 @@ filled_by = "补修新场景"
 
 [[run]]
 scenario = "sedna-bullet-configs/bullet_type_reopen"
-run = "g33g2-new3"
-history = ["g33g2-new"]
-source = "33C 候选 6（客户端一面）；补修清单“统一验收之前要补上的”第 1 条；g33g2-new2 里不通过，在 molten_meteor_sound 之后的顺序里重跑（g33g2-new3）"
+run = "v11i-tg27"
+history = ["g33g2-new3", "g33g2-new"]
+source = "33C 候选 6（客户端一面）；补修清单“统一验收之前要补上的”第 1 条；g33g2-new2 里不通过，在 molten_meteor_sound 之后的顺序里重跑（g33g2-new3）；1.1I 在 TG-27 的次序里重跑（v11i-tg27）"
 lane = "脚本（单人）"
 group = "单人·补修新场景（Goal 33 补修，2026-11-26 写成并跑过）"
 filled_by = "补修新场景"
@@ -598,20 +601,21 @@ note = "g33g2-new4（同一对场景单独跑）也通过"
 
 [[run]]
 scenario = "rangefinder/screen_text"
-run = "g33g2-new"
-source = "33E 候选 4（客户端一面）；补修清单“统一验收之前要补上的”第 1 条"
+run = "v11acc-solo"
+history = ["g33g2-new"]
+source = "33E 候选 4（客户端一面）；补修清单“统一验收之前要补上的”第 1 条；1.1 统一验收（v11acc-solo，2026-12-10，在被验的 JAR v1.1i2 的同一份代码上）"
 lane = "脚本（单人）"
 group = "单人·补修新场景（Goal 33 补修，2026-11-26 写成并跑过）"
 filled_by = "补修新场景"
 
 [[run]]
 scenario = "materials/beacon_base"
-run = "g33g2-new2"
-history = ["g33g2-new-b", "g33g2-new"]
-source = "33D 候选 1（客户端一面）；补修清单“统一验收之前要补上的”第 1 条；看图行加进场景后重跑（g33g2-new2）"
+run = "v11i-solo"
+history = ["v11i-trial1", "g33g2-new2", "g33g2-new-b", "g33g2-new"]
+source = "33D 候选 1（客户端一面）；补修清单“统一验收之前要补上的”第 1 条；看图行加进场景后重跑（g33g2-new2）；1.1I 重跑（1.1H 改成 65 种基座方块、1.21.1 每 80 刻查一次基座，期望文字随之改）"
 lane = "脚本（单人）"
 group = "单人·补修新场景（Goal 33 补修，2026-11-26 写成并跑过）"
-filled_by = "补修新场景"
+filled_by = "1.1I"
 
 [[run]]
 scenario = "recipe-completion/jei_bomb_caller"
@@ -624,18 +628,18 @@ filled_by = "补修新场景"
 
 [[run]]
 scenario = "hazard-system/molten_meteor_sound"
-run = "g33g2-new3"
-history = ["g33g2-new-b", "g33g2-new"]
-source = "33E 候选 5（客户端一面：冷却的声音与核融玻璃矿石的粒子）；补修清单“统一验收之前要补上的”第 1 条；看图行加进场景后重跑（g33g2-new2，最新 g33g2-new3）"
+run = "v11i-tg27b"
+history = ["v11i-tg27", "g33g2-new3", "g33g2-new-b", "g33g2-new"]
+source = "33E 候选 5（客户端一面：冷却的声音与核融玻璃矿石的粒子）；补修清单“统一验收之前要补上的”第 1 条；看图行加进场景后重跑（g33g2-new2，最新 g33g2-new3）；1.1I 在 TG-27 的次序里重跑两次（v11i-tg27、v11i-tg27b，声音行都通过），统一验收之后的补修（2026-12-11）由代理判两次的看图行、映射改引较新的 v11i-tg27b"
 lane = "脚本（单人）"
 group = "单人·补修新场景（Goal 33 补修，2026-11-26 写成并跑过）"
 filled_by = "补修新场景"
 
 [[run]]
 scenario = "localization-zh-cn/tool_ability_buttons"
-run = "g33g2-new3"
-history = ["g33g2-new-c", "g33g2-new-b", "g33g2-new"]
-source = "33D 候选 3（客户端一面）；补修清单“统一验收之前要补上的”第 1 条；g33g2-new2 里不通过，在 molten_meteor_sound 之后的顺序里重跑（g33g2-new3）"
+run = "v11i-tg27"
+history = ["g33g2-new3", "g33g2-new-c", "g33g2-new-b", "g33g2-new"]
+source = "33D 候选 3（客户端一面）；补修清单“统一验收之前要补上的”第 1 条；g33g2-new2 里不通过，在 molten_meteor_sound 之后的顺序里重跑（g33g2-new3）；1.1I 在 TG-27 的次序里重跑（v11i-tg27；1.1G 改了 AvailableAbilities）"
 lane = "脚本（单人）"
 group = "单人·补修新场景（Goal 33 补修，2026-11-26 写成并跑过）"
 filled_by = "补修新场景"
@@ -657,3 +661,251 @@ source = "33C 候选 5（专服一面）；补修清单“统一验收之前要�
 lane = "脚本（专服）"
 group = "专服·补修新场景（Goal 33 补修，2026-11-26 写成并跑过；单独起一次专服会话）"
 filled_by = "补修新场景"
+
+# --- 1.1 (1.1A–1.1H 的场景与 1.1I 写的整条线、补行；最终运行 v11i-*，在 1.1I 最终链之后的构建上) ---------------
+[[run]]
+scenario = "heaters/tooltips_v11"
+run = "v11i-solo"
+history = ["v11i-trial1"]
+source = "1.1A 候选 1–3（显示一面）；1.1I 写并试跑"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "bobbleheads-plushies/wolf"
+run = "v11i-solo"
+history = ["v11i-trial2"]
+source = "1.1A 候选 5；1.1I 写并试跑"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "drinks/can_textures"
+run = "v11i-solo"
+history = ["v11i-trial1"]
+source = "1.1A 候选 6；1.1I 写并试跑"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "fertilizer/no_bonemeal_sound"
+run = "v11i-solo"
+history = ["v11i-trial2", "v11i-trial1"]
+source = "1.1B 候选 2（客户端一面）；1.1I 写并试跑"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "recipe-completion/jei_v11c"
+run = "v11i2-solo"
+history = ["v11i-solo", "v11i-trial2", "v11i-trial1"]
+source = "1.1C 候选 12（JEI 与贴图）；1.1I 写并试跑；1.1I 续修第 8 条：核融玻璃看图只留透光一半，发光一半改读邻格方块光（hazard-system.trinitite-glass-light）"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "nuclear-bombs/mainline"
+run = "v11i2-solo2"
+history = ["v11i-solo4", "v11i-solo", "v11i-trial3", "v11i-trial2"]
+source = "1.1C 候选 13、1.1D 候选末行（一枚核弹从零件到引爆）；1.1I 写并试跑；审阅 L1 之后爆炸实体改为量到方块中心 0.6 格内再跑（v11i-solo4）；1.1I 续修第 11 条加爆炸半径一行（nuclear-bombs.radius，读客户端日志里的 strength 与配置 boyRadius）"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "cyclotron/jei_names"
+run = "v11i2-solo"
+history = ["v11i-solo", "v11i-trial1"]
+source = "1.1D 候选（JEI 类别与点击区、中文名与组名）；1.1I 写并试跑；1.1I 续修第 8 条改 jei-look 的期望文字（两边都不画反物质的量）后重跑"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "electrolysis/looks"
+run = "v11i2-solo"
+history = ["v11i-solo", "v11i-trial2", "v11i-trial1"]
+source = "1.1E 候选（另三个朝向与物品图标、JEI 两类）；1.1I 写并试跑；1.1I 续修第 8 条改 facings-look 的期望文字（相机在世界里固定在核心东南 7 格）后重跑"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "centrifuge/upgrade_tip"
+run = "v11i-solo"
+history = ["v11i-trial2"]
+source = "1.1G 候选 5；1.1I 写并试跑"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "settings-tool/foundry_v11"
+run = "v11i-solo"
+history = ["v11i-trial4", "v11i-trial3", "v11i-trial2"]
+source = "1.1G 候选 12（显示项）；1.1I 写并试跑"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "stirling-power/looks"
+run = "v11i2-solo5"
+history = ["v11i2-solo", "v11i-solo", "v11i-trial5", "v11i-trial3", "v11i-trial2"]
+source = "1.1G 候选 11；1.1I 写并试跑；1.1I 续修第 8 条：脱落齿轮从东边 50 格每 3 刻连拍 26 张，并录声音（v11i2-solo 那次相机太近、落地在画面外，改后 v11i2-solo5；gear-icons-look 的期望文字改对）"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "dead-plant/looks"
+run = "v11i-solo3"
+history = ["v11i-solo2", "v11i-solo", "v11i-trial3", "v11i-trial2"]
+source = "1.1G 候选 8；1.1I 写并试跑；看图取景改到 8 格外、把橡树叶对照收进画面后重跑（v11i-solo3）"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "missile-debris/mainline"
+run = "v11i-solo3"
+history = ["v11i-solo2", "v11i-solo", "v11i-trial4", "v11i-trial3", "v11i-trial2"]
+source = "1.1I 第二节（missile-debris 整条线）；看图改成每排近看一件掉落物；导弹改在 16 格高处击落（击落时的 5 级爆炸在 8 格高时偶尔炸开地面、混进泥土，MissileBase.java:245-251）后重跑（v11i-solo3）"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "emp/mainline"
+run = "v11i2-solo4"
+history = ["v11i2-solo2", "v11i-solo4", "v11i-solo", "v11i-trial2"]
+source = "1.1H 候选 6–9 与整条线；1.1I 写并试跑；审阅 L2 之后星辉块的名字连蓝色格式码一起比对再跑（v11i-solo4）；1.1I 续修第 8 条：光环从 76 格高每 5 刻连拍 11 张（v11i2-solo2 在 80 格高听不到 5 倍音量的电火花声，emp.trigger 不通过，场景的错，改到 76 格后 v11i2-solo4）"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "beacon-base-blocks/mainline"
+run = "v11i-solo"
+history = ["v11i-trial4", "v11i-trial3", "v11i-trial2"]
+source = "1.1H 候选 9–10 与整条线；1.1I 写并试跑"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "dangerous-drops/deadman"
+run = "v11i-solo"
+history = ["v11i-trial6", "v11i-trial5", "v11i-trial4", "v11i-trial3", "v11i-trial2"]
+source = "1.1G 候选 1（真实玩家一面）；1.1I 写并试跑"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "tool-abilities/config_off"
+run = "v11i-tools"
+source = "1.1G 候选 4（客户端一面）；1.1I 写，单独的客户端（通用配置里关掉六个能力）"
+lane = "脚本（单人）"
+group = "单人·工具能力关闭（单独的客户端）"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "dead-plant/worldgen"
+run = "v11i-worldgen2"
+history = ["v11i-worldgen"]
+source = "1.1G 候选 7、9（生成的世界一面）；1.1I 写，默认地形的一次性世界；审阅 M1 之后期望改成实际判的“死植物的邻居里有死土或油土”（汇总计数，不逐株）再跑（v11i-worldgen2）"
+lane = "脚本（单人）"
+group = "单人·默认地形（大麻与枯死植物）"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "cyclotron/mp_cyclotron"
+run = "v11i2-mp"
+history = ["v11i-mp", "v11d-scenario"]
+source = "1.1D 整条线（PLAN 决定 11）；1.1I 在最终构建上重跑；1.1I 续修第 8 条：第 360 刻逐个悬停五处，每处一张带提示框的图（v11i2-mp）"
+lane = "脚本（专服）"
+group = "专服·1.1 共用会话"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "electrolysis/mp_electrolysis"
+run = "v11i-mp"
+history = ["v11e-scenario"]
+source = "1.1E 整条线（PLAN 决定 11）；1.1I 在最终构建上重跑"
+lane = "脚本（专服）"
+group = "专服·1.1 共用会话"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "deuterium-extraction/mp_deuterium"
+run = "v11i2-mp"
+history = ["v11i-mp2", "v11i-mp", "v11f-scenario"]
+source = "1.1F 候选（脚本道）；1.1I 改过三条期望、JEI 两条由执行器补上（G-69）后重跑；v11i-mp 里在 JEI 一段因场景读 i18n 结果的写法错（按序号取了按键名的表）停下，改正后单独重跑（v11i-mp2）；1.1I 续修第 8 条：JEI 铁砧一页悬停容器格每 25 刻连拍 8 张，拍到通用罐与铅罐轮换，在续修的构建上与回旋加速器、mp_item_nbt_string 同一次会话（v11i2-mp）"
+lane = "脚本（专服）"
+group = "专服·1.1 共用会话"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "radar/mp_large_range"
+run = "v11i-mp"
+source = "1.1G 候选 2（专服一面）；1.1I 写，会话最后跑（改服务器配置并重启，server.py 还原）"
+lane = "脚本（专服）"
+group = "专服·1.1 共用会话"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "acceptance-executor/hud_hidden_gui"
+run = "v11i-tg27b"
+source = "1.1I 第四节 TG-27（1.1B 的 hud 步改动，HudRecorder.java:58-78）：接在 hazard-system/molten_meteor_sound 之后，藏界面的 view 之后读 HUD；同一次序的五个文件另跑在 v11i-tg27，48 次 hud 读数都没有遇到藏着的界面（gui_shown_for_read 全为 false），所以另写这个探针"
+lane = "脚本（单人）"
+group = "只在批次里跑（工具检查，1.1I TG-27）"
+filled_by = "1.1I"
+
+[[run]]
+scenario = "electrolysis/save_midround"
+run = "v11i2-solo"
+source = "1.1I 续修第 15 条（1.1 小修 3/4：电解机在每处改数的地方标记存盘）：写进 105,000 HE 与一份铁晶体、跑 8 刻停在半轮（电量降到 5,000 以下停转、进度留住），离开世界再进来读回电量与两条进度"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I-followup"
+
+[[run]]
+scenario = "dead-plant/mainline"
+run = "v11i2-solo3"
+history = ["v11i2-solo"]
+source = "1.1I 续修第 7 条（I.md 第二节的枯死植物整条线）：大麻与高大麻种在死土、油土与草方块上，随机刻 3000 跑 100 刻，读枯死与长高；生存里徒手拆两种枯死植物，读掉落（v11i2-solo 里草方块上再放草方块报“无法放置”、场景的错，改后 v11i2-solo3）"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I-followup"
+
+[[run]]
+scenario = "dangerous-drops/deadman_ticks"
+run = "v11i2-solo8"
+history = ["v11i2-solo7", "v11i2-solo6", "v11i2-solo5", "v11i2-solo3", "v11i2-solo"]
+source = "1.1I 续修第 13 条：一个世界里 12 次死亡逐刻观察 22 刻（8 次开关连着矿工炸药、2 次连着石头、2 次只拿木棍），加活着与死后各一次的召唤木棍对照；之前几次是场景自己的错（区块没加载、重生回出生点、石头格放不下同一方块），v11i2-solo7 查出玩家死后实体不再推进，期望改成“每刻都在、开关不留”、年龄只记录后 v11i2-solo8"
+lane = "脚本（单人）"
+group = "单人·1.1 新场景"
+filled_by = "1.1I-followup"
+
+[[run]]
+scenario = "stirling-power/overspeed_alarm"
+run = "v11fix-stirling2"
+history = ["v11fix-stirling"]
+source = "补充清单 L4（统一验收之后的补修，2026-12-11 写成并试跑）：钢制斯特林放在燃烧室上，冻住世界逐窗推进，每窗之前用命令给燃烧室写热（预写），逐窗录声音；v11fix-stirling 是场景自己的错（发动机的核心落在点击格北边一格、没坐在燃烧室核心上），改点燃烧室南边一格后 v11fix-stirling2"
+lane = "脚本（单人）"
+group = "单人·统一验收之后的补修（2026-12-11）"
+filled_by = "v11fix"
+
+[[run]]
+scenario = "dangerous-drops/mp_deadman"
+run = "v11fix-deadman"
+source = "补充清单 L3（统一验收之后的补修，2026-12-11 写成并试跑）：回环开发专服两个客户端，A 潜行右键连好开关、切生存，RCON kill；B 留在现场让区块保持加载，读两边的方块"
+lane = "脚本（专服）"
+group = "专服·统一验收之后的补修（2026-12-11；单独一次专服会话）"
+filled_by = "v11fix"

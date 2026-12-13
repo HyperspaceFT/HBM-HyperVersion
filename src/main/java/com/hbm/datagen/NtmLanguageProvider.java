@@ -426,17 +426,22 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmBlocks.BLOCK_ALUMINIUM, "Block of Aluminium");
         this.add(NtmBlocks.BLOCK_ASBESTOS, "Block of Asbestos");
         this.add(NtmBlocks.BLOCK_AUSTRALIUM, "Block of Australium");
+        this.add(NtmBlocks.BLOCK_BAKELITE, "Block of Bakelite");
         this.add(NtmBlocks.BLOCK_BERYLLIUM, "Block of Beryllium");
         this.add(NtmBlocks.BLOCK_BISMUTH, "Block of Bismuth");
+        this.add(NtmBlocks.BLOCK_BORON, "Block of Boron");
         this.add(NtmBlocks.BLOCK_CADMIUM, "Block of Cadmium");
         this.add(NtmBlocks.BLOCK_CDALLOY, "Block of Cadmium Steel");
+        this.add(NtmBlocks.BLOCK_COBALT, "Block of Cobalt");
         this.add(NtmBlocks.BLOCK_COLTAN, "Block of Coltan");
         this.add(NtmBlocks.BLOCK_COMBINE_STEEL, "Block of CMB Steel");
         this.add(NtmBlocks.BLOCK_COPPER, "Block of Copper");
         this.add(NtmBlocks.BLOCK_DESH, "Reinforced Block of Desh");
         this.add(NtmBlocks.BLOCK_DINEUTRONIUM, "Block of Dineutronium");
         this.add(NtmBlocks.BLOCK_DURA_STEEL, "Reinforced Block of High-Speed Steel");
+        this.add(NtmBlocks.BLOCK_ELECTRICAL_SCRAP, "Block of Electrical Scrap");
         this.add(NtmBlocks.BLOCK_EUPHEMIUM, "Block of Euphemium");
+        this.add(NtmBlocks.BLOCK_FLUORITE, "Block of Fluorite");
         this.add(NtmBlocks.BLOCK_FOAM, "Foam");
         this.add(NtmBlocks.BLOCK_LANTHANIUM, "Block of Lanthanium");
         this.add(NtmBlocks.BLOCK_LEAD, "Block of Lead");
@@ -449,12 +454,15 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmBlocks.BLOCK_PLUTONIUM, "Block of Plutonium");
         this.add(NtmBlocks.BLOCK_PLUTONIUM_FUEL, "Block of Plutonium Fuel");
         this.add(NtmBlocks.BLOCK_POLONIUM, "Block of Polonium-210");
+        this.add(NtmBlocks.BLOCK_POLYMER, "Block of Polymer");
         this.add(NtmBlocks.BLOCK_PU238, "Block of Plutonium-238");
         this.add(NtmBlocks.BLOCK_PU239, "Block of Plutonium-239");
         this.add(NtmBlocks.BLOCK_PU240, "Block of Plutonium-240");
         this.add(NtmBlocks.BLOCK_PU_MIX, "Block of Reactor Grade Plutonium");
         this.add(NtmBlocks.BLOCK_RA226, "Block of Radium-226");
         this.add(NtmBlocks.BLOCK_RED_COPPER, "Block of Red Copper");
+        this.add(NtmBlocks.BLOCK_RED_PHOSPHORUS, "Block of Red Phosphorus");
+        this.add(NtmBlocks.BLOCK_RUBBER, "Block of Rubber");
         this.add(NtmBlocks.BLOCK_SATURNITE, "Block of Saturnite");
         this.add(NtmBlocks.BLOCK_SCHRABIDATE, "Block of Ferric Schrabidate");
         this.add(NtmBlocks.BLOCK_SCHRABIDIUM, "Block of Schrabidium");
@@ -462,12 +470,14 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmBlocks.BLOCK_SCHRARANIUM, "Block of Schraranium");
         this.add(NtmBlocks.BLOCK_SMORE, "Block of S'more");
         this.add(NtmBlocks.BLOCK_SOLINIUM, "Block of Solinium");
+        this.add(NtmBlocks.BLOCK_STARMETAL, "§9Block of Starmetal§r");
         this.add(NtmBlocks.BLOCK_SULFUR, "Block of Sulfur");
         this.add(NtmBlocks.BLOCK_TANTALIUM, "Block of Tantalium");
         this.add(NtmBlocks.BLOCK_TCALLOY, "Block of Technetium Steel");
         this.add(NtmBlocks.BLOCK_THORIUM, "Block of Thorium-232");
         this.add(NtmBlocks.BLOCK_THORIUM_FUEL, "Block of Thorium Fuel");
         this.add(NtmBlocks.BLOCK_TITANIUM, "Block of Titanium");
+        this.add(NtmBlocks.BLOCK_TRINITITE, "Block of Trinitite");
         this.add(NtmBlocks.BLOCK_TUNGSTEN, "Block of Tungsten");
         this.add(NtmBlocks.BLOCK_U233, "Block of Uranium-233");
         this.add(NtmBlocks.BLOCK_U235, "Block of Uranium-235");
@@ -477,7 +487,9 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmBlocks.BLOCK_WASTE, "Block of Nuclear Waste");
         this.add(NtmBlocks.BLOCK_WASTE_PAINTED, "Painted Block of Nuclear Waste");
         this.add(NtmBlocks.BLOCK_WASTE_VITRIFIED, "Vitrified Block of Nuclear Waste");
+        this.add(NtmBlocks.BLOCK_WHITE_PHOSPHORUS, "Block of White Phosphorus");
         this.add(NtmBlocks.BLOCK_YELLOWCAKE, "Block of Yellowcake");
+        this.add(NtmBlocks.BLOCK_ZIRCONIUM, "Block of Zirconium");
         this.add(NtmBlocks.BLOCK_FIBERGLASS, "Roll of Fiberglass");
         this.add(NtmBlocks.BLOCK_INSULATOR, "Roll of Insulation");
         this.add(NtmBlocks.BLOCK_SLAG, "Block of Slag");
@@ -653,7 +665,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmItems.POWDER_ASH_MISC, "Miscellaneous Ashes");
         this.add(NtmItems.FRAGMENT_NIOBIUM, "Niobium Fragment");
         this.add(NtmItems.FRAGMENT_COLTAN, "Coltan");
-        this.add(NtmItems.FRAGMENT_NEODYMIUM, "Niobium Neodymium");
+        this.add(NtmItems.FRAGMENT_NEODYMIUM, "Neodymium Fragment");
         this.add(NtmItems.FRAGMENT_COBALT, "Cobalt Fragment");
         this.add(NtmItems.FRAGMENT_CERIUM, "Cerium Fragment");
         this.add(NtmItems.FRAGMENT_BORON, "Boron Fragment");
@@ -678,6 +690,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmItems.NUCLEAR_WASTE, "Nuclear Waste");
         this.add(NtmItems.NUCLEAR_WASTE_TINY, "Tiny Pile of Nuclear Waste");
         this.add(NtmItems.NUCLEAR_WASTE_VITRIFIED, "Vitrified Nuclear Waste");
+        this.add(NtmItems.TRINITITE, "Trinitite");
         this.add(NtmItems.CRYSTAL_IRON, "Iron Crystal");
         this.add(NtmItems.CRYSTAL_GOLD, "Gold Crystal");
         this.add(NtmItems.CRYSTAL_REDSTONE, "Redstone Crystal");
@@ -782,6 +795,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmItems.RTG_UNIT, "RTG Unit");
         this.add(NtmItems.MOTOR_DESH, "Desh Motor");
         this.add(NtmItems.GEAR_LARGE, "Large Gear");
+        this.add("item.hbmsntm.gear_large_steel", "Large Steel Gear");
         this.add(NtmItems.PLATE_WELDED, "Welded Plate");
         this.add(NtmItems.PLATE_CAST, "Cast Plate");
         this.add(NtmItems.MOLD_BASE, "Blank Foundry Mold");
@@ -835,6 +849,8 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmItems.PLANT_ITEM_MUSTARDWILLOW, "Mustard Willow Leaf");
         this.add(NtmItems.SCRAP_OIL, "Oily Scraps");
         this.add(NtmBlocks.PLANT_HEMP, "Hemp");
+        this.add(NtmBlocks.PLANT_TALL, "Hemp");
+        this.add(NtmBlocks.PLANT_DEAD, "Dead Plant");
         this.add(NtmItems.PART_GENERIC, "Generic Part");
         this.add("item.hbmsntm.part_generic.piston_pneumatic", "Pneumatic Piston");
         this.add("item.hbmsntm.part_generic.piston_hydraulic", "Hydraulic Piston");
@@ -855,12 +871,29 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmBlocks.EMP_BOMB, "EMP Device");
         this.add("container.machineChemicalPlant", "Chemical Plant");
         this.add("container.machinePUREX", "PUREX");
+        // Electrolysis machine (1.1E): original tile.machine_electrolyser.name and container.machineElectrolyser.
+        this.add(NtmBlocks.MACHINE_ELECTROLYSER, "Electrolysis Machine");
+        this.add("container.machineElectrolyser", "Electrolysis Machine");
+        // Cyclotron (1.1D): original tile.machine_cyclotron.name, container.cyclotron and the particle boxes item.part_*.name.
+        this.add(NtmBlocks.MACHINE_CYCLOTRON, "Cyclotron");
+        this.add("container.cyclotron", "Cyclotron");
+        this.add(NtmItems.PART_LITHIUM, "Box of Lithium Dust");
+        this.add(NtmItems.PART_BERYLLIUM, "Box of Beryllium Dust");
+        this.add(NtmItems.PART_CARBON, "Box of Carbon Dust");
+        this.add(NtmItems.PART_COPPER, "Box of Copper Dust");
+        this.add(NtmItems.PART_PLUTONIUM, "Box of Plutonium Dust");
+        // Deuterium extractor and tower (1.1F): original tile.machine_deuterium_extractor.name and tile.machine_deuterium_tower.name; the power
+        // line of their look overlay, which the original hardcodes (MachineDeuteriumExtractor.java:66, DeuteriumTower.java:84).
+        this.add(NtmBlocks.MACHINE_DEUTERIUM_EXTRACTOR, "Deuterium Extractor");
+        this.add(NtmBlocks.MACHINE_DEUTERIUM_TOWER, "Deuterium Extraction Tower");
+        this.add("deuterium.overlay.power", "Power: %sHE");
         this.add("container.machineArcWelder", "Arc Welder");
         this.add("subtitles.block.chemplantOperate", "Synthesizing");
         this.add("subtitles.block.warn_overspeed", "Overspeed warning");
         this.add("subtitles.block.steam_engine_operate", "Steam engine runs");
         this.add(NtmItems.BIOMASS, "Biomass");
         this.add(NtmItems.GLYPHID_MEAT, "Glyphid Meat");
+        this.add(NtmItems.PELLET_BUCKSHOT, "Lead Pellets");
         this.add(NtmItems.PELLET_CHARGED, "Ionized Particles");
         this.add(NtmItems.SOLID_FUEL, "Solid Fuel");
         this.add(NtmItems.ROCKET_FUEL, "Solid Fuel (Rocket Propellant)");
@@ -2251,6 +2284,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmBlocks.SAND_LEAD, "Lead Sand");
         this.add(NtmBlocks.GLASS_BORON, "Boron Glass");
         this.add(NtmBlocks.GLASS_LEAD, "Lead Glass");
+        this.add(NtmBlocks.GLASS_TRINITITE, "Trinity Glass");
 
         this.add(NtmBlocks.BRICK_CONCRETE_SLAB, "Concrete Brick Slab");
         this.add(NtmBlocks.BRICK_CONCRETE_MOSSY_SLAB, "Mossy Concrete Brick Slab");
@@ -2539,6 +2573,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("item.hbmsntm.wrench.distance", "%s: %sm");
         this.add(NtmBlocks.PIPE_ANCHOR, "Pipe Anchor");
         this.add(NtmBlocks.FLOW_CONTROL_PUMP, "Flow Control Pump");
+        this.add(NtmBlocks.FLOW_CONTROL_PUMP, DESC, "Unidirectional fluid conductor.$Allows flow to be throttled$and prioritized.");
         this.add("block.hbmsntm.flow_control_pump.changed_type_to", "Changed type to %s!");
         this.add("block.hbmsntm.flow_control_pump.flow", "%s (%s PU): %smB/t");
         this.add("block.hbmsntm.flow_control_pump.buffered", "%smB buffered");
@@ -2584,6 +2619,8 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmItems.UPGRADE_EJECTOR_3, "Ejection Speed Upgrade Mk.III");
         this.add("copytool.filter", "Filter");
         this.add("copytool.orientation", "Orientation");
+        this.add("copytool.invertRedstone", "Redstone Inverted");
+        this.add("copytool.invertFilter", "Filter Inverted");
         this.add("gui.hbmsntm.crane.on", "ON");
         this.add("gui.hbmsntm.crane.off", "OFF");
         this.add("gui.hbmsntm.crane_inserter.destroyer", "Destroy overflow: %s");
@@ -2627,6 +2664,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("container.craneUnboxer", "Conveyor Unboxer");
         this.add("entity.hbmsntm.moving_package", "Conveyor Package");
         this.add(NtmBlocks.NETWORK_SEPARATOR, "Network Separator");
+        this.add(NtmBlocks.NETWORK_SEPARATOR, DESC, "Unidirectional power conductor.$Allows power flow to be throttled$and prioritized.");
         this.add("block.hbmsntm.network_separator.per_tick", "%sHE/t");
         this.add("block.hbmsntm.network_separator.per_second", "%sHE/s");
         this.add("block.hbmsntm.network_separator.configured", "Configured: %sHE/t");
@@ -2735,6 +2773,8 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add(NtmBlocks.MACHINE_SOLDERING_STATION, "Soldering Station");
         this.add(NtmBlocks.HEATER_FIREBOX, "Firebox");
         this.add(NtmBlocks.MACHINE_STIRLING, "Stirling Engine");
+        this.add(NtmBlocks.MACHINE_STIRLING_STEEL, "Heavy Stirling Engine");
+        this.add(NtmBlocks.MACHINE_STIRLING_CREATIVE, "Creative Stirling Engine");
         this.add(NtmBlocks.HEATER_OVEN, "Heating Oven");
         this.add(NtmBlocks.HEATER_OILBURNER, "Fluid Burner");
         this.add(NtmBlocks.HEATER_ELECTRIC, "Electric Heater");
@@ -2744,6 +2784,8 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("block.hbmsntm.heat_boiler.desc", "Large boiler that can boil water or heat up oil.$Requires external heat source.$Heat transfer rate: ΔT*0.1 TU/t");
         this.add("block.hbmsntm.machine_industrial_boiler.desc", "Large boiler that can boil water or heat up oil.$Requires external heat source.$Heat transfer rate: ΔT*0.1 TU/t$Cannot explode");
         this.add("block.hbmsntm.machine_stirling.desc", "Turns heat into energy. Requires external heat source.$Heat transfer rate: T*0.1 TU/t$Max intake: 300 TU/t$Efficiency: 50%%");
+        this.add("block.hbmsntm.machine_stirling_steel.desc", "Turns heat into energy. Requires external heat source.$Uses a much heavier gear to support higher temperatures.$Heat transfer rate: T*0.1 TU/t$Max intake: 1500 TU/t$Efficiency: 50%%");
+        this.add("block.hbmsntm.machine_stirling_creative.desc", "Turns heat into energy. Requires external heat source.$Heat transfer rate: T*0.1 TU/t$Infinite intake/t$Efficiency: 100%%");
         this.add("machine_stirling.overlay.overspeed", "! ! ! OVERSPEED ! ! !");
         this.add("pump_electric.overlay.altitude", "! ! ! ALTITUDE ! ! !");
         this.add("pump_electric.overlay.no_valid_ground", "! ! ! NO VALID GROUND ! ! !");
@@ -2764,6 +2806,9 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("tile.heater_heatex.desc", "Produces heat from hot fluids.");
         this.add("block.hbmsntm.heater_electric.desc", "Uses energy to produce heat.$Accepts heat from the bottom with 85%% efficiency.$Can be configured with a screwdriver.");
         this.add("tile.heater_electric.desc", "Uses energy to produce heat.$Accepts heat from the bottom with 85%% efficiency.$Can be configured with a screwdriver.");
+        // BlockTooltipTags lines (original BlockTags.EnumBlockTag, en_US.lang:222-223 at a6d198175)
+        this.add("blocktag.heat_source", "[Heat Source]");
+        this.add("blocktag.polluting", "[Polluting]");
         this.add("block.hbmsntm.machine_wood_burner.desc", "Generates 100HE/t when burning items$Collects ashes$Can burn fluids at 50%% efficiency at 40mB/s");
         this.add("tile.machine_wood_burner.desc", "Generates 100HE/t when burning items$Collects ashes$Can burn fluids at 50%% efficiency at 40mB/s");
         this.add("tile.machine_wood_burner.name", "Wood-Burning Generator");
@@ -3117,6 +3162,15 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("container.machine_crucible.waste_pour", "Everything outside the selected recipe, up to 24 quanta/tick; 72 quanta per ingot.");
         this.add("container.machine_crucible.amount", "%s: %s quanta");
         this.add("container.machine_crucible.empty", "Empty");
+        // Original matshape.* (en_US.lang), the molten amounts of Mats.formatAmount.
+        this.add("matshape.block", "%s Block");
+        this.add("matshape.blocks", "%s Blocks");
+        this.add("matshape.ingot", "%s Ingot");
+        this.add("matshape.ingots", "%s Ingots");
+        this.add("matshape.nugget", "%s Nugget");
+        this.add("matshape.nuggets", "%s Nuggets");
+        this.add("matshape.quantum", "%s Quantum");
+        this.add("matshape.quanta", "%s Quanta");
         this.add("container.machine_crucible.select_recipe", "Select an alloy recipe; while one is selected, materials it does not use are refused.");
         this.add("container.machine_crucible.jei.alloying", "Crucible Alloying");
         this.add("container.machine_crucible.jei.smelting", "Crucible Smelting");
@@ -3652,6 +3706,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("autoswitch.zirnox", "Reprocessing ZIRNOX Fuel");
         this.add("autoswitch.plates", "Metal Plates");
         this.add("autoswitch.schrab", "Schrabidium Extraction");
+        this.add("autoswitch.cyclotron", "Cyclotron Powder Boxes");
         this.add("purex.recycle", "Reprocessing of %s");
         this.add("purex.schrab", "Schrabidium extraction from %s");
 
@@ -3814,6 +3869,7 @@ public class NtmLanguageProvider extends LanguageProvider {
         this.add("hbmsntm.configuration.crate_keep_contents", "Crates Keep Contents");
         this.add("hbmsntm.configuration.conveyor_cram_max", "Conveyor Cram Limit");
         this.add("hbmsntm.configuration.conveyor_cram_explode", "Crammed Conveyors Break");
+        this.add("hbmsntm.configuration.radarLargeRange", "Large Radar Range");
         this.add("hbmsntm.configuration.enableNtmSkybox", "NTM Skybox");
         this.add("hbmsntm.configuration.enableNukeHudFlash", "Nuke Flash");
         this.add("hbmsntm.configuration.enableNukeHudShake", "Nuke HUD Shake");

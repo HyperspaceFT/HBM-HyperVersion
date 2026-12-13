@@ -93,7 +93,7 @@ group = "最终链（打包时核对，不计入 2.5 小时）"
 filled_by = "统一验收开场"
 note = "无功能归属：冻结名单检查整个模组"
 timing = "最终链"
-check_log = "build/migration/goal33g2/final/frozen-check.log"
+check_log = "build/migration/v1.1i2/final/frozen-check.log"   # the 1.1I follow-up's final chain (v1.1i2)
 check_ok = "frozen_check: 15 lists .*, 0 problems"
 
 [[row]]
@@ -106,10 +106,10 @@ gametests = ["RBMKOutgasserGameTests.outgasser_can_process"]
 
 [[row]]
 id = "offgame.closure-mainline"
-source = "32A 候选 10；33F、33G 闭包重跑"
+source = "32A 候选 10；33F、33G 闭包重跑；1.1I 续修第 2 条在续修的构建上重跑，并进 1.1C、1.1F 的可达性结论（C.md:348、F.md:338）"
 lane = "游戏外脚本"
 target = "closure.py 主线闭包报告"
-result = "build/migration/goal33g2/closure/after.json（after.md）：可得 451、缺口 0、主线之外 51（名单 502 个标识；输入 4098 条配方：机器 1206、铁砧 155、坩埚 791、machines.json 58、过程来源 59，另有 78 个世界生成方块）。导出由开发客户端在当前工作树上现做（g33g2-export，2026-11-26 22:08；anvil.json、crucible.json、machines.json 与 hbmRecipes 的 22 个文件），所以这一行验的是当前树配方数据的重新导出，不是旧构建的名单闭合"
+result = "build/migration/v1.1i2/closure/mainline.json（mainline.md、mainline.txt）：可得 451、缺口 0、主线之外 51，与 1.0.0 时（goal33g2）相同（名单 migration/goal32n-mainline-ids.txt 的 502 个标识；输入 5101 条配方：机器 1374、通用加压 765、铁砧 162、坩埚 804、machines.json 58、过程来源 62，另有 79 个世界生成方块）。导出由开发客户端在续修的构建上现做（v11i2-export，2026-12-09 15:55；anvil.json、crucible.json、machines.json 与 hbmRecipes 的 25 个文件；构建 build/libs/hbmsntm-1.1.0.jar SHA-256 4fbdf0f4…cc40c18）。1.1 的可达性结论（C.md:348 爆炸透镜与玻璃石，F.md:338 氘线的新成品与 warhead_mirv）在同一份导出上另跑 24 个目标（targets-11.json、targets-11.txt）：23 个可得——explosive_lenses（ass.explosivelenses2）、trinitite 与 waste_trinitite、waste_trinitite_red（ZIRNOX 熔毁把 35 格内的沙子变成核融玻璃矿石，closure_sources.json）、glass_trinitite（烧炼）、warhead_mirv（ass.warheadthermonuke，TATB 经压缩机的通用加压）、machine_deuterium_extractor（铁砧建造 #96，2 级）、machine_deuterium_tower（#97，4 级）、nuke_ivy_mike、ivy_mike_deut、cell_deuterium、emp_bomb、missile_emp 与 10 种储存块；block_starmetal 没有来源（G-70：工具不建模陨石），与 1.1I 的结果相同。工具不按铁砧等级拦配方、把蓝图池当可得，F.md:275 写的前提（4 级铁砧、真空精炼、RBMK 辐照）照旧成立"
 group = "只在批次里跑（闭包，游戏外）"
 timing = "游戏外（不计入）"
 note = "无功能归属：闭包检查整条主线、不属于某一个功能"
@@ -260,29 +260,29 @@ gametests = ["Goal32BGameTests.burn_times", "Goal29AGameTests.global_fuel_table"
 
 [[row]]
 id = "release-form.static-jar"
-source = "32B 第七节；32B 候选 21"
+source = "32B 第七节；32B 候选 21；1.1I 续修第 2 条在续修包的 JAR 上重做；收口包 v1.1.0-close 在本包的 JAR 上重做"
 lane = "游戏外脚本"
 target = "发布 JAR 内容清单与共用类扫描（不带 sable-companion，SableCompat 只在 ModList.isLoaded(\"sable\") 之后）"
-result = "静态通过：在 goal33g2 最终链构建的 JAR（build/libs/hbmsntm-1.0.0.jar，SHA-256 8bb4c429…49ae8b，打包为 hbmsntm-1.0.0-goal33g2.jar）上重做，含第二轮小修。12,181 个条目，没有 hbmaccept 或验收类、没有 META-INF/jarjar，含 Sable 的只有 com/hbm/handler/compat/SableCompat.class，com/hbm/gametest 230 个类，模组清单只依赖 neoforge [21.1.228,) 与 minecraft [1.21.1]；常量池里引用客户端类的类 276 个（goal32u 的 JAR 274 个），新增的两个：com/hbm/gametest/Goal33BGameTests 引 com/hbm/render/anim/AnimationEnums（不引别的类的普通枚举，只在 GameTest 里用），com/hbm/items/tools/RangefinderItem 引 NuclearTechModClient 的 ID_DETONATOR，那是 static final int 常量，javac 在调用处内联成 bipush 8，常量池里那一个 Class 项没有任何指令引用，专服不会加载这个类；其余 274 个与 goal32u 的相同、引用不变（build/migration/goal32acc/scripts/scan.py；结果 build/migration/goal33g2/static-jar.json）"
+result = "静态通过：在收口包 v1.1.0-close 最终链构建的 JAR（build/libs/hbmsntm-1.1.0.jar，SHA-256 db89aaf0…41fddd，打包为 hbmsntm-1.1.0-v1.1.0-close.jar）上重做（2026-12-13，脚本 build/migration/goal32acc/scripts/scan.py，对照 v1.1i2 的包 JAR 4fbdf0f4…cc40c18，结果 build/migration/v1.1.0-close/static-jar/static-jar.json）。12,549 个条目（多出的两个是 com/hbm/gametest/V11FixGameTests 与它的内部类），没有 hbmaccept 或验收类、没有 META-INF/jarjar，含 Sable 的只有 com/hbm/handler/compat/SableCompat.class，com/hbm/gametest 298 个类，模组清单 version 1.1.0、只依赖 neoforge [21.1.228,) 与 minecraft；常量池里引用客户端类的类 280 个，与 v1.1i2 的 JAR 逐类相同，没有新增、消失或变化的类；相对 v1.1i2 的 JAR 只有 MachineBlastFurnaceBlockEntity.class 变了、V11FixGameTests 两个类是新的（都是 [carried] 的补修）；实机由 release-form.real-server 印证"
 group = "只在批次里跑（32B，游戏外）"
 timing = "游戏外（不计入）"
-filled_by = "统一验收开场"
+filled_by = "v1.1.0-close"
 verdict = "pass"
-note = "此前引 goal32u 的 JAR（a92ac77f…3eb2），更早引 32B 的 JAR（664109ee…，GOAL32B.md:177-179）；收口包 goal33close 的 JAR（SHA-256 5bc91aee…54c5，比上面那个多统一验收之后的三行小修）上 2026-11-29 重做：12,181 个条目、引用客户端类的类 276 个，与 goal33g2 的 JAR 逐类相同，没有新增或消失的类（build/migration/goal33close/static-jar.json）；实机由 release-form.real-server 印证（真实专服日志没有侧别错误）；无功能归属：发布 JAR 的整体检查"
+note = "此前（1.1I 续修，v1.1i2 的 JAR 上）：静态通过：在 1.1I 续修最终链构建的 JAR（build/libs/hbmsntm-1.1.0.jar，SHA-256 4fbdf0f4…cc40c18，打包为 hbmsntm-1.1.0-v1.1i2.jar）上重做（脚本 build/migration/goal32acc/scripts/scan.py，对照 1.0.0 收口包 goal33close 的 JAR 5bc91aee…，结果 build/migration/v1.1i2/static-jar/static-jar.json）。12,547 个条目，没有 hbmaccept 或验收类、没有 META-INF/jarjar，含 Sable 的只有 com/hbm/handler/compat/SableCompat.class，com/hbm/gametest 296 个类，模组清单只依赖 neoforge [21.1.228,) 与 minecraft [1.21.1]；常量池里引用客户端类的类 280 个（goal33close 276 个），没有消失的；新增四个，都只从客户端入口引用：com/hbm/handler/jei/CyclotronRecipeHandler（GuiGraphics；只由 NtmJeiPlugin 注册，JEI 只在客户端加载）、com/hbm/inventory/screens/MachineCyclotronScreen、MachineElectrolyserFluidScreen、MachineElectrolyserMetalScreen（Font、GuiGraphics，金属页另有 RenderSystem、Screen；只在 NuclearTechModClient.java:195-196 等的界面注册与 NtmJeiPlugin.java:574-575 的点击区里引用）；有变化的一个是 com/hbm/main/ClientProxy（加了 1.1 的渲染器，如 RenderCyclotron、RenderDeuteriumTower、RenderElectrolyser、RenderEMPBlast、RenderLargeGearItem、RenderStrayCog，本来就只在客户端）。同一份代码的回环开发专服（v11i2-mp）两次开服的日志没有 ERROR 与异常；1.0.0 时（goal33g2、goal33close）的结果：此前引 goal32u 的 JAR（a92ac77f…3eb2），更早引 32B 的 JAR（664109ee…，GOAL32B.md:177-179）；收口包 goal33close 的 JAR（SHA-256 5bc91aee…54c5，比上面那个多统一验收之后的三行小修）上 2026-11-29 重做：12,181 个条目、引用客户端类的类 276 个，与 goal33g2 的 JAR 逐类相同，没有新增或消失的类（build/migration/goal33close/static-jar.json）；实机由 release-form.real-server 印证（真实专服日志没有侧别错误）；无功能归属：发布 JAR 的整体检查"
 final_chain = true
 
 [[row]]
 id = "release-form.real-server"
-source = "GOAL32 决定 8；32B 候选 21；GOAL32G 第三节"
+source = "GOAL32 决定 8；32B 候选 21；GOAL32G 第三节；1.1 补充清单 P2（回旋加速器与电解机）；收口包 v1.1.0-close 在本包的 JAR 上重做"
 lane = "脚本（专服）"
 target = "NeoForge 安装器装真实专服，放发布 JAR（不带 Sable）启动到就绪，开发客户端连上走一条短线"
-result = "通过（统一验收开场 2026-11-27，在被验的 JAR 上）：NeoForge 21.1.228 安装器沿用 Goal 32 下载的那一份（本地 SHA-1 1c96a584… 与当场从 Maven 取的 .sha1 一致），--installServer 装到 build/migration/goal33acc/realserver/server，mods/ 只放被验的 JAR（hbmsntm-1.0.0-goal33g2.jar，SHA-256 8bb4c429…49ae8b，不带 Sable、JEI），用 Java 21.0.3 启动，模组表 HBM-HyperVersion 1.0.0，约 6 秒就绪（Done 0.318s）；日志的 ERROR 只有两条，与 Goal 32 同形：“No key layers”（验收会话写的空超平坦参数，server-console.log:76）与客户端停掉时的 “Exception caught in connection”（SocketException: Connection reset，server-console.log:110-123），都与本模组无关；没有 invalid dist、NoClassDefFound 或别的异常。开发客户端 g33acc_rf 连入，RCON 放一台电炉（无限电池、4 铁矿），200 刻时服务端 progress 83、1 铁锭，客户端同步的方块实体 power 99950、lit=true，右键打开 MachineElectricFurnaceScreen（标题“电炉”，截图 realserver/client-steps/shots/realserver/furnace-screen.png），400 刻后服务端 4 铁锭 0 铁矿；RCON stop，退出码 0（build/migration/goal33acc/realserver/、build/migration/goal33acc/opening.md）。此前通过（Goal 32 统一验收 2026-11-19，在另一个 JAR a92ac77f… 上）：通过：NeoForge 21.1.228 安装器（SHA-1 1c96a584… 与 Maven 的 .sha1 一致）--installServer 装出真实专服，mods/ 只放被验的 JAR（a92ac77f…，不带 Sable、JEI），5 秒就绪（Done 0.320s）；日志除离线模式提示外有两条 ERROR：“No key layers”，是验收会话写的空超平坦参数；客户端退出时的 “Exception caught in connection”（SocketException: Connection reset，server/logs/latest.log:109-123）；两条都与本模组无关；没有 invalid dist、NoClassDefFound 或异常。开发客户端连入，RCON 放一台电炉（无限电池、4 铁矿），400 刻后服务端 4 铁锭 0 铁矿，客户端同步的方块实体 power 99950、lit=true，右键打开 MachineElectricFurnaceScreen（截图 realserver/client-steps/shots/realserver/furnace-screen.png）；RCON stop，退出码 0（build/migration/goal32acc/realserver/、opening.md）"
-group = "开场·发布形态检查（前置：用户届时单独授权下载安装器与接受 EULA；一次性，不计入 2.5 小时）"
-timing = "开场一次性，开服到就绪约 6 s（12:15:14–12:15:20），开服到停服 87 s（12:15:13–12:16:40）；开场整段 12:14:06–12:17:18；不计入"
-filled_by = "统一验收开场"
-run = "goal33acc-realserver"
+result = "通过（收口包 v1.1.0-close，2026-12-13，在本包的 JAR 上）：把 Goal 33 收口时装好的 NeoForge 21.1.228 真实专服（build/migration/goal33close/realserver/server）复制到 build/migration/v1.1.0-close/realserver/server，排除锚定在顶层（/mods/、/logs/、/world-g33close-real/，libraries/ 与原目录相同），config 留着（1.0.0 时生成的）；沿用 2026-11-26 接受的 eula.txt，不联网、不重新安装；mods/ 只放本包的 JAR（hbmsntm-1.1.0-v1.1.0-close.jar，SHA-256 db89aaf0…41fddd，不带 Sable、JEI）。Java 21.0.3 启动，模组表 HBM-HyperVersion 1.1.0，约 8 秒就绪（Done 0.351s）。开发客户端 v110c_rf 连入，短线（build/migration/v1.1.0-close/scripts/realline.py，同统一验收那一份，结果 realserver/realline.json）：电炉 200 刻时服务端 progress 82、1 铁锭，客户端同步 power 99950、lit=true，界面标题“电炉”，400 刻后服务端 4 铁锭；回旋加速器与电解机由客户端手放（客户端看到回旋加速器 75 格），RCON 写 power 500000 后两侧读数相同、罐的类型与容量两侧相同，回旋加速器界面标题“回旋加速器”，电解机流体页（页号 0）翻到金属页（页号 1）再翻回（页号 0），标题“电解机”。客户端停掉、等 10 秒后 RCON stop，退出码 0；日志的 ERROR 只有两条，与以前同形：“No key layers”（空的超平坦参数，server-console.log:82）与客户端断开时的 Connection reset（:153-154），没有本模组的 ERROR 或异常。配置目录：hbmsntm-server.toml 由 NeoForge 补进 radarLargeRange = 3000，旧键与值都不变；其余 toml 字节相同；hbmRecipes 与 hbmConfig 下的下划线模板按 1.1 重写、新写三份（每次启动都重写的模板）。记录 build/migration/v1.1.0-close/realserver.md"
+group = "收口包·发布形态检查（复制 Goal 33 收口时装好的真实专服、换本包的 JAR、沿用当时接受的 EULA，不联网；一次性，不计入 2.5 小时）"
+timing = "收口包一次性，开服到就绪约 8 s（18:01:11–18:01:19），开服到停服 91 s（18:01:11–18:02:42）；不计入"
+filled_by = "v1.1.0-close"
+run = "v1.1.0-close-realserver"
 verdict = "pass"
-note = "收口包 goal33close 的 JAR（SHA-256 5bc91aee…54c5，比被验的 JAR 多统一验收之后的三行小修）上 2026-11-29 重做，通过：把装好的专服整份复制到 build/migration/goal33close/realserver/server（不重跑安装器、不下载），mods/ 只放这个 JAR，Java 21.0.3 启动，模组表 HBM-HyperVersion 1.0.0，约 7 秒就绪（Done 0.357s，server-console.log:93）；开发客户端 g33close_rf 连入，电炉短线：服务端读到 2 铁矿 2 铁锭、power 99950，客户端同步 power 99950、lit=true，界面标题“电炉”，再过 200 刻 4 个铁锭；RCON stop 退出码 0；日志的 ERROR 仍只有同形的两条（空的超平坦参数、客户端断开）。没有覆盖：真实网络、两人、发布 JAR 的客户端一面（由用户在自己的实例里走站点世界兼任）。短线的客户端是带执行器的开发客户端（类路径是工作树的构建，与被验的 JAR 同一份代码，verify-delivery 包后没有改动）；无功能归属：真实专服的整体检查"
+note = "此前通过（1.1 统一验收开场 2026-12-10，在 v1.1i2 的 JAR 上，开场·发布形态检查；开场一次性，开服到就绪约 7 s（19:29:28–19:29:35），开服到停服 79 s（19:29:28–19:30:47）；开场整段 19:26–19:34（含过压试验）；不计入）：通过（1.1 统一验收开场 2026-12-10，在被验的 JAR 上）：把 Goal 33 收口时装好的 NeoForge 21.1.228 真实专服（build/migration/goal33close/realserver/server）复制到 build/migration/v11acc/realserver/server，不带旧世界、logs 与 mods，config 留着（1.0.0 时生成的）；沿用 2026-11-26 接受的 eula.txt，不联网、不重新安装；mods/ 只放被验的 JAR（hbmsntm-1.1.0-v1.1i2.jar，SHA-256 4fbdf0f4…cc40c18，不带 Sable、JEI）。Java 21.0.3 启动，模组表 HBM-HyperVersion 1.1.0，约 7 秒就绪（Done 0.334s）。开发客户端 v11acc_rf 连入（不带 --wait-join），短线（build/migration/v11acc/scripts/realline.py，结果 realserver/realline.json）：电炉 200 刻时服务端 progress 83、1 铁锭，客户端同步 power 99950、lit=true，界面标题“电炉”，400 刻后服务端 4 铁锭；补充项 P2：回旋加速器与电解机由客户端手放（客户端看到回旋加速器 75 格），RCON 写 power 500000 后两侧读数相同、罐的类型与容量两侧相同，回旋加速器界面标题“回旋加速器”，电解机流体页（页号 0）翻到金属页（页号 1）再翻回（页号 0），标题“电解机”。客户端 TERM 后 RCON stop，退出码 0；日志的 ERROR 只有两条，与以前同形：“No key layers”（空的超平坦参数，server-console.log:82）与客户端断开时的 Connection reset（:145），没有本模组的 ERROR 或异常。配置目录：hbmsntm-server.toml 由 NeoForge 补进 1.1 的新键 radarLargeRange = 3000，旧键与值都不变；其余 toml 字节相同；hbmRecipes 下的下划线模板按 1.1 的默认值重写并新写回旋加速器与电解机的三份（每次启动都重写的模板，不是自定义配方）。第一次启动因复制时把 libraries/cpw/mods 漏掉而失败（复制的错，补齐后重启），记在 build/migration/v11acc/opening.md。此前通过（统一验收开场 2026-11-27，在被验的 JAR 上）：NeoForge 21.1.228 安装器沿用 Goal 32 下载的那一份（本地 SHA-1 1c96a584… 与当场从 Maven 取的 .sha1 一致），--installServer 装到 build/migration/goal33acc/realserver/server，mods/ 只放被验的 JAR（hbmsntm-1.0.0-goal33g2.jar，SHA-256 8bb4c429…49ae8b，不带 Sable、JEI），用 Java 21.0.3 启动，模组表 HBM-HyperVersion 1.0.0，约 6 秒就绪（Done 0.318s）；日志的 ERROR 只有两条，与 Goal 32 同形：“No key layers”（验收会话写的空超平坦参数，server-console.log:76）与客户端停掉时的 “Exception caught in connection”（SocketException: Connection reset，server-console.log:110-123），都与本模组无关；没有 invalid dist、NoClassDefFound 或别的异常。开发客户端 g33acc_rf 连入，RCON 放一台电炉（无限电池、4 铁矿），200 刻时服务端 progress 83、1 铁锭，客户端同步的方块实体 power 99950、lit=true，右键打开 MachineElectricFurnaceScreen（标题“电炉”，截图 realserver/client-steps/shots/realserver/furnace-screen.png），400 刻后服务端 4 铁锭 0 铁矿；RCON stop，退出码 0（build/migration/goal33acc/realserver/、build/migration/goal33acc/opening.md）。此前通过（Goal 32 统一验收 2026-11-19，在另一个 JAR a92ac77f… 上）：通过：NeoForge 21.1.228 安装器（SHA-1 1c96a584… 与 Maven 的 .sha1 一致）--installServer 装出真实专服，mods/ 只放被验的 JAR（a92ac77f…，不带 Sable、JEI），5 秒就绪（Done 0.320s）；日志除离线模式提示外有两条 ERROR：“No key layers”，是验收会话写的空超平坦参数；客户端退出时的 “Exception caught in connection”（SocketException: Connection reset，server/logs/latest.log:109-123）；两条都与本模组无关；没有 invalid dist、NoClassDefFound 或异常。开发客户端连入，RCON 放一台电炉（无限电池、4 铁矿），400 刻后服务端 4 铁锭 0 铁矿，客户端同步的方块实体 power 99950、lit=true，右键打开 MachineElectricFurnaceScreen（截图 realserver/client-steps/shots/realserver/furnace-screen.png）；RCON stop，退出码 0（build/migration/goal32acc/realserver/、opening.md）。没有覆盖：真实网络、两人、发布 JAR 的客户端一面（由用户在自己的实例里走站点世界兼任，补充清单 U1 另看 1.1 的两台新机器）。短线的客户端是带执行器的开发客户端（类路径是工作树的构建，与被验的 JAR 同一份代码，verify-delivery 包后没有改动）；无功能归属：真实专服的整体检查。1.0.0 时的另一次（收口包 goal33close 的 JAR 上 2026-11-29 重做）：收口包 goal33close 的 JAR（SHA-256 5bc91aee…54c5，比被验的 JAR 多统一验收之后的三行小修）上 2026-11-29 重做，通过：把装好的专服整份复制到 build/migration/goal33close/realserver/server（不重跑安装器、不下载），mods/ 只放这个 JAR，Java 21.0.3 启动，模组表 HBM-HyperVersion 1.0.0，约 7 秒就绪（Done 0.357s，server-console.log:93）；开发客户端 g33close_rf 连入，电炉短线：服务端读到 2 铁矿 2 铁锭、power 99950，客户端同步 power 99950、lit=true，界面标题“电炉”，再过 200 刻 4 个铁锭；RCON stop 退出码 0；日志的 ERROR 仍只有同形的两条（空的超平坦参数、客户端断开）。没有覆盖：真实网络、两人、发布 JAR 的客户端一面（由用户在自己的实例里走站点世界兼任）。短线的客户端是带执行器的开发客户端（类路径是工作树的构建，与被验的 JAR 同一份代码，verify-delivery 包后没有改动）；无功能归属：真实专服的整体检查"
 final_chain = true
 
 # ============================== 32D 主清单候选（GOAL32D.md:193-213） ==============================
@@ -1169,7 +1169,7 @@ target = "两人清单第 3 行（migration/goal33g-two-person.md，要先给执
 result = "Goal 33 统一验收的两人清单 2026-11-28 第 3 行通过：执行器按（act az5，22:33:05，执行器主音量 0.0）时用户“什么都没听到”，执行器自己录到 rbmk_az5_cover 0.5、shutdown 1.0、ui.button.click，两根棒目标 0；用户按时“听到咔嗒和警报了”，执行器站在控制台南边 (-1.5,-60,9.5) 录 400 刻没有任何声音（act sounds --near console）；证据 g33g2-two-person/acts.json 与 user-reports-g33.md；Goal 32 的记录：通过（用户，两人清单 2026-11-19）"
 group = "专服人工站点（两人清单，用户 2026-11-28 实测约 9 分钟）"
 timing = "两人清单整张用户 2026-11-28 实测约 9 分钟（22:27–22:36，四行）；执行器一侧 act az5 约 2 s"
-note = "执行器一侧 g33g2-two-person（acts.json）：act az5 录到 rbmk_az5_cover 0.5、shutdown 1.0、ui.button.click 1.0，两根棒目标之后 [0.0, 0.0]；在控制台、开关与环旁及空场窗口里 act sounds 都是 []（没有动作）；本行由 2026-11-28 的两人清单判通过（见批次结果）。Goal 32 的判定（用户 2026-11-19，Goal 32 的两人清单，不是本 Goal 的结果；本 Goal 的两人清单再坐一次，加静音一步）：操作者自己听到警报的一半在站 S11 rbmk-console.station-az5-console；两人清单 2026-11-19（回环开发专服 g32u2p-user，用户客户端 hbm_user 加执行器 acc_a，同一台 Mac；类路径是 goal32u 的代码加小修之十二至十五，不是被验的 JAR；证据 build/migration/acceptance-runs/g32u-two-person/acts.json、act-*.out、user-reports.md）：执行器按、用户听：第一次 act az5 时用户原话“我也听到了，但是那可能是因为acc 账号的声音没关？”——两个客户端同机，acc_a 客户端自己放的界面声也从同一副耳机出来，这一次不算数；用户把 acc_a 主音量拉到 0 后重发（act-az5-muted.out：执行器自己仍录到 rbmk_az5_cover 0.5、shutdown 1.0，两根棒目标 0），用户原话“啥也没有，正常的”。用户按、执行器听：act sounds 400 --near console 没有任何声音事件，用户原话“听到了，正常的”（先咔嗒、再关机警报）；两人清单在回环开发专服与开发客户端上跑，类路径是工作树（与被验的 JAR 同一份生产代码），不是发布 JAR"
+note = "两人清单 2026-12-13 17:41–17:48（1.1 统一验收；用户原话“开两人清单吧”；回环开发专服 v11i2p-user，用户客户端 hbm_user 主音量 1.0 加执行器 acc_a 主音量 0.0（两份 options.txt 开局时读过），同一台 Mac；世界是当场用工作树代码（v1.1i2 加高炉补修）重搭的 accept-v11i2p.zip（arrangements.json ok true），类路径是工作树，不是发布 JAR；证据 build/migration/acceptance-runs/v11i-two-person/（acts.json、act-*.out、user-reports.md））：执行器按、用户听：act az5 执行器打开控制台、先点盖子再点 AZ-5，自己录到 rbmk_az5_cover 0.5、shutdown 1.0，两根棒目标变 0，用户“什么都没听到”；用户按、执行器听：act sounds 400 --near console 执行器一条声音事件都没有，用户“先听到咔嗒，再听到关机警报”。只有按的人听到，与原版 GUIRBMKConsole.java:219-239 一致。判通过（1.1）。以下是此前的说明：执行器一侧 g33g2-two-person（acts.json）：act az5 录到 rbmk_az5_cover 0.5、shutdown 1.0、ui.button.click 1.0，两根棒目标之后 [0.0, 0.0]；在控制台、开关与环旁及空场窗口里 act sounds 都是 []（没有动作）；本行由 2026-11-28 的两人清单判通过（见批次结果）。Goal 32 的判定（用户 2026-11-19，Goal 32 的两人清单，不是本 Goal 的结果；本 Goal 的两人清单再坐一次，加静音一步）：操作者自己听到警报的一半在站 S11 rbmk-console.station-az5-console；两人清单 2026-11-19（回环开发专服 g32u2p-user，用户客户端 hbm_user 加执行器 acc_a，同一台 Mac；类路径是 goal32u 的代码加小修之十二至十五，不是被验的 JAR；证据 build/migration/acceptance-runs/g32u-two-person/acts.json、act-*.out、user-reports.md）：执行器按、用户听：第一次 act az5 时用户原话“我也听到了，但是那可能是因为acc 账号的声音没关？”——两个客户端同机，acc_a 客户端自己放的界面声也从同一副耳机出来，这一次不算数；用户把 acc_a 主音量拉到 0 后重发（act-az5-muted.out：执行器自己仍录到 rbmk_az5_cover 0.5、shutdown 1.0，两根棒目标 0），用户原话“啥也没有，正常的”。用户按、执行器听：act sounds 400 --near console 没有任何声音事件，用户原话“听到了，正常的”（先咔嗒、再关机警报）；两人清单在回环开发专服与开发客户端上跑，类路径是工作树（与被验的 JAR 同一份生产代码），不是发布 JAR"
 run = "g33g2-two-person"
 verdict = "pass"
 
@@ -1231,12 +1231,12 @@ id = "basic-assembly.station-assembler-loop"
 source = "32G 第三节 stations 道新定（机器循环音：装配机）"
 lane = "用户站点"
 target = "站 S1 装配机循环音：放入铌粉开工后持续的电机嗡鸣、机械臂每落一次一声敲击、圆环启动声，15 格外听不到，缺料或做完即停、不拖尾（原版 TileEntityMachineAssemblyMachine.java:137-194；NEO MachineAssemblyMachineBlockEntity.java:134-178,197-198）；用户在自己的实例里走（被验的 JAR 与 JEI、简体中文、主音量与“方块”音量不为 0、`config/hbmsntm-common.toml` 里 `enableMeteorStrikes` 关掉）；备选是开发客户端 `client.py start <名字> --world <世界名> --lang zh_cn --option soundCategory_master:1.0`"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针通过（120 刻后产出磁控管；听到 assembler_start、assembler_strike、motor）；复位与模板一致（模板 28 块，按复位按钮后 28 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针通过（120 刻后产出磁控管；听到 assembler_start、assembler_strike、motor）；复位与模板一致（模板 28 块，按复位按钮后 28 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S1（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 2.5 分钟（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：新期望：机器循环音在 Goal 32 各批没有期望行，stations 道新定了这一站（README 第 1 条：道是用户站点）；统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“S1声音在第十四格就消失了，传播范围是一个半径15的圆（以机器中央为圆心，如果算上机器本身的话）”。规划会话判定通过：站点说明的“50 格”写错，原版循环声范围是 15（TileEntityMachineAssemblyMachine.java:194；ClientProxy.java:1947-1961，音量按 AudioDynamic.java:101 线性降到 15 格处为零），NEO MachineAssemblyMachineBlockEntity.java:198 相同，用户听到的与原版一致；说明已改成 15 格"
+note = "用户 2026-12-13 判通过（1.1：照剩余清单 build/migration/acceptance-runs/v11i-stations/USER-REMAINING.md 在规划会话 2026-12-13 16:55 开的开发客户端 v11user 里走（client.py，工作树代码：v1.1i2 加高炉补修，不是发布 JAR；简体中文，有声音；世界是 v11i-stations.zip 解压的一份，陨石关；见 migration/LOG.md 2026-12-13“给用户打开站点世界”）；用户原话“走完了，全都没有问题，都是通过的，包括验收清单和手动查看的部分”）：站 S1 装配机循环声听过，没有问题。以下是此前的说明：Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：新期望：机器循环音在 Goal 32 各批没有期望行，stations 道新定了这一站（README 第 1 条：道是用户站点）；统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“S1声音在第十四格就消失了，传播范围是一个半径15的圆（以机器中央为圆心，如果算上机器本身的话）”。规划会话判定通过：站点说明的“50 格”写错，原版循环声范围是 15（TileEntityMachineAssemblyMachine.java:194；ClientProxy.java:1947-1961，音量按 AudioDynamic.java:101 线性降到 15 格处为零），NEO MachineAssemblyMachineBlockEntity.java:198 相同，用户听到的与原版一致；说明已改成 15 格"
 verdict = "pass"
 
 [[row]]
@@ -1244,12 +1244,12 @@ id = "basic-assembly.station-recipe-search"
 source = "32B 候选 17；32G 第三节 stations 道"
 lane = "用户站点"
 target = "站 S2 配方选择界面：一打开搜索框就有焦点，英文、中文输入法选好的字（拼音阶段不显示可以接受）、字母 e 都进搜索框，Esc 才关（执行器不能打字，G-31）"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针通过（普通右键装配机打开 MachineAssemblyMachineScreen（配方选择界面本身由人看））；复位与模板一致（模板 27 块，按复位按钮后 27 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针通过（普通右键装配机打开 MachineAssemblyMachineScreen（配方选择界面本身由人看））；复位与模板一致（模板 27 块，按复位按钮后 27 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S2（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 1.5 分钟（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“S2中文输入法不会进输入框，在选字阶段（就是打拼音的阶段）啥也不会显示，得选好字才会进去，但是我觉得这不是问题”。规划会话判定通过：搜索框是原版的 EditBox（RecipeSelectorScreen.java:74），说明里“拼音与选字都进了搜索框”写得过头，已改成“选好的字进了搜索框，拼音阶段不显示可以接受”"
+note = "用户 2026-12-13 判通过（1.1：照剩余清单 build/migration/acceptance-runs/v11i-stations/USER-REMAINING.md 在规划会话 2026-12-13 16:55 开的开发客户端 v11user 里走（client.py，工作树代码：v1.1i2 加高炉补修，不是发布 JAR；简体中文，有声音；世界是 v11i-stations.zip 解压的一份，陨石关；见 migration/LOG.md 2026-12-13“给用户打开站点世界”）；用户原话“走完了，全都没有问题，都是通过的，包括验收清单和手动查看的部分”）：站 S2 用中文输入法打拼音选字，字进了搜索框，没有问题；看的一半此前已由 Claude 代看过（见下）。此前的代看与说明：2026-12-11 Codex 检查员代看（用户 2026-12-11 同意改由它看，原话“按这个分”；用户在自己的 Codex App 里起、前台 Computer Use，模型未记录；开发客户端，工作树代码，一次性世界 v11i-stations；截图在 build/codex/20261211-app-inspector/screens/，验收会话逐张核对过）：看的一半相符：打开配方选择后不点搜索框直接输入，框里显示 steel12e、列表变空、界面没关（s2-recipe-search-steel12e.png）；Esc 返回装配机界面只在它的文字报告里，截图没有拍到。Esc 与中文输入法仍由用户做。2026-12-12 Claude（Opus 5.5）经 Computer Use 看（用户 2026-12-12 改由 Claude 看站点里“看”的部分，原话“可以，用 Opus 跑个试试看吧”；开发客户端，工作树代码，一次性世界 v11i-stations，简体中文，静音；前台全屏控制 19:47–20:11；截图在 build/migration/v11acc/cu/screens/，验收会话逐张核对过）：看的一半：配方选择界面由装配机界面左下的蓝色按钮打开，一打开搜索框就有焦点；不点框直接打 steel，字进了框、列表变空（简体中文下按中文名搜）；再按 e，框里多一个 e、界面不关；按 1、2，框里出现 12；按 Esc 关掉配方选择、回到装配机界面（s2-KEY-e-stays-in-box.jpg、s2-KEY-esc-closes-selector.jpg）；直接输入汉字“钢”列表剩 2 项（这不是输入法选字）。中文输入法选字仍归用户。以下是此前的说明：Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“S2中文输入法不会进输入框，在选字阶段（就是打拼音的阶段）啥也不会显示，得选好字才会进去，但是我觉得这不是问题”。规划会话判定通过：搜索框是原版的 EditBox（RecipeSelectorScreen.java:74），说明里“拼音与选字都进了搜索框”写得过头，已改成“选好的字进了搜索框，拼音阶段不显示可以接受”"
 verdict = "pass"
 
 [[row]]
@@ -1257,12 +1257,12 @@ id = "shredder.station-loops"
 source = "32G 第三节 stations 道新定（机器循环音：粉碎机、离心机）；33E 候选 1（粉碎机声音改成每轮两声）"
 lane = "用户站点"
 target = "站 S3 粉碎机与离心机的声音：粉碎机连续加工时，每个 60 刻的加工周期里响两声矿车滚动声，在周期的第 1 刻与第 51 刻、音高 0.75，没有持续循环（原版 TileEntityMachineShredder.java:35,245-266；NEO MachineShredderBlockEntity.java:74-94，33E 改成这样；GameTest `Goal33EGameTests.shredder_sound` 只到放声次数）；离心机开工后很快响起持续的嗡嗡声，音调在约 1 秒多里由很低沉渐升到正常、音量不变，声音范围 10 格；停工后音调约 1 秒内一路降到很低沉再停止，不是立刻掐断、没有拖尾（原版 TileEntityMachineCentrifuge.java:242-269,291；NEO MachineCentrifugeBlockEntity.java:131-161,353，小修之二十把范围由 15 改成 10，第二轮小修加了渐强渐弱）；用户在自己的实例里走（被验的 JAR 与 JEI、简体中文、主音量与“方块”音量不为 0、`config/hbmsntm-common.toml` 里 `enableMeteorStrikes` 关掉）；备选是开发客户端 `client.py start <名字> --world <世界名> --lang zh_cn --option soundCategory_master:1.0`"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针通过（260 刻后粉碎机与离心机都产出铅粉；听到 centrifuge_operate、minecart.riding）；复位与模板一致（模板 7 块，按复位按钮后 7 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针通过（260 刻后粉碎机与离心机都产出铅粉；听到 centrifuge_operate、minecart.riding）；复位与模板一致（模板 7 块，按复位按钮后 7 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S3（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 2.5 分钟（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 期望已改，Goal 32 的用户判定对这一站的声音不再适用：Goal 32 里这一站查的是持续循环与音高 0.65（NEO 当时与原版不同，stations 道记为观察），用户“没提到的全都没问题”是对那个旧行为说的；33E 改成与原版相同的每轮两声，小修之二十把离心机循环声的范围由 15 改成 10，两处改后都没有人听过；第二轮小修又给离心机的循环声加了渐强（约 1 秒多升到正常）与渐弱（停工后约 1 秒降到很低沉再停），Goal 32 的用户判定对这一点同样不适用，也没有人听过。仍有效的 Goal 32 记录是离心机界面错位（G-56，小修之十五）：用户 2026-11-19 第二次回报“离心机重新测了一遍也正常了”。以下是 Goal 32 的原记录：stations 道的观察（未定为缺陷）：粉碎机声音的节奏与音高同原版不同、离心机循环音的距离原版 10、NEO 15（收口 2026-11-19：小修之二十已把 NEO 改成 10，改后没有实机看过）；统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户没有报声音的问题（用户原话“没提到的全都没问题”）。用户原话“S3的离心机 UI 内部错位，如图一图二所示，不知道是否是因为 UI 我调的是2”：规划会话判定这是缺陷，记缺口账 G-56（早于本 Goal，与界面缩放无关，交小修之十五）；本行查的是循环音，判通过。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR：用户原话“离心机重新测了一遍也正常了”，小修之十五（G-56）的离心机界面由此在游戏里见过"
+note = "用户 2026-12-13 判通过（1.1：照剩余清单 build/migration/acceptance-runs/v11i-stations/USER-REMAINING.md 在规划会话 2026-12-13 16:55 开的开发客户端 v11user 里走（client.py，工作树代码：v1.1i2 加高炉补修，不是发布 JAR；简体中文，有声音；世界是 v11i-stations.zip 解压的一份，陨石关；见 migration/LOG.md 2026-12-13“给用户打开站点世界”）；用户原话“走完了，全都没有问题，都是通过的，包括验收清单和手动查看的部分”）：站 S3 粉碎机每轮两声与离心机的嗡嗡声听过，没有问题。以下是此前的说明：Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 期望已改，Goal 32 的用户判定对这一站的声音不再适用：Goal 32 里这一站查的是持续循环与音高 0.65（NEO 当时与原版不同，stations 道记为观察），用户“没提到的全都没问题”是对那个旧行为说的；33E 改成与原版相同的每轮两声，小修之二十把离心机循环声的范围由 15 改成 10，两处改后都没有人听过；第二轮小修又给离心机的循环声加了渐强（约 1 秒多升到正常）与渐弱（停工后约 1 秒降到很低沉再停），Goal 32 的用户判定对这一点同样不适用，也没有人听过。仍有效的 Goal 32 记录是离心机界面错位（G-56，小修之十五）：用户 2026-11-19 第二次回报“离心机重新测了一遍也正常了”。以下是 Goal 32 的原记录：stations 道的观察（未定为缺陷）：粉碎机声音的节奏与音高同原版不同、离心机循环音的距离原版 10、NEO 15（收口 2026-11-19：小修之二十已把 NEO 改成 10，改后没有实机看过）；统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户没有报声音的问题（用户原话“没提到的全都没问题”）。用户原话“S3的离心机 UI 内部错位，如图一图二所示，不知道是否是因为 UI 我调的是2”：规划会话判定这是缺陷，记缺口账 G-56（早于本 Goal，与界面缩放无关，交小修之十五）；本行查的是循环音，判通过。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR：用户原话“离心机重新测了一遍也正常了”，小修之十五（G-56）的离心机界面由此在游戏里见过"
 verdict = "pass"
 
 [[row]]
@@ -1270,12 +1270,12 @@ id = "concrete.station-ducrete-look"
 source = "32D 候选 13；32G 第三节 stations 道"
 lane = "用户站点"
 target = "站 S4 Ducrete 名字与外观：四块的英文名对得上原版（Ducrete Tile、Ducrete、Reinforced Ducrete、Ducrete Bricks，原版 en_US.lang:5284,5560,5562,6359；NEO NtmBlocks.java:272-275），中文不是键名，贴图各异，镐挖掉本身"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针通过（一排四块是 brick_ducrete、ducrete、ducrete_smooth、reinforced_ducrete）；复位与模板一致（模板 5 块，按复位按钮后 5 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针通过（一排四块是 brick_ducrete、ducrete、ducrete_smooth、reinforced_ducrete）；复位与模板一致（模板 5 块，按复位按钮后 5 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S4（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 2 分钟（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：stations 道的观察（未定为缺陷）：工作树里生成的 en_us.json:166 写 Ducrete Brick，原版是 Ducrete Bricks（收口 2026-11-19：小修之十九已改成 Ducrete Bricks，改后没有实机看过）；站里请人记下；统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“没提到的全都没问题”；按补充文件 S0.2 掉落一项跳过。规划会话判定通过"
+note = "2026-12-12 Claude（Opus 5.5）经 Computer Use 看（用户 2026-12-12 改由 Claude 看站点里“看”的部分，原话“可以，用 Opus 跑个试试看吧”；开发客户端，工作树代码，一次性世界 v11i-stations，简体中文，静音；前台全屏控制 19:47–20:11；截图在 build/migration/v11acc/cu/screens/，验收会话逐张核对过）：判通过：四块的中文名“高密度贫铀混凝土砖、高密度贫铀混凝土瓷砖、高密度贫铀混凝土、加固高密度贫铀混凝土”与 zh_cn.json:179,249,250,583 一致，英文名 en_us.json 同原版四个名字；一排四块贴图各异、没有紫黑格（s4-row.jpg、s4-name-*.jpg）；生存模式下用镐挖，四块各掉本身（物品栏里四种各从 1 变 2，s4-drops-all-count2.jpg）；JEI 搜中文“贫铀混凝土”列出这四块，名字与贴图对得上（s4-jei-*.jpg）。JEI 里搜英文 ducrete 没有结果：简体中文下 JEI 按显示名搜，不是缺陷（s4-jei-search-ducrete-english-no-match.jpg）。三块手放，一块手放没成，挖的四块用 setblock 放在固定位置。Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：stations 道的观察（未定为缺陷）：工作树里生成的 en_us.json:166 写 Ducrete Brick，原版是 Ducrete Bricks（收口 2026-11-19：小修之十九已改成 Ducrete Bricks，改后没有实机看过）；站里请人记下；统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“没提到的全都没问题”；按补充文件 S0.2 掉落一项跳过。规划会话判定通过"
 verdict = "pass"
 
 [[row]]
@@ -1283,12 +1283,12 @@ id = "conveyors.station-cram-sound"
 source = "32F 专服组（G-38）的单人一半；32G 第三节 stations 道"
 lane = "用户站点"
 target = "站 S5 拥堵小爆炸声：拉杆放料，封闭小环每一处挤满各响一声短的小爆炸（可以不止一处，同一处不连响）、冒一团烟、那堆物品消失，周围不受伤（原版 EntityMovingConveyorObject.java:88-97；NEO MovingConveyorObject.java:173-187）；专服一半见 conveyors.mp-cram-explosion-sound（两人清单第 2 行，migration/goal33g-two-person.md）；用户在自己的实例里走（被验的 JAR 与 JEI、简体中文、主音量与“方块”音量不为 0、`config/hbmsntm-common.toml` 里 `enableMeteorStrikes` 关掉）；备选是开发客户端 `client.py start <名字> --world <世界名> --lang zh_cn --option soundCategory_master:1.0`"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针通过（180 刻后爆过：移动中的物品峰值 196、之后 77，环上 8 段皮带都在）；复位与模板一致（模板 13 块，按复位按钮后 13 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针通过（180 刻后爆过：移动中的物品峰值 196、之后 77，环上 8 段皮带都在）；复位与模板一致（模板 13 块，按复位按钮后 13 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S5（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 2.5 分钟（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“没提到的全都没问题”。规划会话判定通过"
+note = "用户 2026-12-13 判通过（1.1：照剩余清单 build/migration/acceptance-runs/v11i-stations/USER-REMAINING.md 在规划会话 2026-12-13 16:55 开的开发客户端 v11user 里走（client.py，工作树代码：v1.1i2 加高炉补修，不是发布 JAR；简体中文，有声音；世界是 v11i-stations.zip 解压的一份，陨石关；见 migration/LOG.md 2026-12-13“给用户打开站点世界”）；用户原话“走完了，全都没有问题，都是通过的，包括验收清单和手动查看的部分”）：站 S5 拥堵小爆炸声听过，没有问题。以下是此前的说明：Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“没提到的全都没问题”。规划会话判定通过"
 verdict = "pass"
 
 [[row]]
@@ -1296,12 +1296,12 @@ id = "crane-filter-upgrades.station-tag-filter"
 source = "32A 候选 7（客户端一面）；32G 第三节 stations 道"
 lane = "用户站点"
 target = "站 S6 过滤与标签：分拣机与提取器的过滤格放铁粉、钢锭、HBM 铜锭，模式文字自动选 c:dusts/iron、c:ingots/steel、c:ingots/copper，循环时经过更宽的父标签（普通铁锭的循环里还会出现 `minecraft:trim_materials`、`minecraft:beacon_payment_items` 这类原版标签：按设计遍历物品的全部标签，不是错误，用户 2026-11-26 定不改），两台显示一致、文字不出格（原版 ModulePatternMatcher.java:30-53）；同一站顺带看 JEI 的拖放高亮（crane-filter-upgrades.jei-highlight）：从 JEI 里把物品拖向过滤格，高亮只落在过滤格上，鼠标拖动的动画是人才看得到的部分"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针通过（普通右键分拣机打开 CraneRouterScreen）；复位与模板一致（模板 3 块，按复位按钮后 3 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针通过（普通右键分拣机打开 CraneRouterScreen）；复位与模板一致（模板 3 块，按复位按钮后 3 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S6（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 4 分钟（含 JEI 拖放高亮）（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：原占位行 station.filter-tag-mode 里的抓斗手动循环、c:ingots/copper 过滤器放行 HBM 铜锭、铁砧锭模用 HBM 钢锭当样板三项本站没有做；逻辑一面由 gametest.32a-item-tags 覆盖；统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“S6在分拣机和过滤机中的铁锭出现了两个我不认识的标识”（截图是“物品标签匹配：minecraft:trim_materials”和“minecraft:beacon_payment_items”）。规划会话判定通过：这两档是铁锭带的 Minecraft 自带标签，NEO 按设计逐个经过物品的全部标签（ModulePatternMatcher.java:80-104,130-134），对应原版逐个经过全部矿物词典名"
+note = "2026-12-12 Claude（Opus 5.5）经 Computer Use 看（用户 2026-12-12 改由 Claude 看站点里“看”的部分，原话“可以，用 Opus 跑个试试看吧”；开发客户端，工作树代码，一次性世界 v11i-stations，简体中文，静音；前台全屏控制 19:47–20:11；截图在 build/migration/v11acc/cu/screens/，验收会话逐张核对过）：判通过（照原版）。分拣机：铁粉、钢锭、HBM 铜锭、铁锭放进空格，模式文字自动选 c:dusts/iron、c:ingots/steel、c:ingots/copper、c:ingots/iron（s6-KEY-sorter-dust-auto-tag.jpg）；右键循环经过父标签（c:dusts、c:ingots）回到原标签，铁锭的循环里有 minecraft:beacon_payment_items、minecraft:trim_materials（按设计）；空手左键点已放物品的格子会清空该格；文字没有出格或键名。提取器（中间蓝色 3×3 是过滤格）：放进空格后模式是“物品相同”，右键循环才到 c:dusts、c:dusts/iron。与站点期望不同之处：期望写“提取器与分拣机显示一致”，看到的提取器初始不是标签。与原版一致的依据：原版提取器 ContainerCraneExtractor.java:109 用 initPatternStandard，分拣机 TileEntityCraneRouter.java:94-100 用 initPatternSmart；NEO CraneExtractorMenu.java:64、CraneRouterBlockEntity.java:68 相同，期望的写法错了。用户 2026-12-12 定照原版判通过，原话“都判通过”（规划会话转交）。 Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：原占位行 station.filter-tag-mode 里的抓斗手动循环、c:ingots/copper 过滤器放行 HBM 铜锭、铁砧锭模用 HBM 钢锭当样板三项本站没有做；逻辑一面由 gametest.32a-item-tags 覆盖；统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“S6在分拣机和过滤机中的铁锭出现了两个我不认识的标识”（截图是“物品标签匹配：minecraft:trim_materials”和“minecraft:beacon_payment_items”）。规划会话判定通过：这两档是铁锭带的 Minecraft 自带标签，NEO 按设计逐个经过物品的全部标签（ModulePatternMatcher.java:80-104,130-134），对应原版逐个经过全部矿物词典名"
 verdict = "pass"
 
 [[row]]
@@ -1309,12 +1309,12 @@ id = "foundry-casting.station-mold-sound"
 source = "32B 候选 13（客户端一面：放模具的声音、小铸模选取框）；32G 第三节 stations 道"
 lane = "用户站点"
 target = "站 S7 铸模台：尺寸对的模具放进去响一声插头声，尺寸不对放不进、没有声音；铸模台的选取框是实心半格（原版 FoundryCastingBase.java:105、FoundryMold.java:65-66；NEO FoundryCastingBlock.java:60-66、FoundryMoldBlock.java:17-25）；用户在自己的实例里走（被验的 JAR 与 JEI、简体中文、主音量与“方块”音量不为 0、`config/hbmsntm-common.toml` 里 `enableMeteorStrikes` 关掉）；备选是开发客户端 `client.py start <名字> --world <世界名> --lang zh_cn --option soundCategory_master:1.0`"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针通过（两声 upgrade_plug（要 2 声），两种模具都放进去了（小块里有 mold_ingot，盆里有 mold_ingots））；复位与模板一致（模板 3 块，按复位按钮后 3 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针通过（两声 upgrade_plug（要 2 声），两种模具都放进去了（小块里有 mold_ingot，盆里有 mold_ingots））；复位与模板一致（模板 3 块，按复位按钮后 3 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S7（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 2 分钟（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过（其余的都通过了）"
+note = "用户 2026-12-13 判通过（1.1：照剩余清单 build/migration/acceptance-runs/v11i-stations/USER-REMAINING.md 在规划会话 2026-12-13 16:55 开的开发客户端 v11user 里走（client.py，工作树代码：v1.1i2 加高炉补修，不是发布 JAR；简体中文，有声音；世界是 v11i-stations.zip 解压的一份，陨石关；见 migration/LOG.md 2026-12-13“给用户打开站点世界”）；用户原话“走完了，全都没有问题，都是通过的，包括验收清单和手动查看的部分”）：站 S7 放模具时的“咔”声听过，没有问题；选取框此前已由 Claude 代看过（见下）。此前的代看与说明：2026-12-11 Codex 检查员代看（用户 2026-12-11 同意改由它看，原话“按这个分”；用户在自己的 Codex App 里起、前台 Computer Use，模型未记录；开发客户端，工作树代码，一次性世界 v11i-stations；截图在 build/codex/20261211-app-inspector/screens/，验收会话逐张核对过）：看的一半部分相符：大模具点浅铸造池、小模具点铸造盘，都仍显示“未安装模具！”（s7-large-on-small.png、s7-small-on-large.png），尺寸对的放进去后分别显示“锭 x1”“锭 x9”（s7-small-mold-installed.png、s7-large-mold-installed.png）；铸模台的实心半格选取框没有看清。选取框与插头声仍由用户做。2026-12-12 Claude（Opus 5.5）经 Computer Use 看（用户 2026-12-12 改由 Claude 看站点里“看”的部分，原话“可以，用 Opus 跑个试试看吧”；开发客户端，工作树代码，一次性世界 v11i-stations，简体中文，静音；前台全屏控制 19:47–20:11；截图在 build/migration/v11acc/cu/screens/，验收会话逐张核对过）：看的一半：空手对着左边的浅铸造池（97,-60,5，屏幕提示“浅铸造池 / 未安装模具！”），黑色选取框是贴着方块外沿的一个实心方框，没有沿内壁的线（s7-KEY-selection-box.jpg）。放模具的插头声仍归用户。以下是此前的说明：Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过（其余的都通过了）"
 verdict = "pass"
 
 [[row]]
@@ -1322,12 +1322,12 @@ id = "hazard-system.station-chunk-fog"
 source = "32B 候选 10；32G 第三节 stations 道"
 lane = "用户站点"
 target = "站 S8 区块辐射雾：/ntmchunkrad set 10000 后几秒内雾出现在该区块（F3+G 边界之内）离地几格，相邻区块稀疏，设回 0 后停（原版 ChunkRadiationHandlerSimple.java:95-115；NEO ChunkRadiationHandlerSimple.java:97-115）"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针：没有探针（人用命令设辐射）；复位与模板一致（模板 12 块，按复位按钮后 12 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针：没有探针（人用命令设辐射）；复位与模板一致（模板 12 块，按复位按钮后 12 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S8（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 2 分钟（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过（其余的都通过了）"
+note = "2026-12-12 Claude（Opus 5.5）经 Computer Use 看（用户 2026-12-12 改由 Claude 看站点里“看”的部分，原话“可以，用 Opus 跑个试试看吧”；开发客户端，工作树代码，一次性世界 v11i-stations，简体中文，静音；前台全屏控制 19:47–20:11；截图在 build/migration/v11acc/cu/screens/，验收会话逐张核对过）：判通过（照原版）。设 10000 后几秒，站点区块（7,0）与相邻区块的地面上方起了一大团黄绿色雾：从北边两个区块外看是一团贴地、横跨站点及相邻区块的雾（s8-04、s8-05），北邻区块（7,-1）里同样浓（s8-02），北边三个区块外（7,-3）没有雾（s8-03）；设 0 后 10 秒内雾散尽（s8-07、s8-08）；用 F3 读区块坐标判断位置。与站点期望不同之处：期望写“邻近区块稀疏”，看到的相邻区块和本区块一样浓。与原版一致的依据：原版 ChunkRadiationHandlerSimple.java:87-104 对九格里每一格的辐射各掷一次，雾落在中心区块，相邻区块凭自己的辐射（750）与旁边的 6000 同样出雾；NEO 同名文件 :88-112 相同，期望的写法错了。用户 2026-12-12 定照原版判通过，原话“都判通过”（规划会话转交）。 Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过（其余的都通过了）"
 verdict = "pass"
 
 [[row]]
@@ -1335,12 +1335,12 @@ id = "oil-refining.station-refinery-look"
 source = "32B 候选 12；32G 第三节 stations 道"
 lane = "用户站点"
 target = "站 S9 炼油厂渲染：核心块移出视野时塔身不消失、不闪，256 格内一直画着（原版 TileEntityMachineRefinery.java:341-350；NEO RenderRefinery.java:41-44）"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针通过（炼油厂核心 (133, -60, 6) 朝南）；复位与模板一致（模板 81 块，按复位按钮后 81 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针通过（炼油厂核心 (133, -60, 6) 朝南）；复位与模板一致（模板 81 块，按复位按钮后 81 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S9（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 1.5 分钟（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过（其余的都通过了）"
+note = "用户 2026-12-13 判通过（1.1：照剩余清单 build/migration/acceptance-runs/v11i-stations/USER-REMAINING.md 在规划会话 2026-12-13 16:55 开的开发客户端 v11user 里走（client.py，工作树代码：v1.1i2 加高炉补修，不是发布 JAR；简体中文，有声音；世界是 v11i-stations.zip 解压的一份，陨石关；见 migration/LOG.md 2026-12-13“给用户打开站点世界”）；用户原话“走完了，全都没有问题，都是通过的，包括验收清单和手动查看的部分”）：站 S9 盯着塔身看过，没有一闪一灭。此前的代看与说明：2026-12-12 Claude（Opus 5.5）经 Computer Use 看（用户 2026-12-12 改由 Claude 看站点里“看”的部分，原话“可以，用 Opus 跑个试试看吧”；开发客户端，工作树代码，一次性世界 v11i-stations，简体中文，静音；前台全屏控制 19:47–20:11；截图在 build/migration/v11acc/cu/screens/，验收会话逐张核对过）：只记看到的：贴着底座站（129.5,-60,6.5）抬头、转身背对再转回、近处侧面转三个角度（塔在画面边缘时仍画着）、退到 30 格外和约 125 格外，各截一张，每一张里塔都完整画着（s9-*.jpg）。随时间闪不闪归用户。以下是此前的说明：Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过（其余的都通过了）"
 verdict = "pass"
 
 [[row]]
@@ -1348,12 +1348,12 @@ id = "power-control.station-switch-sound"
 source = "32F 专服组（G-38）的单人一半；32G 第三节 stations 道"
 lane = "用户站点"
 target = "站 S10 电力开关声：两个开关各点两次，开是正常音高、关是 0.85 倍，声音从被点的开关方向来，一下一声（原版 CableSwitch.java:52,55；NEO CableSwitchBlock.java:63）；专服上两人都听到的一半见 power-control.mp-switch-sound（两人清单第 1 行，migration/goal33g-two-person.md）；用户在自己的实例里走（被验的 JAR 与 JEI、简体中文、主音量与“方块”音量不为 0、`config/hbmsntm-common.toml` 里 `enableMeteorStrikes` 关掉）；备选是开发客户端 `client.py start <名字> --world <世界名> --lang zh_cn --option soundCategory_master:1.0`"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针通过（两次点击都打中开关（144, -60, 5），reactor_start 音高依次 1.0、0.85，与要求相同）；复位与模板一致（模板 2 块，按复位按钮后 2 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针通过（两次点击都打中开关（144, -60, 5），reactor_start 音高依次 1.0、0.85，与要求相同）；复位与模板一致（模板 2 块，按复位按钮后 2 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S10（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 1.5 分钟（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过（其余的都通过了）"
+note = "用户 2026-12-13 判通过（1.1：照剩余清单 build/migration/acceptance-runs/v11i-stations/USER-REMAINING.md 在规划会话 2026-12-13 16:55 开的开发客户端 v11user 里走（client.py，工作树代码：v1.1i2 加高炉补修，不是发布 JAR；简体中文，有声音；世界是 v11i-stations.zip 解压的一份，陨石关；见 migration/LOG.md 2026-12-13“给用户打开站点世界”）；用户原话“走完了，全都没有问题，都是通过的，包括验收清单和手动查看的部分”）：站 S10 开关声的高低与方位听过，没有问题。以下是此前的说明：Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过（其余的都通过了）"
 verdict = "pass"
 
 [[row]]
@@ -1361,12 +1361,12 @@ id = "rbmk-console.station-az5-console"
 source = "32F 专服组（rbmk-console.mp-console-az5 操作者的一半、mp-console-visual 的人看一半）；32G 第三节 stations 道"
 lane = "用户站点"
 target = "站 S11 RBMK 控制台：网格画出三根柱子、悬停有提示；屏幕类型键换样子，控制台模型上的屏幕跟着改画；掀盖子一声轻响、AZ-5 一声关机警报；没有英文键名或乱码（原版 GUIRBMKConsole.java:222-239；NEO RBMKConsoleScreen.java:275-291）；只有 A 听到的一半见 station.az5-alarm-heard（两人清单第 3 行，migration/goal33g-two-person.md）；用户在自己的实例里走（被验的 JAR 与 JEI、简体中文、主音量与“方块”音量不为 0、`config/hbmsntm-common.toml` 里 `enableMeteorStrikes` 关掉）；备选是开发客户端 `client.py start <名字> --world <世界名> --lang zh_cn --option soundCategory_master:1.0`"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针通过（控制台目标 (164, 4) 与要求相同；普通右键打开 RBMKConsoleScreen）；复位与模板一致（模板 37 块，按复位按钮后 37 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针通过（控制台目标 (164, 4) 与要求相同；普通右键打开 RBMKConsoleScreen）；复位与模板一致（模板 37 块，按复位按钮后 37 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S11（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 2.5 分钟（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过（其余的都通过了）"
+note = "用户 2026-12-13 判通过（1.1：照剩余清单 build/migration/acceptance-runs/v11i-stations/USER-REMAINING.md 在规划会话 2026-12-13 16:55 开的开发客户端 v11user 里走（client.py，工作树代码：v1.1i2 加高炉补修，不是发布 JAR；简体中文，有声音；世界是 v11i-stations.zip 解压的一份，陨石关；见 migration/LOG.md 2026-12-13“给用户打开站点世界”）；用户原话“走完了，全都没有问题，都是通过的，包括验收清单和手动查看的部分”）：站 S11 掀盖子的轻“咔”与 AZ-5 的关机警报听过，没有问题；网格、屏幕类型键与模型屏幕此前已由 Claude 代看过（见下）。此前的代看与说明：2026-12-11 Codex 检查员代看（用户 2026-12-11 同意改由它看，原话“按这个分”；用户在自己的 Codex App 里起、前台 Computer Use，模型未记录；开发客户端，工作树代码，一次性世界 v11i-stations；截图在 build/codex/20261211-app-inspector/screens/，验收会话逐张核对过）：没有打开控制台（传送后对准的是结构柱），网格、屏幕类型与模型上的屏幕都没有看，本行仍由用户走。2026-12-12 Claude（Opus 5.5）经 Computer Use 看（用户 2026-12-12 改由 Claude 看站点里“看”的部分，原话“可以，用 Opus 跑个试试看吧”；开发客户端，工作树代码，一次性世界 v11i-stations，简体中文，静音；前台全屏控制 19:47–20:11；截图在 build/migration/v11acc/cu/screens/，验收会话逐张核对过）：看的一半：界面网格画出三根柱子（控制棒、空白柱、控制棒），悬停提示“控制棒 / 柱体温度 20.0°C / 0%”；屏幕类型键（左上屏幕 1 的 X 键，提示“关”）点一下图标就换：监测平均柱温→控制棒抽出量→燃料消耗→氙中毒；把两根控制棒选中、分配给屏幕 1 后，控制台模型左上的屏幕画出“消耗: 0.0%”，换类型后改画成“氙: 0.0%”（s11-KEY-model-screen-consumption.jpg、s11-KEY-model-screen-xenon.jpg），没有错位或闪烁；网格本身不随屏幕类型变（期望写“图标与网格换样子”，记下）；界面没有英文键名。没点 AZ-5 的盖子与按钮，声音的一半仍归用户。“网格本身不随屏幕类型变”与原版一致：原版 GUIRBMKConsole.java:101,315 的屏幕类型只用于按钮的提示与图标，网格按柱类型画（:333-341），期望里“网格换样子”写错了（规划会话 2026-12-12 核对）。以下是此前的说明：Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过（其余的都通过了）"
 verdict = "pass"
 
 [[row]]
@@ -1374,12 +1374,12 @@ id = "rbmk-crane.station-crane"
 source = "32F 专服组（rbmk-crane.mp-crane-visual 的人看一半）；32G 第三节 stations 道"
 lane = "用户站点"
 target = "站 S12 RBMK 吊车：方向键移动吊车、回车装卸，指示灯与吊车位置一致，吊车与吊钩平滑移动、不穿模（原版 TileEntityCraneConsole.java:96-176；NEO RBMKCraneConsoleBlockEntity.java:104-178,306-350）；两人同时在范围内谁控制见 rbmk-crane.mp-crane-two-in-range；站点里只有一台吊车（33F 把站点模板挪到站点上方 373 格、256 格渲染距离之外，Goal 32 里画出的第二台吊车是模板里的那台，缺口账 G-57；人飞到约 y=57 以上时模板里带绝对坐标的吊车控制台才进入渲染距离，会多画一份，那不是游戏的毛病）"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；探针通过（吊车中心 (180, 4) 与要求相同；西边通道里有燃料棒）；复位与模板一致（模板 21 块，按复位按钮后 21 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；探针通过（吊车中心 (180, 4) 与要求相同；西边通道里有燃料棒）；复位与模板一致（模板 21 块，按复位按钮后 21 块，差异为空，same_as_template true）；重开后牌子与复位命令都在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·站 S12（站点世界，单人）"
 timing = "站点世界一次搭建、存档、重开与探针 144.4 s（Goal 32 的 13 站，g32u-stations；Goal 33 补修的重建、存档、重开与探针 134.0 s，g33g2-stations2）；人约 2.5 分钟（solo-report 估计，未实测）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”，附一张从下往上看的截图：燃料通道上方并排两台吊车，相隔约一格（“燃料提取机”按截图是本站的 RBMK 吊车）。规划会话判定通过，带说明：两台吊车不是游戏的缺陷，是站点世界的模板造成的。模板在站点正上方 150 格，里面那台连好线的控制台按存下的绝对中心在站点的通道上方也画一台吊车；accept-stations.zip 的区域文件里 hbmsntm:rbmk_crane_console 有两个，(180,-60,9) 与 (180,90,9)，crane 都是 1，中心都是 (180,-56,4)；150 格在方块实体 256 格的可视距离之内。两台原本重合，移动吊车后活的那台走开、模板那台留在中心。指示灯、移动与吊钩用户没有报问题。记缺口账 G-57（工具缺口，本 Goal 不改）"
+note = "用户 2026-12-13 判通过（1.1：照剩余清单 build/migration/acceptance-runs/v11i-stations/USER-REMAINING.md 在规划会话 2026-12-13 16:55 开的开发客户端 v11user 里走（client.py，工作树代码：v1.1i2 加高炉补修，不是发布 JAR；简体中文，有声音；世界是 v11i-stations.zip 解压的一份，陨石关；见 migration/LOG.md 2026-12-13“给用户打开站点世界”）；用户原话“走完了，全都没有问题，都是通过的，包括验收清单和手动查看的部分”）：站 S12 吊车与吊钩的移动、升降看过，是平滑的；取放此前已确认成立。此前的代看与说明：2026-12-12 Claude（Opus 5.5）经 Computer Use 看（用户 2026-12-12 改由 Claude 看站点里“看”的部分，原话“可以，用 Opus 跑个试试看吧”；开发客户端，工作树代码，一次性世界 v11i-stations，简体中文，静音；前台全屏控制 19:47–20:11；截图在 build/migration/v11acc/cu/screens/，验收会话逐张核对过）：只记看到的：站在控制台前（180.5,-60,11.6），按住左方向键吊车向西移、右方向键向东移，松手停住；装卸键要按住（轻点一下没反应），在西通道上方按住回车后西通道 179,-60,4 的 Items 变空、控制台右边的表针动了；移到东通道上方再按住回车后东通道 181,-60,4 里是 rbmk_fuel_ueu（/data 读，s12-KEY-east-channel-holds-rod.jpg），取放成立。吊钩下降与回升在截图里没有拍到，控制台上的灯在截图里没有看出变化。平不平滑归用户。以下是此前的说明：Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。用户原话“我就从 S1 走到了 S6，7及以后都没走”，第一次未走到本站。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”，附一张从下往上看的截图：燃料通道上方并排两台吊车，相隔约一格（“燃料提取机”按截图是本站的 RBMK 吊车）。规划会话判定通过，带说明：两台吊车不是游戏的缺陷，是站点世界的模板造成的。模板在站点正上方 150 格，里面那台连好线的控制台按存下的绝对中心在站点的通道上方也画一台吊车；accept-stations.zip 的区域文件里 hbmsntm:rbmk_crane_console 有两个，(180,-60,9) 与 (180,90,9)，crane 都是 1，中心都是 (180,-56,4)；150 格在方块实体 256 格的可视距离之内。两台原本重合，移动吊车后活的那台走开、模板那台留在中心。指示灯、移动与吊钩用户没有报问题。记缺口账 G-57（工具缺口，本 Goal 不改）"
 verdict = "pass"
 
 [[row]]
@@ -1400,12 +1400,12 @@ id = "localization-zh-cn.station-zh-ui-look"
 source = "32D 候选 12（客户端一面）；32U 第五节（原占位行 station.zh-ui-look：不单开站，在站点世界开头的牌子上写一句）"
 lane = "用户站点"
 target = "站 S0（出生点前的牌子，不是单独的站）中文界面观感：走各站时顺带看每个界面、提示、聊天消息与 JEI 页，没有翻译键名、乱码或方框字，没有超出边框或被截断的文字（语言第二层 localization-zh-cn/screens 只查键名泄漏）"
-result = "站点试跑（g33g2-stations2，stations.json，世界 accept-g33g2-stations2）：建成；牌子在 (0, -60, -3)，文字核对通过（start_sign.sign_text_ok true）、重开后仍在（reload_ok true）；人的判定在统一验收"
+result = "站点试跑（v11i-stations，stations.json，世界 v11i-stations：1.1I 在最终链之后的构建上重搭，12 站，135.1 s；探针、模板与复位读数与 g33g2-stations2 逐项相同）：建成；牌子在 (0, -60, -3)，文字核对通过（start_sign.sign_text_ok true）、重开后仍在（reload_ok true）；人的判定在统一验收"
 group = "用户站点·S0 牌子（站点世界）"
 timing = "不另占时间（走各站时顺带看）"
-filled_by = "33G-stations"
+filled_by = "1.1I-stations"
 run = "g33g2-stations2"
-note = "Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。只覆盖了 S1 至 S6：这几站的界面、提示与消息，用户没有报翻译键名、乱码或截断（用户原话“没提到的全都没问题”）；S7 至 S13 没有看（用户原话“我就从 S1 走到了 S6，7及以后都没走”），第一次回报时整行不判通过。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过：两次合起来 S1 至 S13 都走过，文字界面没有问题"
+note = "用户 2026-12-13 判通过（1.1：照剩余清单 build/migration/acceptance-runs/v11i-stations/USER-REMAINING.md 在规划会话 2026-12-13 16:55 开的开发客户端 v11user 里走（client.py，工作树代码：v1.1i2 加高炉补修，不是发布 JAR；简体中文，有声音；世界是 v11i-stations.zip 解压的一份，陨石关；见 migration/LOG.md 2026-12-13“给用户打开站点世界”）；用户原话“走完了，全都没有问题，都是通过的，包括验收清单和手动查看的部分”）：走 S1、S3、S5、S10 时看了那几站的界面，是中文，没有问题；其余各站的界面此前已由 Claude 代看过（见下）。此前的代看与说明：2026-12-11 Codex 检查员代看（用户 2026-12-11 同意改由它看，原话“按这个分”；用户在自己的 Codex App 里起、前台 Computer Use，模型未记录；开发客户端，工作树代码，一次性世界 v11i-stations；截图在 build/codex/20261211-app-inspector/screens/，验收会话逐张核对过）：只看了沿途几处（聊天、装配机、箱子、提取器、铸造台提示、区块辐射命令回显都是中文）；它报的两处英文（摇头娃娃界面整段英文 wolf-screen.png；RBMK 结构柱的 DODD 标题伸出画面右边 s11-structure-overlay.png）与原版逐字相同（原版 GUIScreenBobble.java:63-94、TileEntityRBMKBase.java:345 硬编码，NEO BobbleScreen.java:54-85、RBMKBaseBlock.java:190 照搬），不算缺陷；多数界面没有看到，本行仍由用户走。2026-12-12 Claude（Opus 5.5）经 Computer Use 看（用户 2026-12-12 改由 Claude 看站点里“看”的部分，原话“可以，用 Opus 跑个试试看吧”；开发客户端，工作树代码，一次性世界 v11i-stations，简体中文，静音；前台全屏控制 19:47–20:11；截图在 build/migration/v11acc/cu/screens/，验收会话逐张核对过）：看到的界面都是中文：装配机界面与配方选择（S2）、分拣机与提取器界面及过滤格提示（S6）、RBMK 控制台界面与网格提示（S11）、物品提示（S4、S6）、JEI 物品提示、浅铸造池的屏幕提示“浅铸造池 / 未安装模具！”（S7）、命令回执；没有翻译键名、乱码、方框字或出框文字。英文只有 JEI 提示末行的模组名 HBM-HyperVersion 与 RBMK 柱上的 DODD 标题（原版硬编码，TileEntityRBMKBase.java:345）。S1、S3、S5、S10 四站的界面没有打开（那几站归用户听，顺带看一眼界面），所以本行不落判定。以下是此前的说明：Goal 33 统一验收的用户判定：用户 2026-11-28 判通过（22:00 开始，在 Windows 上自己的实例里走：NeoForge 21.1.251，Java 21.0.4，被验的 JAR hbmsntm-1.0.0-goal33g2.jar 与 JEI 19.25.0.325，世界 accept-g33g2-stations2；用户原话“没有任何问题”）。以下是 Goal 32 的用户判定（用户 2026-11-19，Goal 32 的构建与 g32u 站点世界，不是本 Goal 的结果；本 Goal 站点世界重建，用户 2026-11-26 定：本 Goal 走 12 站）：统一验收 2026-11-19 已把站点世界（g32u-stations/accept-stations.zip）、STATIONS.md 与补充文件 S0.2 的更正交给用户，已回报。用户 2026-11-19 第一次回报，走的是统一验收会话起的开发客户端（solo，载入 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十四（用户截图里离心机已有白色标题，即小修之十四），不是被验的 JAR。只覆盖了 S1 至 S6：这几站的界面、提示与消息，用户没有报翻译键名、乱码或截断（用户原话“没提到的全都没问题”）；S7 至 S13 没有看（用户原话“我就从 S1 走到了 S6，7及以后都没走”），第一次回报时整行不判通过。用户 2026-11-19 第二次回报，走的是统一验收会话 16:35 起的开发客户端（solo，载入同一份 accept-stations，简体中文），类路径是当时的工作树：goal32u 的代码加小修之十二至十五，不是被验的 JAR。用户原话“都测完了，文字界面方面没有任何问题，离心机重新测了一遍也正常了，然后测燃料提取机的那个，出现了俩重复的模型，似乎是 bug，其余的都通过了”。规划会话判定通过：两次合起来 S1 至 S13 都走过，文字界面没有问题"
 verdict = "pass"
 
 # ============================== annotations ==============================
@@ -1592,19 +1592,19 @@ note = "记录：Explorer 读了 g32acc-mp-core 的 results.json:5180-5186、acc
 id = "zirnox-reactor.mp-debris-smooth"
 group = "专服人工站点（两人清单，用户 2026-11-28 实测约 9 分钟）"
 lane = "用户站点"
-note = "Goal 33 统一验收的两人清单 2026-11-28 第 4 行通过（用户看飞行与落地：“很顺，落地后不动”；判定写进 g33acc-mp-zmelt 的 judgments.json，人看的是两人世界里另一场熔毁，证据 g33g2-two-person/acts.json 与 user-reports-g33.md）。以下是布置与参考值：两人清单第 4 行（migration/goal33g-two-person.md）：碎片平滑没有代码推得出的界限（两版都没有“平滑”的客户端代码或数值，原版 EntityMappings.java:134、NEO NtmEntityTypes.java:108，用的是原版的跟踪与插值），阈值定不出，所以由两个人在一次一次性专服世界里的一场熔毁上看；执行器一侧 g33g2-two-person 的 act zirnox-melt：堆芯 [40,-60,38]、24 根棒、熔毁后堆芯已毁，共 72 块碎片（BLANK 20、ELEMENT 10、SHRAPNEL 10、GRAPHITE 10、CONCRETE 20、EXCHANGER 2），--fly：飞行 120 刻，最大步长 0.965、回跳 7 次、飞行中碎片 72、服务端 72、客户端静止 71，只记录、没有基线；depth-watch 要人，不是两人清单的行（以上是 33G2 在世界副本上的试跑）；执行器记下的最大步长与回跳次数（g32acc-mp-zmelt：acc_a 2.617／1032、acc_b 3.916／150，A 的回跳约是 B 的 7 倍，看碎片的人先看 A 的客户端）只作参考，不判；两人清单在回环开发专服与开发客户端上跑，类路径是工作树（与被验的 JAR 同一份生产代码），不是发布 JAR"
+note = "1.1 两人清单 2026-12-13 第 4 行通过（用户看飞行与落地：“弧线连续飞出，没有跳动，落地静止”；判定写进 g33fix-mp-zmelt 的 judgments.json，此前的判定留在 previous 里；证据 build/migration/acceptance-runs/v11i-two-person/）。以下是此前的说明：Goal 33 统一验收的两人清单 2026-11-28 第 4 行通过（用户看飞行与落地：“很顺，落地后不动”；判定写进 g33acc-mp-zmelt 的 judgments.json，人看的是两人世界里另一场熔毁，证据 g33g2-two-person/acts.json 与 user-reports-g33.md）。以下是布置与参考值：两人清单第 4 行（migration/goal33g-two-person.md）：碎片平滑没有代码推得出的界限（两版都没有“平滑”的客户端代码或数值，原版 EntityMappings.java:134、NEO NtmEntityTypes.java:108，用的是原版的跟踪与插值），阈值定不出，所以由两个人在一次一次性专服世界里的一场熔毁上看；执行器一侧 g33g2-two-person 的 act zirnox-melt：堆芯 [40,-60,38]、24 根棒、熔毁后堆芯已毁，共 72 块碎片（BLANK 20、ELEMENT 10、SHRAPNEL 10、GRAPHITE 10、CONCRETE 20、EXCHANGER 2），--fly：飞行 120 刻，最大步长 0.965、回跳 7 次、飞行中碎片 72、服务端 72、客户端静止 71，只记录、没有基线；depth-watch 要人，不是两人清单的行（以上是 33G2 在世界副本上的试跑）；执行器记下的最大步长与回跳次数（g32acc-mp-zmelt：acc_a 2.617／1032、acc_b 3.916／150，A 的回跳约是 B 的 7 倍，看碎片的人先看 A 的客户端）只作参考，不判；两人清单在回环开发专服与开发客户端上跑，类路径是工作树（与被验的 JAR 同一份生产代码），不是发布 JAR"
 
 [[override]]
 id = "power-control.mp-switch-sound"
-note = "G-38：人听。单人一半由站 S10 power-control.station-switch-sound 承担；两人都听到的一半是两人清单第 1 行（migration/goal33g-two-person.md，先给执行器客户端静音）：执行器一侧 g33g2-two-person 在世界副本上试过（act switch：打中开关 (6,-60,2) 两次，reactor_start 音高 1.0、0.85；acts.json）；Goal 33 统一验收的两人清单 2026-11-28 第 1 行通过（两人都听到；判定写进 g32f-mpm-5 的 judgments.json，Goal 32 2026-11-19 的判定留在同一条的 previous 里；证据 g33g2-two-person/acts.json 与 user-reports-g33.md）；两人清单在回环开发专服与开发客户端上跑，类路径是工作树（与被验的 JAR 同一份生产代码），不是发布 JAR"
+note = "1.1 两人清单 2026-12-13 第 1 行通过（判定写进 g32f-mpm-5 的 judgments.json，Goal 33 的判定留在 previous 里；证据 build/migration/acceptance-runs/v11i-two-person/）。以下是此前的说明：G-38：人听。单人一半由站 S10 power-control.station-switch-sound 承担；两人都听到的一半是两人清单第 1 行（migration/goal33g-two-person.md，先给执行器客户端静音）：执行器一侧 g33g2-two-person 在世界副本上试过（act switch：打中开关 (6,-60,2) 两次，reactor_start 音高 1.0、0.85；acts.json）；Goal 33 统一验收的两人清单 2026-11-28 第 1 行通过（两人都听到；判定写进 g32f-mpm-5 的 judgments.json，Goal 32 2026-11-19 的判定留在同一条的 previous 里；证据 g33g2-two-person/acts.json 与 user-reports-g33.md）；两人清单在回环开发专服与开发客户端上跑，类路径是工作树（与被验的 JAR 同一份生产代码），不是发布 JAR"
 
 [[override]]
 id = "conveyors.mp-cram-explosion-sound"
-note = "G-38：人听。单人一半由站 S5 conveyors.station-cram-sound 承担；两人都听到的一半是两人清单第 2 行（migration/goal33g-two-person.md，先给执行器客户端静音）：执行器一侧 g33g2-two-person 在世界副本上试过（act cram-reset：环上 8 段皮带；acts.json）；Goal 33 统一验收的两人清单 2026-11-28 第 2 行通过（两人都听到；判定写进 g32f-mpm-5 的 judgments.json，Goal 32 2026-11-19 的判定留在同一条的 previous 里；证据 g33g2-two-person/acts.json 与 user-reports-g33.md）；两人清单在回环开发专服与开发客户端上跑，类路径是工作树（与被验的 JAR 同一份生产代码），不是发布 JAR"
+note = "1.1 两人清单 2026-12-13 第 2 行通过（判定写进 g32f-mpm-5 的 judgments.json，Goal 33 的判定留在 previous 里；证据 build/migration/acceptance-runs/v11i-two-person/）。以下是此前的说明：G-38：人听。单人一半由站 S5 conveyors.station-cram-sound 承担；两人都听到的一半是两人清单第 2 行（migration/goal33g-two-person.md，先给执行器客户端静音）：执行器一侧 g33g2-two-person 在世界副本上试过（act cram-reset：环上 8 段皮带；acts.json）；Goal 33 统一验收的两人清单 2026-11-28 第 2 行通过（两人都听到；判定写进 g32f-mpm-5 的 judgments.json，Goal 32 2026-11-19 的判定留在同一条的 previous 里；证据 g33g2-two-person/acts.json 与 user-reports-g33.md）；两人清单在回环开发专服与开发客户端上跑，类路径是工作树（与被验的 JAR 同一份生产代码），不是发布 JAR"
 
 [[override]]
 id = "crane-filter-upgrades.jei-highlight"
-note = "道改成用户站点的站 S6（用户 2026-11-26 定“JEI 拖放高亮并进 S6”，与 crane-filter-upgrades.station-tag-filter 同一站）：JEI 的拖放高亮画在 NEO 的 ghost handler 返回的目标区域上，脚本行 crane-filter-upgrades.extractor-jei、grabber-jei、jei-sorter 断言这些目标恰好是过滤槽（9、9、30 个），所以高亮范围由这三行覆盖；真正的鼠标拖动动画没有人看过（执行器直接经 ghost handler 放下），由用户在站 S6 拖一次看；用户 2026-11-28 走站点时看过，判定通过（写进 g33acc-filters 的 judgments.json，用户原话“没有任何问题”）"
+note = "道改成用户站点的站 S6（用户 2026-11-26 定“JEI 拖放高亮并进 S6”，与 crane-filter-upgrades.station-tag-filter 同一站）：JEI 的拖放高亮画在 NEO 的 ghost handler 返回的目标区域上，脚本行 crane-filter-upgrades.extractor-jei、grabber-jei、jei-sorter 断言这些目标恰好是过滤槽（9、9、30 个），所以高亮范围由这三行覆盖；真正的鼠标拖动动画没有人看过（执行器直接经 ghost handler 放下），由用户在站 S6 拖一次看；用户 2026-11-28 走站点时看过，判定通过（写进 g33acc-filters 的 judgments.json，用户原话“没有任何问题”）。1.1 的判定：2026-12-12 Claude（Opus 5.5）经 Computer Use 看（用户原话“可以，用 Opus 跑个试试看吧”；开发客户端，工作树代码，一次性世界 v11i-stations），分拣机拖动时 30 个过滤格亮、提取器 9 个亮，别处不亮，放下落进格子，判通过，写进 g33acc-filters/judgments.json（Goal 33 的用户判定留在同一条的 previous 里）；截图 build/migration/v11acc/cu/screens/s6-KEY-jei-drag-*.jpg"
 lane = "用户站点"
 group = "用户站点·站 S6（站点世界，单人）"
 
@@ -1619,7 +1619,7 @@ note = "四种机器的配方选择框共用 GenericRecipe.java:129,137,180，�
 [[override]]
 id = "rbmk-reactor.mp-overpressure-lag"
 group = "只在批次里跑（观察项；G-39，每次要用户单独同意临时改配置）"
-note = "用户 2026-11-26 同意过压试验（“过压试验：同意。补修时临时打开 dialEnableMeltdownOverpressure 跑一次，跑完恢复”），g33g2-overpressure 运行 156 s：config、setup、effect（拆掉 100 段管道，熔毁前它们所在的区块都没到完整状态）、errors（没有）、unloaded 通过，lag 由代理判通过（熔毁前均值 0.8 ms、P99 1.5 ms；熔毁刚过均值 1.1 ms、P99 29.4 ms，低于 50 ms 的预算；100 刻后均值 1.6 ms、P99 7.8 ms；刻步 58 ms 墙钟；没有 “Can't keep up”，没有 Exception 或 ERROR）。回环专服、一套反应堆，不是真实服务器。run/config/hbmsntm-common.toml 的 SHA-256 前（7d0aa424…459fe3）后（同）相同，dial 为 false。再跑仍要用户当时同意"
+note = "1.1 统一验收开场（用户 2026-12-10 同意）：v11acc-overpressure 整次 157 s、场景 116 s，config、setup、effect、unloaded、errors 通过，lag 由代理判通过（熔毁前均值 0.9 ms、P99 3.2 ms；熔毁刚过均值 1.2 ms、P99 30.7 ms；100 刻后均值 1.9 ms、P99 24.8 ms，都低于 50 ms；刻步 63 ms 墙钟；没有 “Can't keep up”，没有 Exception 或 ERROR）；run/config/hbmsntm-common.toml 的 SHA-256 前后相同（7d0aa424…59fe3），dial 为 false。此前：用户 2026-11-26 同意过压试验（“过压试验：同意。补修时临时打开 dialEnableMeltdownOverpressure 跑一次，跑完恢复”），g33g2-overpressure 运行 156 s：config、setup、effect（拆掉 100 段管道，熔毁前它们所在的区块都没到完整状态）、errors（没有）、unloaded 通过，lag 由代理判通过（熔毁前均值 0.8 ms、P99 1.5 ms；熔毁刚过均值 1.1 ms、P99 29.4 ms，低于 50 ms 的预算；100 刻后均值 1.6 ms、P99 7.8 ms；刻步 58 ms 墙钟；没有 “Can't keep up”，没有 Exception 或 ERROR）。回环专服、一套反应堆，不是真实服务器。run/config/hbmsntm-common.toml 的 SHA-256 前（7d0aa424…459fe3）后（同）相同，dial 为 false。再跑仍要用户当时同意"
 
 [[override]]
 id = "network-architecture.longrun-tick"
@@ -2058,3 +2058,779 @@ target = "Pu-238 块的发光值 5、别的 26 块放辐射方块不发光（与
 gametests = ["Goal32UGameTests.hazard_block_properties"]
 note = "原先是 hazard-system/display_effects 的看图行（g33acc-supp 待人看，g32acc-supp2 通过）；场景照旧拍 light-night.png，不再判这一行。规划会话定的例外：规则 2 要结果不显示在画面上，这一行的结果是画面上的光；测试读的是注册的发光值（Goal32UGameTests.java:639-641），客户端里光有没有亮起来，没有任何一次运行在看"
 
+
+# ============================== 1.1A–1.1H 主清单候选（A.md:217、B.md:226、C.md:331、D.md:399、E.md:388、F.md:322、G.md:355、H.md:311；1.1I 收） ==============================
+[[row]]
+id = "gametest.11a-heater-tags"
+source = "1.1A 候选 1"
+lane = "只留 GameTest（规则 2）"
+feature = "heaters"
+target = "四种加热器的标签行：燃烧室、电加热器、热交换加热器 [Heat Source]，燃油加热器另有 [Polluting]（显示一面见 heaters.tags-*）"
+gametests = ["V11AGameTests.heater_block_tags"]
+covers = ["heaters.tags-zh_cn", "heaters.tags-en_us"]
+
+[[row]]
+id = "gametest.11a-fluid-tank-tooltip"
+source = "1.1A 候选 2"
+lane = "只留 GameTest（规则 2）"
+feature = "oil-refining"
+target = "流体储罐的五行提示，排在存着的内容之前（显示一面见 oil-refining.tank-lines-*）"
+gametests = ["V11AGameTests.fluid_tank_tooltip"]
+covers = ["oil-refining.tank-lines-zh_cn", "oil-refining.tank-lines-en_us"]
+
+[[row]]
+id = "gametest.11a-network-control-desc"
+source = "1.1A 候选 3"
+lane = "只留 GameTest（规则 2）"
+feature = "network-flow-control"
+target = "网络分隔器与流量控制泵按住 Shift 的说明（显示一面见 network-flow-control.desc-*）"
+gametests = ["V11AGameTests.network_control_descriptions"]
+covers = ["network-flow-control.desc-zh_cn", "network-flow-control.desc-en_us"]
+
+[[row]]
+id = "gametest.11a-wolf-state"
+source = "1.1A 候选 4"
+lane = "只留 GameTest（规则 2）"
+feature = "bobbleheads-plushies"
+target = "WOLF 娃娃的序号与取值范围"
+gametests = ["Goal33CGameTests.bobble_plushie_state_ranges", "Goal33GMaterialsGameTests.bobblehead_plushie_placement"]
+covers = ["bobbleheads-plushies.wolf-screen"]
+
+[[row]]
+id = "gametest.11a-version"
+source = "1.1A 候选 8"
+lane = "只留 GameTest（规则 2）"
+feature = "mod-version"
+target = "版本 1.1.0 与登录消息"
+gametests = ["Goal33CGameTests.version_and_login_message"]
+
+[[row]]
+id = "gametest.11b-rangefinder"
+source = "1.1B 候选 1"
+lane = "只留 GameTest（规则 2）"
+feature = "rangefinder"
+target = "测距仪的视线穿过高草、花、火把"
+gametests = ["V11BGameTests.rangefinder_ignores_no_collision"]
+
+[[row]]
+id = "gametest.11b-fertilizer-event"
+source = "1.1B 候选 2"
+lane = "只留 GameTest（规则 2）"
+feature = "fertilizer"
+target = "化肥每格只发一次绿色粒子事件、不发骨粉声（客户端一面见 fertilizer.no-sound）"
+gametests = ["V11BGameTests.fertilizer_level_event"]
+covers = ["fertilizer.no-sound", "fertilizer.particles-look"]
+
+[[row]]
+id = "gametest.11b-molten-meteor"
+source = "1.1B 候选 3"
+lane = "只留 GameTest（规则 2）"
+feature = "hazard-system"
+target = "高温陨石不点着掉落物、经验球、箭，照旧点着生物"
+gametests = ["V11BGameTests.molten_meteor_spares_items"]
+
+[[row]]
+id = "gametest.11b-combination-heat"
+source = "1.1B 候选 4"
+lane = "只留 GameTest（规则 2）"
+feature = "basic-thermal-processing"
+target = "复式炼焦炉取热时热源扣全部"
+gametests = ["V11BGameTests.combination_furnace_pulls_heat"]
+
+[[row]]
+id = "gametest.11b-engines-pollute"
+source = "1.1B 候选 5"
+lane = "只留 GameTest（规则 2）"
+feature = "diesel-power"
+target = "柴油发电机与工业内燃机运转时放烟尘"
+gametests = ["V11BGameTests.engines_pollute"]
+
+[[row]]
+id = "gametest.11b-fallout-placement"
+source = "1.1B 候选 6"
+lane = "只留 GameTest（规则 2）"
+feature = "hazard-system"
+target = "辐射尘落在树叶上、不落在冰上"
+gametests = ["V11BGameTests.fallout_placement"]
+
+[[row]]
+id = "gametest.11b-tomb-gas"
+source = "1.1B 候选 7"
+lane = "只留 GameTest（规则 2）"
+feature = "hazard-system"
+target = "古墓气体只清植物与树叶"
+gametests = ["V11BGameTests.tomb_gas_clears_plants"]
+
+[[row]]
+id = "gametest.11b-bullet-beam"
+source = "1.1B 候选 9"
+lane = "只留 GameTest（规则 2）"
+feature = "sedna-bullet-configs"
+target = "BulletBeamBase 一刻不递归"
+gametests = ["V11BGameTests.bullet_beam_ticks"]
+
+[[row]]
+id = "gametest.11b-blast-furnace-ports"
+source = "1.1B 候选 10"
+lane = "只留 GameTest（规则 2）"
+feature = "blast-furnace"
+target = "高炉上方三个接口进热风、出烟道气"
+gametests = ["V11BGameTests.blast_furnace_upper_ports"]
+
+[[row]]
+id = "gametest.11b-radar-small-redstone"
+source = "1.1B 候选 11"
+lane = "只留 GameTest（规则 2）"
+feature = "radar"
+target = "小型雷达六面输出红石"
+gametests = ["V11BGameTests.radar_small_redstone"]
+
+[[row]]
+id = "gametest.11b-oil-deposit-sinks"
+source = "1.1B 候选 12"
+lane = "只留 GameTest（规则 2）"
+feature = "oil-extraction"
+target = "油矿与下方的枯竭油矿互换"
+gametests = ["V11BGameTests.oil_deposit_sinks"]
+
+[[row]]
+id = "gametest.11b-missile-debris"
+source = "1.1B 第六节；1.1H 改过"
+lane = "只留 GameTest（规则 2）"
+feature = "missile-debris"
+target = "各级导弹被击落的残骸照原版，每个掉落实体各一份（小型 EMP 导弹一行连稀有残骸一起断言，1.1H 改）；整条线见 missile-debris.*"
+gametests = ["V11BGameTests.missile_debris_tables", "V11BGameTests.missile_debris_drops_copies"]
+covers = ["missile-debris.debris-tables"]
+
+[[row]]
+id = "gametest.11b-gas-coverage"
+source = "1.1B GameTest（UV-04）"
+lane = "只留 GameTest（规则 2）"
+feature = "hazard-system"
+target = "浓氡的上行与消散、可燃气与墙上火把"
+gametests = ["V11BCoverageGameTests.gas_radon_dense_up_share", "V11BCoverageGameTests.gas_radon_dense_vanish", "V11BCoverageGameTests.gas_radon_dense_vanish_rate", "V11BCoverageGameTests.gas_flammable_wall_torch"]
+
+[[row]]
+id = "gametest.11b-battery-coverage"
+source = "1.1B GameTest（UV-14）"
+lane = "只留 GameTest（规则 2）"
+feature = "battery-storage"
+target = "电池的模式、红石、优先级"
+gametests = ["V11BCoverageGameTests.battery_modes", "V11BCoverageGameTests.battery_redstone_mode", "V11BCoverageGameTests.battery_priority", "V11BCoverageGameTests.battery_mode_rules"]
+
+[[row]]
+id = "gametest.11b-landmine-coverage"
+source = "1.1B GameTest（UV-15）"
+lane = "只留 GameTest（规则 2）"
+feature = "landmines"
+target = "地雷的感应与五种引爆"
+gametests = ["V11BCoverageGameTests.landmine_ranges_and_blockers", "V11BCoverageGameTests.landmine_non_blockers_and_roof", "V11BCoverageGameTests.landmine_waiting_for_player", "V11BCoverageGameTests.landmine_detonation_ap_he_shrap", "V11BCoverageGameTests.landmine_detonation_fat", "V11BCoverageGameTests.landmine_detonation_naval"]
+
+[[row]]
+id = "gametest.11b-crashed-bomb-coverage"
+source = "1.1B GameTest（UV-16）"
+lane = "只留 GameTest（规则 2）"
+feature = "crashed-bomb"
+target = "哑弹的四种引爆"
+gametests = ["V11BCoverageGameTests.crashed_bomb_entities", "V11BCoverageGameTests.crashed_bomb_conventional"]
+
+[[row]]
+id = "gametest.11c-assembler-rows"
+source = "1.1C 候选 1–3；1.1D、1.1E、1.1F 改过"
+lane = "只留 GameTest（规则 2）"
+feature = "recipe-completion"
+target = "装配机新行在表里、字段照原版（1.1C 22 行、1.1D 14 行含 1.1C 的六行、1.1E ass.electrolyzer、1.1F ass.ivymike 与 ass.mikedeut）；ass.boytarget 要 18 个铀-235 粒；武器钢板在 alt.plates 池与 autoswitch.plates 组排第 13"
+gametests = ["RecipeCompletionGameTests.assembler_rows", "RecipeCompletionGameTests.blueprint_pools"]
+covers = ["recipe-completion.jei-v11c-rows", "nuclear-bombs.parts"]
+
+[[row]]
+id = "gametest.11c-nukes-ready"
+source = "1.1C 候选 4"
+lane = "只留 GameTest（规则 2）"
+feature = "nuclear-bombs"
+target = "五种核弹由部件装满到可以引爆（整条线见 nuclear-bombs.*）"
+gametests = ["V11CGameTests.nuke_gadget_ready", "V11CGameTests.nuke_little_boy_ready", "V11CGameTests.nuke_fat_man_ready", "V11CGameTests.nuke_fleija_ready", "V11CGameTests.nuke_n2_ready"]
+covers = ["nuclear-bombs.fill", "nuclear-bombs.detonate"]
+
+[[row]]
+id = "gametest.11c-trinitite-ore"
+source = "1.1C 候选 5"
+lane = "只留 GameTest（规则 2）"
+feature = "hazard-system"
+target = "核融玻璃矿石掉玻璃石，时运不加量，精准采集掉自己"
+gametests = ["V11CGameTests.trinitite_ore_drops"]
+
+[[row]]
+id = "gametest.11c-glass-trinitite"
+source = "1.1C 候选 6"
+lane = "只留 GameTest（规则 2）"
+feature = "hazard-system"
+target = "核融玻璃只有精准采集掉自己，算作玻璃，属性照原版（样子见 hazard-system.trinitite-glass-look）"
+gametests = ["V11CGameTests.glass_trinitite_drops", "V11CGameTests.glass_trinitite_tag", "V11CGameTests.glass_trinitite_block"]
+covers = ["hazard-system.trinitite-names-models"]
+
+[[row]]
+id = "gametest.11c-shredder-rows"
+source = "1.1C 候选 7"
+lane = "只留 GameTest（规则 2）"
+feature = "shredder"
+target = "粉碎机：附魔书、蛛眼、毒马铃薯、原木与木板"
+gametests = ["V11CGameTests.shredder_rows"]
+
+[[row]]
+id = "gametest.11c-sa326-acidizer"
+source = "1.1C 候选 8"
+lane = "只留 GameTest（规则 2）"
+feature = "crystallization"
+target = "三种 Sa326 矿酸化成晶体"
+gametests = ["V11CGameTests.schrabidium_acidizer"]
+
+[[row]]
+id = "gametest.11c-rotary-weapon-steel"
+source = "1.1C 候选 9"
+lane = "只留 GameTest（规则 2）"
+feature = "rotary-furnace"
+target = "回转炉出武器钢锭"
+gametests = ["V11CGameTests.rotary_weapon_steel"]
+
+[[row]]
+id = "gametest.11c-crafting"
+source = "1.1C 候选 10；1.1D 改过"
+lane = "只留 GameTest（规则 2）"
+feature = "recipe-completion"
+target = "合成 12 行、超导电池 6 行、熔炼 2 行（det_nuke 与 battery_sc_po210 由 1.1D 加回，做得出）"
+gametests = ["V11CGameTests.crafting_recipes", "V11CGameTests.battery_sc_recipes", "V11CGameTests.trinitite_smelting", "V11DGameTests.v11d_crafting"]
+
+[[row]]
+id = "gametest.11c-trinitite-hazard"
+source = "1.1C 候选 11"
+lane = "只留 GameTest（规则 2）"
+feature = "hazard-system"
+target = "玻璃石带 0.1 辐射"
+gametests = ["V11CGameTests.trinitite_hazard"]
+
+[[row]]
+id = "gametest.11d-cyclotron-table"
+source = "1.1D 候选 1"
+lane = "只留 GameTest（规则 2）"
+feature = "cyclotron"
+target = "配方表 38 行逐行、4 行不在、每行输入对上已注册物品（另有行差脚本 v1.1d-row-diff.py）"
+gametests = ["V11DGameTests.cyclotron_recipe_table"]
+covers = ["cyclotron.jei-uses"]
+
+[[row]]
+id = "gametest.11d-cyclotron-files"
+source = "1.1D 候选 2"
+lane = "只留 GameTest（规则 2）"
+feature = "cyclotron"
+target = "模板写出读回相同、坏行（含负反物质）跳过"
+gametests = ["V11DGameTests.cyclotron_recipe_files"]
+
+[[row]]
+id = "gametest.11d-cyclotron-round"
+source = "1.1D 候选 3"
+lane = "只留 GameTest（规则 2）"
+feature = "cyclotron"
+target = "一轮处理：690 刻、每刻电与水、三条槽道的产物与反物质"
+gametests = ["CyclotronGameTests.cyclotron_round"]
+covers = ["cyclotron.mp-cyclotron-per-tick", "cyclotron.mp-cyclotron-round"]
+
+[[row]]
+id = "gametest.11d-cyclotron-gates"
+source = "1.1D 候选 4–7"
+lane = "只留 GameTest（规则 2）"
+feature = "cyclotron"
+target = "门槛（缺电、缺水、废蒸汽满、产物槽满或不同都停机清零）、升级公式 20 种组合、反物质罐满截断、产物叠放（含 META=0）"
+gametests = ["CyclotronGameTests.cyclotron_gates", "CyclotronGameTests.cyclotron_upgrades", "CyclotronGameTests.cyclotron_antimatter", "CyclotronGameTests.cyclotron_product_stack"]
+
+[[row]]
+id = "gametest.11d-cyclotron-persistence"
+source = "1.1D 候选 8"
+lane = "只留 GameTest（规则 2）"
+feature = "cyclotron"
+target = "存盘往返与存盘标记"
+gametests = ["CyclotronGameTests.cyclotron_persistence", "CyclotronGameTests.cyclotron_dirty_flag"]
+
+[[row]]
+id = "gametest.11d-cyclotron-structure"
+source = "1.1D 候选 9–11"
+lane = "只留 GameTest（规则 2）"
+feature = "cyclotron"
+target = "多方块四个朝向、拆任一块整台消失只掉 1 台；12 个接口的位置与收发、真实电缆与管道；接口块槽道、只从 6–8 取出"
+gametests = ["CyclotronGameTests.cyclotron_structure", "CyclotronGameTests.cyclotron_proxies", "CyclotronGameTests.cyclotron_port_nets_a", "CyclotronGameTests.cyclotron_port_nets_b", "CyclotronGameTests.cyclotron_automation"]
+covers = ["cyclotron.mp-cyclotron-place"]
+
+[[row]]
+id = "gametest.11d-cyclotron-menu"
+source = "1.1D 候选 12"
+lane = "只留 GameTest（规则 2）"
+feature = "cyclotron"
+target = "槽位规则、shift 点击边界、12 格"
+gametests = ["CyclotronMenuGameTests.cyclotron_menu_slots", "CyclotronMenuGameTests.cyclotron_menu_shift", "CyclotronMenuGameTests.cyclotron_menu_range"]
+covers = ["cyclotron.mp-cyclotron-shift-click"]
+
+[[row]]
+id = "gametest.11d-assembler-run"
+source = "1.1D 候选 14"
+lane = "只留 GameTest（规则 2）"
+feature = "cyclotron"
+target = "装配机里跑得出粒子盒与小玩意"
+gametests = ["V11DGameTests.v11d_assembler_run"]
+
+[[row]]
+id = "gametest.11d-neodymium"
+source = "1.1D 候选 16"
+lane = "只留 GameTest（规则 2）"
+feature = "foundry-casting"
+target = "炸开深层钕矿掉碎片、碎片铸成钕密线"
+gametests = ["V11DGameTests.neodymium_ore_blast_drops", "V11DGameTests.neodymium_ore_blast_drop_decay_rule", "V11DGameTests.neodymium_ore_blast_dynamite", "V11DGameTests.neodymium_ore_blast_det_miner", "V11DGameTests.neodymium_fragment_table", "V11DGameTests.neodymium_fragment_casting"]
+
+[[row]]
+id = "gametest.11-block-properties"
+source = "1.1D 候选 17、1.1E、1.1F、1.1G、1.1H 改过"
+lane = "只留 GameTest（规则 2）"
+feature = "material-system"
+target = "方块强度与工具：回旋加速器 5／6、电解机 10／12、两台氘机器、斯特林三种、12 种新方块与 EMP 炸弹"
+gametests = ["Goal32TBlockPropertiesGameTests.block_property_table"]
+
+[[row]]
+id = "gametest.11e-electrolyser-structure"
+source = "1.1E 候选 1–4"
+lane = "只留 GameTest（规则 2）"
+feature = "electrolysis"
+target = "四个朝向的放置与拆除；16 个代理是 EXTRA、连接位置与端口朝向；后、右、左、前接口送电送水进核心；NONE 输出罐不向网络供给"
+gametests = ["ElectrolyserGameTests.electrolyser_structure", "ElectrolyserGameTests.electrolyser_proxies", "ElectrolyserGameTests.electrolyser_port_back", "ElectrolyserGameTests.electrolyser_port_right", "ElectrolyserGameTests.electrolyser_port_left", "ElectrolyserGameTests.electrolyser_port_front", "ElectrolyserGameTests.electrolyser_none_tank"]
+covers = ["electrolysis.mp-electrolysis-place"]
+
+[[row]]
+id = "gametest.11e-electrolyser-process"
+source = "1.1E 候选 5–8"
+lane = "只留 GameTest（规则 2）"
+feature = "electrolysis"
+target = "流体表 8 行与时长与规则；晶体表抽行、罐 3 扣 100 mB、600 刻、停机门槛；升级三个公式；浇注方向与每刻量、新重载报落点"
+gametests = ["ElectrolyserGameTests.electrolyser_fluid_rows", "ElectrolyserGameTests.electrolyser_fluid_rules", "ElectrolyserGameTests.electrolyser_metal_rows", "ElectrolyserGameTests.electrolyser_upgrades", "ElectrolyserGameTests.electrolyser_pouring", "ElectrolyserGameTests.electrolyser_crucible_impact"]
+covers = ["electrolysis.mp-electrolysis-fluid-round", "electrolysis.mp-electrolysis-metal-round", "electrolysis.mp-electrolysis-pour"]
+
+[[row]]
+id = "gametest.11e-electrolyser-persistence"
+source = "1.1E 候选 9"
+lane = "只留 GameTest（规则 2）"
+feature = "electrolysis"
+target = "存盘往返（含两堆与 lastSelectedGUI）与同步字节序"
+gametests = ["ElectrolyserGameTests.electrolyser_persistence"]
+
+[[row]]
+id = "gametest.11e-electrolyser-menu"
+source = "1.1E 候选 10–13"
+lane = "只留 GameTest（规则 2）"
+feature = "electrolysis"
+target = "自动化每面只见 11–20、只有 14 收晶体表物品；界面槽不设限；两页的 shift 点击；右键打开上次那页、sgm/sgf 切换并存下、12 格"
+gametests = ["ElectrolyserMenuGameTests.electrolyser_automation", "ElectrolyserMenuGameTests.electrolyser_menu_slots", "ElectrolyserMenuGameTests.electrolyser_menu_shift", "ElectrolyserMenuGameTests.electrolyser_menu_open"]
+covers = ["electrolysis.mp-electrolysis-shift-click-crystal", "electrolysis.mp-electrolysis-page-switch"]
+
+[[row]]
+id = "gametest.11e-electrolyser-tables"
+source = "1.1E 候选 14"
+lane = "只留 GameTest（规则 2）"
+feature = "electrolysis"
+target = "默认表 8 行与 18 行；模板写出读回相同、坏行跳过"
+gametests = ["ElectrolyserMenuGameTests.electrolyser_recipe_tables", "ElectrolyserMenuGameTests.electrolyser_recipe_files"]
+covers = ["electrolysis.jei-uses"]
+
+[[row]]
+id = "gametest.11f-deuterium-process"
+source = "1.1F 候选 1–3"
+lane = "只留 GameTest（规则 2）"
+feature = "deuterium-extraction"
+target = "提取器每刻 100 mB 水出 2 mB 重水、扣 500 HE 与三个门槛；氘萃取塔每刻 5,000 mB 出 100 mB、扣 5,000 HE；只剩 1 mB 时只转 1 mB"
+gametests = ["DeuteriumGameTests.extractor_process", "DeuteriumGameTests.tower_process", "DeuteriumGameTests.extractor_partial_space"]
+covers = ["deuterium-extraction.mp-extractor-per-tick", "deuterium-extraction.mp-tower-per-tick"]
+
+[[row]]
+id = "gametest.11f-deuterium-persistence"
+source = "1.1F 候选 4–5"
+lane = "只留 GameTest（规则 2）"
+feature = "deuterium-extraction"
+target = "存盘往返与标记待存"
+gametests = ["DeuteriumGameTests.save_round_trip", "DeuteriumGameTests.dirty_flag", "Goal32DGameTests.block_entity_round_trip"]
+
+[[row]]
+id = "gametest.11f-deuterium-ports"
+source = "1.1F 候选 6–7"
+lane = "只留 GameTest（规则 2）"
+feature = "deuterium-extraction"
+target = "提取器六个面、氘萃取塔 8 个连接点的真实管网；四个朝向的占地、代理与连接点"
+gametests = ["DeuteriumGameTests.extractor_ports", "DeuteriumGameTests.tower_port_nets", "DeuteriumGameTests.tower_shape_and_ports"]
+covers = ["deuterium-extraction.mp-tower-place"]
+
+[[row]]
+id = "gametest.11f-deuterium-recipes"
+source = "1.1F 候选 9–11"
+lane = "只留 GameTest（规则 2）"
+feature = "deuterium-extraction"
+target = "两行铁砧配方（用酸性气体容器实际做出氘萃取塔）；ass.ivymike、ass.mikedeut 与原版一致；8 个空单元加氘罐合成 8 个氘单元、留钢罐"
+gametests = ["DeuteriumGameTests.anvil_rows", "DeuteriumGameTests.assembly_rows", "DeuteriumGameTests.cell_deuterium_craft"]
+covers = ["deuterium-extraction.mp-jei-anvil-look", "deuterium-extraction.mp-cell-recipe"]
+
+[[row]]
+id = "gametest.11f-deuterium-line"
+source = "1.1F 候选 12"
+lane = "只留 GameTest（规则 2）"
+feature = "deuterium-extraction"
+target = "水 → 重水 → 氘 → 氘罐 → 氘单元整条线"
+gametests = ["DeuteriumGameTests.water_to_deuterium_line"]
+covers = ["deuterium-extraction.mp-line-electrolysis", "deuterium-extraction.mp-line-assembler"]
+
+[[row]]
+id = "gametest.11g-deadman"
+source = "1.1G 候选 1"
+lane = "只留 GameTest（规则 2）"
+feature = "dangerous-drops"
+target = "死人开关：设了位置的炸一次、格子清空；不是炸弹照样清空；没设位置的留着；副手同样生效（真实玩家一面见 dangerous-drops.deadman-*）"
+gametests = ["V11GGameTests.deadman_bomb", "V11GGameTests.deadman_not_bomb_and_unset", "V11GGameTests.deadman_offhand"]
+covers = ["dangerous-drops.deadman-death"]
+
+[[row]]
+id = "gametest.11g-radar-large-range"
+source = "1.1G 候选 2"
+lane = "只留 GameTest（规则 2）"
+feature = "radar"
+target = "大雷达范围键：默认 3000，改键后跟着变，小雷达仍 1000（专服一面见 radar.mp-large-range-*）"
+gametests = ["V11GGameTests.radar_large_range"]
+covers = ["radar.mp-large-range-readout"]
+
+[[row]]
+id = "gametest.11g-tool-ability-products"
+source = "1.1G 候选 3"
+lane = "只留 GameTest（规则 2）"
+feature = "tool-abilities"
+target = "三种能力的产物、数量、磨损与区域挖掘掉在 refPos"
+gametests = ["V11GGameTests.tool_ability_products", "V11GGameTests.tool_ability_wear", "V11GGameTests.tool_ability_area_refpos"]
+
+[[row]]
+id = "gametest.11g-tool-switches"
+source = "1.1G 候选 4"
+lane = "只留 GameTest（规则 2）"
+feature = "tool-abilities"
+target = "六个能力开关；关掉的旧预设读回 NONE（客户端一面见 tool-abilities.config-off-*）"
+gametests = ["V11GGameTests.tool_harvest_switches", "V11GGameTests.tool_area_switches"]
+covers = ["tool-abilities.config-off-tooltips"]
+
+[[row]]
+id = "gametest.11g-hemp"
+source = "1.1G 候选 6–7"
+lane = "只留 GameTest（规则 2）"
+feature = "hemp-plant"
+target = "1.0.0 的大麻读进来不坏；生长、骨粉、死土、挖掘掉落、放置；植物标签；野生生成的三件套与一次放置（生成的世界一面见 hemp-plant.worldgen-found）"
+gametests = ["V11GPlantGameTests.hemp_100_state", "V11GPlantGameTests.hemp_growth", "V11GPlantGameTests.hemp_bonemeal", "V11GPlantGameTests.tall_dead_soil", "V11GPlantGameTests.tall_mining", "V11GPlantGameTests.tall_item_placement", "V11GPlantGameTests.plants_tag", "V11GPlantGameTests.hemp_worldgen_entries", "V11GPlantGameTests.hemp_patch"]
+covers = ["hemp-plant.worldgen-found"]
+
+[[row]]
+id = "gametest.11g-dead-plant"
+source = "1.1G 候选 9"
+lane = "只留 GameTest（规则 2）"
+feature = "dead-plant"
+target = "枯死植物方块；油斑、压裂塔、两种油泡里的放置（生成的世界一面见 dead-plant.worldgen-found）"
+gametests = ["V11GPlantGameTests.dead_plant_block", "V11GPlantGameTests.oil_spot_plants", "V11GPlantGameTests.oil_spot_dead_plants", "V11GPlantGameTests.oil_bubble_dead_plants", "V11GPlantGameTests.sand_bubble_dead_plants"]
+covers = ["dead-plant.worldgen-found"]
+
+[[row]]
+id = "gametest.11g-stirling"
+source = "1.1G 候选 10"
+lane = "只留 GameTest（规则 2）"
+feature = "stirling-power"
+target = "斯特林三种变体、钢制超速、创造、装齿轮；钢制五行与齿轮配方；旧齿轮与新普通齿轮堆叠（飞出的齿轮在场景里由命令生成，见 stirling-power.stray-cog-look）"
+gametests = ["V11GGameTests.stirling_block_entities", "V11GGameTests.stirling_steel_overspeed", "V11GGameTests.stirling_creative", "V11GGameTests.stirling_gear_install", "V11GGameTests.stirling_steel_rows"]
+covers = ["stirling-power.gear-names-jei"]
+
+[[row]]
+id = "gametest.11g-settings-tool"
+source = "1.1G 候选 12"
+lane = "只留 GameTest（规则 2）"
+feature = "settings-tool"
+target = "设置工具：坩埚、铸造方块、铸造口、电解机（显示一面见 settings-tool.foundry-*）"
+gametests = ["V11GGameTests.settings_tool_foundry", "V11GGameTests.settings_tool_electrolyser"]
+covers = ["settings-tool.foundry-copy-chat", "settings-tool.foundry-display"]
+
+[[row]]
+id = "gametest.11g-ability-harvest"
+source = "1.1G 候选 14"
+lane = "只留 GameTest（规则 2）"
+feature = "tool-abilities"
+target = "能力工具挖桶、箱子、普通方块与多方块；事件、门槛与核心移除；爆炸与方块处理器（原常绿套件，29 项）"
+gametests = ["V11GAbilityHarvestGameTests.area_crates", "V11GAbilityHarvestGameTests.area_mixed", "V11GAbilityHarvestGameTests.area_multiblocks_centrifuge", "V11GAbilityHarvestGameTests.area_multiblocks_press", "V11GAbilityHarvestGameTests.area_multiblocks_refinery", "V11GAbilityHarvestGameTests.break_events", "V11GAbilityHarvestGameTests.core_removal", "V11GAbilityHarvestGameTests.coreless_dummies", "V11GAbilityHarvestGameTests.coreless_groups", "V11GAbilityHarvestGameTests.destroy_block_paths", "V11GAbilityHarvestGameTests.direct_multiblocks", "V11GAbilityHarvestGameTests.empty_hand_extras", "V11GAbilityHarvestGameTests.explosion_ability", "V11GAbilityHarvestGameTests.explosion_merge", "V11GAbilityHarvestGameTests.explosions", "V11GAbilityHarvestGameTests.extra_effectiveness", "V11GAbilityHarvestGameTests.gate_around_machine", "V11GAbilityHarvestGameTests.instabuild_survival", "V11GAbilityHarvestGameTests.is_mined_structure", "V11GAbilityHarvestGameTests.ordinary_blocks", "V11GAbilityHarvestGameTests.processor_mixed", "V11GAbilityHarvestGameTests.processor_multiblocks", "V11GAbilityHarvestGameTests.same_structure_cancel", "V11GAbilityHarvestGameTests.single_barrels", "V11GAbilityHarvestGameTests.single_crates", "V11GAbilityHarvestGameTests.vanilla_explosions", "V11GAbilityHarvestGameTests.vein_barrels", "V11GAbilityHarvestGameTests.vein_crates", "V11GAbilityHarvestGameTests.vein_silk_non_effective"]
+
+[[row]]
+id = "gametest.11h-emp"
+source = "1.1H 候选 1"
+lane = "只留 GameTest（规则 2）"
+feature = "emp"
+target = "红石触发（下一刻）、放下不炸、雷管触发、冲击半径、1/5 废料、连带拆除（直接与红石触发两种）、不加载区块、环实体寿命与存读、电气废料下落与掉落（整条线见 emp.*）"
+gametests = ["V11HEmpGameTests.emp_redstone_trigger", "V11HEmpGameTests.emp_placed_powered_waits", "V11HEmpGameTests.emp_detonator_explode", "V11HEmpGameTests.emp_radius_edge", "V11HEmpGameTests.emp_scrap_ratio", "V11HEmpGameTests.emp_multiblock_chain", "V11HEmpGameTests.emp_redstone_multiblocks", "V11HEmpGameTests.emp_unloaded_chunk", "V11HEmpGameTests.emp_ring_lifetime", "V11HEmpGameTests.emp_ring_save_load", "V11HEmpGameTests.electrical_scrap_block"]
+covers = ["emp.trigger", "emp.radius", "emp.powered-spot"]
+
+[[row]]
+id = "gametest.11h-missile-emp"
+source = "1.1H 候选 2"
+lane = "只留 GameTest（规则 2）"
+feature = "emp"
+target = "小型 EMP 导弹的撞击与残骸（残骸表见 gametest.11b-missile-debris）"
+gametests = ["V11HEmpGameTests.missile_emp_impact"]
+covers = ["missile-debris.debris-tables"]
+
+[[row]]
+id = "gametest.11h-block-recipes"
+source = "1.1H 候选 3"
+lane = "只留 GameTest（规则 2）"
+feature = "beacon-base-blocks"
+target = "EMP 炸弹、小型 EMP 导弹与 22 行储存块配方，材料表与粉碎机的新行，铸造表只列可熔材料（JEI 一面见 material-system.jei-new-blocks、shredder.jei-new-blocks）"
+gametests = ["V11HEmpGameTests.emp_crafting", "V11HBlockGameTests.storage_block_recipes", "V11HBlockGameTests.material_rows", "V11HBlockGameTests.crucible_and_mold", "V11HBlockGameTests.shredder_rows", "MaterialSystemGameTests.lookup"]
+covers = ["beacon-base-blocks.craft-cycle", "material-system.jei-new-blocks", "shredder.jei-new-blocks"]
+
+[[row]]
+id = "gametest.11h-beacon-tag"
+source = "1.1H 候选 4"
+lane = "只留 GameTest（规则 2）"
+feature = "beacon-base-blocks"
+target = "信标标签 65 种"
+gametests = ["Goal33DGameTests.beacon_base_blocks", "V11HBlockGameTests.beacon_base_membership"]
+covers = ["materials.beacon-base-blocks-beacon"]
+
+[[row]]
+id = "gametest.11h-block-behaviour"
+source = "1.1H 候选 5"
+lane = "只留 GameTest（规则 2）"
+feature = "beacon-base-blocks"
+target = "新方块上的信标层数、强度与工具、物品标签、危害、红磷块下落"
+gametests = ["V11HBlockGameTests.beacon_levels", "V11HBlockGameTests.storage_block_item_tags", "V11HBlockGameTests.block_hazards", "V11HBlockGameTests.red_phosphorus_falls", "HazardGameTests.hazard_none_for_ores_and_unlisted"]
+covers = ["beacon-base-blocks.beacon-level"]
+
+# The post-acceptance fix (2026-12-11, 1.1/ACCEPTANCE-SUPPLEMENT.md 补修记录 L1, L2, L5): V11FixGameTests, lane by README 实机验收的准入与分道
+# rule 2 in the closing package v1.1.0-close (no client side of their own: the tanks and the fuel bar are drawn by the existing
+# blast furnace screen, which the stage-2 rows read; each test drives the block entity through updateEntity, its public tick entry).
+[[row]]
+id = "gametest.11fix-blast-furnace-hot-air"
+source = "1.1 补充清单 L1（统一验收之后的补修）；收口包 v1.1.0-close 定道"
+lane = "只留 GameTest（规则 2）"
+feature = "blast-furnace"
+target = "热风罐每刻乘 0.95 取整，加工与否都算；速度按加工前的罐量（原版 TileEntityMachineBlastFurnace.java:111,140）"
+gametests = ["V11FixGameTests.blast_furnace_hot_air"]
+
+[[row]]
+id = "gametest.11fix-electrolyser-dirty-flag"
+source = "1.1 补充清单 L2（统一验收之后的补修）；收口包 v1.1.0-close 定道"
+lane = "只留 GameTest（规则 2）"
+feature = "electrolysis"
+target = "setPower 改值、电池充电与加工中的一刻各自把区块标成未保存，setPower 不改值与空转不标（照回旋加速器的写法）"
+gametests = ["V11FixGameTests.electrolyser_dirty_flag"]
+
+[[row]]
+id = "gametest.11fix-blast-furnace-flue-gas"
+source = "1.1 补充清单 L5（统一验收之后的补修，用户 2026-12-11 定改服务端四处）；收口包 v1.1.0-close 定道"
+lane = "只留 GameTest（规则 2）"
+feature = "blast-furnace"
+target = "一轮做完时烟道气 8 × 时长 ÷ 速度，超出 1,000 mB 的部分泄放并往核心所在区块加烟尘（原版 TileEntityMachineBlastFurnace.java:51,122-127）"
+gametests = ["V11FixGameTests.blast_furnace_flue_gas"]
+
+[[row]]
+id = "gametest.11fix-blast-furnace-fuel-cap"
+source = "1.1 补充清单 L5；收口包 v1.1.0-close 定道"
+lane = "只留 GameTest（规则 2）"
+feature = "blast-furnace"
+target = "燃料上限 38,400，差一份燃料以内不再吃（原版 :47-49）；燃料条的客户端一面由阶段 2 的 blast-furnace.fuel 行读（v11fix-s2）"
+gametests = ["V11FixGameTests.blast_furnace_fuel_cap"]
+covers = ["blast-furnace.fuel"]
+
+[[row]]
+id = "gametest.11fix-blast-furnace-provider-speed"
+source = "1.1 补充清单 L5；收口包 v1.1.0-close 定道"
+lane = "只留 GameTest（规则 2）"
+feature = "blast-furnace"
+target = "烟道气每刻最多送出 max(罐量 × 50 ÷ 1,000, 8) mB（原版 :330）"
+gametests = ["V11FixGameTests.blast_furnace_provider_speed"]
+
+[[row]]
+id = "old-world.v1.0.0"
+source = "1.1A 候选 7；1.1I 第五节（带玩家再开一次）"
+lane = "脚本（专服）"
+target = "v1.0.0 夹具 migration/fixtures/v1.0.0-oldworld.zip（SHA-256 f6e18245…71680）在 1.1I 最终链之后的构建上打开（`oldworld.py open --fixture migration/fixtures/v1.0.0-oldworld.zip --player g33close_p`，口径 migration/goal32g-oldworld-criteria.md），夹具自己的玩家进服；比对与 1.1 升级须知（release-notes-candidates 一）逐项对上"
+result = "10 条通过、G1 信息、L1 代理看过可接受：B1 通过（1,572,864 格，0 处）、E1 通过（68 个方块实体）、N1 通过（4 个实体）、R1 通过（4755.5→4422.6，窗口 1.4 s）、P1 通过（joined_uuid 0e2b3def-5088-3b84-a9ad-b8a35afd1187，附件与物品栏两部分都无差异）、S1 通过（hbmpollution.dat、satellites.dat 相同；neoforge_data_attachments.dat 两边都空）、F1–F4 通过、G1 信息（not_kept 0）；L1：14 行告警都是开发环境与原版的（终端、传送参数歧义、资源包地址、离线模式、局域网广播），与本模组有关的只有 NeoForge 对换了版本的存档的通用提示“hbmsntm (version 1.0.0 -> 1.1.0)”，已写进升级须知；没有异常栈、没有损失行。夹具里没有大麻、核融玻璃矿石、存着 ass.boytarget 的装配机、设置工具、大型雷达、飞行中的 EMP 导弹与改过的配置，这几条须知夹具没有证明（build/migration/accept/oldworld/open-v1.0.0-oldworld.json）"
+verdict = "pass"
+group = "只在批次里跑（G-25）"
+filled_by = "1.1I"
+
+[[row]]
+id = "old-world.v1.1.0"
+source = "1.1 收口包 v1.1.0-close（CLOSE.md“夹具”）"
+lane = "脚本（专服）"
+target = "v1.1.0 夹具 migration/fixtures/v1.1.0-oldworld.zip（SHA-256 82cbed60…505c3；本包的构建 oldworld.py generate --tag v1.1.0 --mode current --player v110close_p 搭出，18 件、112 格：v1.0.0 那 14 件之外加回旋加速器、带两堆熔融金属的电解机、氘提取器、氘萃取塔各一台，都带非默认的存盘状态）用同一构建打开（oldworld.py open --fixture migration/fixtures/v1.1.0-oldworld.zip --player v110close_p，口径 migration/goal32g-oldworld-criteria.md），夹具自己的玩家进服"
+result = "10 条通过、G1 信息、L1 代理看过可接受：B1 通过（1,572,864 格，0 处）、E1 通过（72 个方块实体，含四台新机器）、N1 通过（4 个实体）、R1 通过（5494.3→5111.3，窗口 1.4 s）、P1 通过（joined_uuid a94f6a89-eeba-3f47-866c-4ce9d31fbda5，附件与物品栏都无差异）、S1 通过（污染、卫星等存档数据两边相同）、F1–F4 通过、G1 信息（not_kept 0：搭夹具的构建把四台新机器注入的字段全部存下，包括电解机只在有熔融堆时才写的四个键）；L1：13 行告警都是开发环境与原版的（终端、传送参数歧义、资源包地址、离线模式、局域网广播），没有本模组的行，没有异常栈、没有损失行（build/migration/v1.1.0-close/fixture-open/open-v1.1.0-oldworld.json）。是同一版本搭、同一版本开：证明的是 1.1.0 自己存下的这些数据读得回，不是以后版本的兼容"
+verdict = "pass"
+group = "只在批次里跑（收口包 v1.1.0-close 的夹具）"
+filled_by = "v1.1.0-close"
+
+[[row]]
+id = "conveyors.tg09-sample-reset"
+source = "1.1I 第四节 TG-09（G-09、G-29③）"
+lane = "脚本（单人）"
+feature = "conveyors"
+target = "样例站三站（stations_sample）真搭一次，读 reload_ok 与各站的 reset_check：复位后与模板一致"
+result = "通过：stations.py build --run v11i-tg09 --world v11i-tg09 conveyors/stations_sample，3 站，reload_ok 为真，三站 reset_check 都是 same_as_template: true、contents_differ 为空（station-sound 模板 2 格、复位后 2 格），33.2 s（build/migration/acceptance-runs/v11i-tg09/stations.json）"
+verdict = "pass"
+group = "只在批次里跑（工具检查，1.1I TG-09）"
+filled_by = "1.1I"
+
+# ============================== 1.1I 续修第 6 条：A–H 各批“没有验证的”里不在候选表上的项目 ==============================
+[[row]]
+id = "unverified.11b-blast-furnace-top-pipes"
+source = "1.1B 没有验证的（B.md:254）"
+lane = "脚本（单人）"
+feature = "blast-furnace"
+target = "高炉顶部与正面上方的接口在真实管道网络里的连接外观（管道接上时画出的接头）"
+result = "没有验证：GameTest 只用桶从这些接口灌热风、取烟道气（1.1B 交付记录）；没有哪个场景搭管道看接头。留作记录，统一验收不加行"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11b-missile-debris-pickup"
+source = "1.1B 没有验证的（B.md:255）"
+lane = "脚本（单人）"
+feature = "missile-debris"
+target = "导弹被击落后残骸掉落物的合并与拾取"
+result = "合并已由 1.1I 的场景看到：`missile-debris/mainline`（v11i-solo3）里掉落物会合并，场景按“每个实体的数量是表中数量的整数倍”判，通过；拾取没有单独验（玩家走过去捡起，属于原版物品实体的行为）"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11c-zirnox-trinitite-cell"
+source = "1.1C 没有验证的（C.md:353）"
+lane = "游戏外脚本"
+feature = "zirnox-reactor"
+target = "ZIRNOX 熔毁在沙子附近留下核融玻璃矿石的那一格"
+result = "没有专门的断言：`ZirnoxMeltdownGameTests` 调的是同一个 `waste`，没有查沙子那一格；生存来源由 1.1I 的闭包（G-68，`closure_sources.json` 的 ZIRNOX 熔毁核融玻璃矿石一条）读通，可得。改 GameTest 不在续修授权之内，留作记录"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11c-server-review"
+source = "1.1C 没有验证的（C.md:354-355）"
+lane = "游戏外脚本"
+feature = "hazard-system"
+target = "1.1C 的专服、真实玩家与存档往返；删掉 7 行配方之后的改动再审阅"
+result = "本批没有新的存档形状；1.1C 的配方在真实专服与真实玩家手里没有单独看过：站点世界里没有 1.1 的内容（1.1/I.md:263），真实专服短线放的是电炉与 1.1 的回旋加速器、电解机两台机器（补充清单 P2，1.1 统一验收开场），另有用户在自己的实例里看一眼这两台新机器（补充清单 U1，可选）。删行之后没有再审阅：之后 1.1D–1.1I 的审阅与 1.1I 的最终链（各套件与 GameTest）都在这份代码上跑过，没有查出问题。留作记录"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11d-rbmk-arsenic"
+source = "1.1D 没有验证的（D.md:431）"
+lane = "游戏外脚本"
+feature = "cyclotron"
+target = "高级控制单元要的砷粒要一座运行的 RBMK（辐照通道）"
+result = "工具不建模中子通量，生存里这一环没有走过；发布说明“已知问题”里写了“高级控制单元的第一批要 RBMK”。留作记录"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11d-tsar-bomba"
+source = "1.1D 没有验证的（D.md:432）"
+lane = "脚本（单人）"
+feature = "nuclear-bombs"
+target = "沙皇炸弹在生存里只装得到 isFilled、引爆是胖子当量"
+result = "没有在游戏里引爆过；`nuclear-bombs/mainline` 只走小男孩一颗（v11i-solo4、v11i2-solo2）。大爆炸不宜在验收里跑，留作记录"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11d-custom-cyclotron-json"
+source = "1.1D 没有验证的（D.md:433）；1.1E 同类（E 的两张电解表）"
+lane = "脚本（专服）"
+feature = "cyclotron"
+target = "改过 hbmCyclotron.json（与两张电解表）的服务器上，客户端 JEI 与界面预判的表现"
+result = "没有验证：配方表不同步到客户端（PLAN 决定 8），发布说明“已知问题”写了 JEI 只显示默认表、放入时可能弹回。留作记录"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11e-electrolyser-survival-grid"
+source = "1.1E 没有验证的（E.md:417）；1.1F 同类（F.md:347）"
+lane = "脚本（单人）"
+feature = "electrolysis"
+target = "生存里从零造出电解机、氘萃取塔，接上真实的电网与管道，用管道把塔接到电解机；与原版并排对照"
+result = "没有做：场景用命令把电与流体写进机器（预写，场景里写明）；管道供给只在 GameTest 里经接口灌过；可达性由闭包读通（1.1I 续修重跑整份主线闭包，见 offgame.closure-mainline）。中途存盘的读回由续修新加的 `electrolysis.save-midround` 验（v11i2-solo）"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11e-settings-tool-paste"
+source = "1.1E 没有验证的（E.md:418）"
+lane = "脚本（单人）"
+feature = "settings-tool"
+target = "设置工具对电解机的粘贴（罐 0 的流体标识经 IFluidCopiable 的默认实现）"
+result = "复制与显示项由 1.1I 的 `settings-tool/foundry_v11`（v11i-solo）验过（复制的聊天行、显示项里电解机的重水）；粘贴到另一台电解机没有验。留作记录"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11e-molten-save-keys"
+source = "1.1E 没有验证的（E.md:419）"
+lane = "脚本（专服）"
+feature = "electrolysis"
+target = "只在有熔融堆时才写的四个存盘键在旧存档与专服上的读回"
+result = "收口包 v1.1.0-close 的 v1.1.0 夹具（migration/fixtures/v1.1.0-oldworld.zip，SHA-256 82cbed60…505c3）里放了带两堆熔融金属的电解机核心（leftType 2600 铁、leftAmount 144，rightType 2900 铜、rightAmount 72，oldworld.py 计划的 electrolyser-molten）：搭夹具的构建把这四个键存进了存档（生成时的读回 build/migration/v1.1.0-close/oldworld/logs/gen-v1.1.0-rcon.txt:807，G1 not_kept 0），同一构建用回环开发专服打开再存一次，E1 逐字段相同（72 个方块实体，0 处差异，build/migration/v1.1.0-close/fixture-open/open-v1.1.0-oldworld.json）。证明的是“同一版本存下、读回、再存”这四个键不丢；专服上的熔融堆在真实游玩里的读回与以后版本打开这份夹具，仍要等下一次。此前：1.0.0 的夹具里没有电解机，v1.0.0 夹具带玩家打开（old-world.v1.0.0）证明不了；要等有电解机的版本夹具（1.1 收口时生成）"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11e-stream-distance"
+source = "1.1E 没有验证的（E.md:420）"
+lane = "脚本（专服）"
+feature = "electrolysis"
+target = "浇注流柱的可见距离：NEO 32 格（粉尘粒子，照回转炉），原版 50 格（流柱包，TileEntityElectrolyser.java:218,241）"
+result = "没有在游戏里比较；已写进发布说明“已知问题与没有跟的上游改动”。留作记录"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11g-flower-params"
+source = "1.1G 没有验证的（G.md:378）"
+lane = "游戏外脚本"
+feature = "hemp-plant"
+target = "野生大麻的特征参数：1.7.10 WorldGenFlowers 的 64／7／3 是按记忆写的；地雷特征之后可能盖掉枯死植物"
+result = "参数没有对照 1.7.10 的 WorldGenFlowers 源码（不在原版仓库里）；真实区块里大麻与枯死植物的生成由 1.1I 的 `dead-plant/worldgen`（v11i-worldgen、v11i-worldgen2）看到，按配置的稀有度、没有实测频率（发布说明写明）；地雷盖掉枯死植物没有看。留作记录"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11h-server-ring-delay"
+source = "1.1H 没有验证的（H.md:329-331）"
+lane = "脚本（专服）"
+feature = "emp"
+target = "1.1H 的专服加真实玩家、真实存档；光环在客户端到期后等服务端移除的那段延迟；多方块连带拆除只用锡焊台测过；原版 1.7.10 本身没有运行"
+result = "光环的扩大与消失由 1.1I 续修重拍的 `emp.ring-look`（v11i2-solo4，11 张、5 刻一张；判定在 v11i2-solo4 的 judgments.json）看；其余没有验证，留作记录"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"
+
+[[row]]
+id = "unverified.11d-survival-power"
+source = "1.1D 没有验证的（D.md:430）"
+lane = "游戏外脚本"
+feature = "cyclotron"
+target = "生存里供不供得上焊接站每刻 25,000 HE、回旋加速器每刻 1,000,000 HE 连续 690 刻（静态回答，规划会话核对第 6 条）"
+result = "静态回答（Sonnet xhigh explorer 读 NEO 与原版的发电机、锅炉、电池，没有运行；主代理抽查了回旋加速器 MachineCyclotronBlockEntity.java:55-57 与量子电池 BatteryPackItem.java 的 1,000,000 × 72,000 刻）：没有哪一台生存可造的发电机单独持续每刻 1,000,000 HE——工业汽轮机在蒸汽上封顶每刻 300,000（MachineIndustrialTurbineBlockEntity.java:28,36,161），Chungus 不封顶但要每刻约 588,000 mB 蒸汽，只有大 RBMK 配 Chungus 或几台汽轮机才可能，RBMK 实际产热要中子通量模拟，没有核实。实际的路是存电：一块量子电池（72 G HE，放电每刻 1 M，chem.batteryquantum）放进电池插座够约 104 轮，放电与回旋加速器的耗电相等、没有余量，加一块节能升级或第二个插座就有；两块钽电容（各 300 M）加机器自己的 100 M 缓存共 700 M，刚过一轮的 690 M。每刻 25,000 HE 生存够得上：三台烧含铅汽油的内燃机（每台 9,000，MachineCombustionEngineBlockEntity.java:147-149 配钢活塞套），或一台烧 NITAN 的内燃机（30,000），或三台开三级加力的涡扇。没有核实：量子电池原料（PELLET_CHARGED、INGOT_CTF）的生存可得性、电网与机器在恰好每刻 1 M 时的先后。explorer 的报告没有存成文件，依据是上面写出的那几处 文件:行（续修记录 1.1/I.md“续修记录”第 6 条有摘要）。D.md:430 另一句“炸出 288 个钕碎片”没有实测，留作记录"
+verdict = "record"
+group = "只在批次里跑（记录：各批“没有验证的”，1.1I 续修第 6 条）"
+filled_by = "1.1I-followup"

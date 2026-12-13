@@ -1,6 +1,8 @@
 package com.hbm.world.feature;
 
 import com.hbm.blocks.NtmBlocks;
+import com.hbm.blocks.generic.DeadPlantBlock;
+import com.hbm.blocks.generic.DeadPlantBlock.DeadPlantType;
 import com.hbm.inventory.NtmTags;
 import com.hbm.main.NuclearTechMod;
 import com.mojang.serialization.Codec;
@@ -181,11 +183,13 @@ public class OilBubbleFeature extends Feature<NoneFeatureConfiguration> {
                     if(targetState.is(Blocks.GRASS_BLOCK) || targetState.is(Blocks.DIRT)) {
                         if(inWriteRange(targetPos, xCoord, zCoord)) level.setBlock(targetPos, inner ? NtmBlocks.DIRT_OILY.get().defaultBlockState() : NtmBlocks.DIRT_DEAD.get().defaultBlockState(), 3);
                         if(!inner && oy == 0 && random.nextInt(20) == 0) {
+                            // drawn as soon as the 1/20 hits (MapGenBubble.java:123-125), so no read or write range changes the random sequence
+                            int deadType = random.nextInt(DeadPlantType.values().length);
                             BlockPos above = targetPos.above();
                             // the original wrote the terrain before decoration (MapGenBubble.java:118-125); a double plant's lower half is replaceable, its upper half would be left floating
                             var aboveState = level.getBlockState(above);
                             if(aboveState.canBeReplaced() && !aboveState.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && inWriteRange(above, xCoord, zCoord)) {
-                                level.setBlock(above, Blocks.DEAD_BUSH.defaultBlockState(), 3);
+                                level.setBlock(above, DeadPlantBlock.stateOf(deadType), 3);
                             }
                         }
                         break;

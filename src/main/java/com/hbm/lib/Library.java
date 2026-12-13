@@ -250,7 +250,7 @@ public class Library {
 
         if(!startState.isAir()) {
             VoxelShape shape = startState.getShape(level, pos);
-            if(!ignoreBlockWithoutBoundingBox || !shape.isEmpty()) {
+            if(!ignoreBlockWithoutBoundingBox || !startState.getCollisionShape(level, pos).isEmpty()) {
                 BlockHitResult hit = shape.clip(startVec, endVec, pos.immutable());
                 if(hit != null) return hit;
             }
@@ -361,7 +361,7 @@ public class Library {
 
             VoxelShape shape = state.getShape(level, pos);
 
-            if(!ignoreBlockWithoutBoundingBox || state.is(Blocks.NETHER_PORTAL) || !shape.isEmpty()) {
+            if(!ignoreBlockWithoutBoundingBox || state.is(Blocks.NETHER_PORTAL) || !state.getCollisionShape(level, pos).isEmpty()) {
                 BlockHitResult hit = shape.clip(startVec, endVec, pos.immutable());
                 if(hit != null) return hit;
             }

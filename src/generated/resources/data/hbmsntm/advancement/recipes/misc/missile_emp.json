@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_emp_bomb": {
+      "conditions": {
+        "items": [
+          {
+            "items": "hbmsntm:emp_bomb"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbmsntm:missile_emp"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_emp_bomb"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbmsntm:missile_emp"
+    ]
+  }
+}

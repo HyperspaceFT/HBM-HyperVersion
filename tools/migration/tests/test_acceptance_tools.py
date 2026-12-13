@@ -351,6 +351,28 @@ class DriveMeteorVolumeReportTests(unittest.TestCase):
         ctx.review("f.s", "", "shot.png")
         self.assertEqual(ctx.verdicts["f.s"]["evidence"], ["shot.png"])
 
+    def test_judge_takes_record_and_the_report_shows_it(self):
+        run_dir = self.dir / "rec"
+        run_dir.mkdir()
+        common.write_json(run_dir / "results.json", dict(
+            run="rec", group="solo", clients=["c"], world=dict(name="w"), total_s=1.0, capture={}, failure=None, timings={},
+            step_stats={}, scenarios=[
+                dict(ref="f/a", id="f.a", title="A", duration_s=1.0, error=None, expectations=[
+                    dict(id="f.list", text="t", verdict="review", detail="d", evidence=None),
+                    dict(id="f.ok", text="t", verdict="pass", detail="", evidence=None)]),
+                dict(ref="f/b", id="f.b", title="B", duration_s=1.0, error=None, expectations=[
+                    dict(id="f.other", text="t", verdict="pass", detail="", evidence=None)])]))
+        judge = lambda verdict: drive.cmd_judge(argparse.Namespace(run_dir=str(run_dir), id="f.list", verdict=verdict, note="n", by="agent"))
+        with self.assertRaises(SystemExit):
+            judge("review")
+        self.assertEqual(judge("record"), 0)
+        self.assertEqual(common.read_json(run_dir / "judgments.json")["f.list"]["verdict"], "record")
+        self.assertEqual(common.read_json(run_dir / "judgments.json")["f.list"]["machine"], "review")
+        text = (run_dir / "results.md").read_text(encoding="utf-8")
+        self.assertIn("| f.list | t | 记录 | reviewer: n (machine: 待人看 d) |  |", text)
+        self.assertIn("通过 1 不通过 0 待人看 0 未执行 0 记录 1\n", text)
+        self.assertIn("通过 1 不通过 0 待人看 0 未执行 0\n", text)
+
     def test_volume_is_set_back_after_the_scenario_before_the_modifier_release(self):
         ch = drive.Channel("c", self.dir / "c")
         ex = FakeExecutor(self.dir / "c", lambda spec: dict(status="ok", old="0.75") if spec["op"] == "option" else dict(status="ok"))
@@ -869,6 +891,71 @@ class ClosureTests(unittest.TestCase):
             closure.MACHINES = saved
         self.assertFalse(report["targets"][0]["obtainable"])
 
+    def test_the_electrolyser_tables_need_the_electrolyser_and_yield_fluids_materials_and_byproducts(self):
+        # rows in the shape ElectrolyserFluidRecipes and ElectrolyserMetalRecipes write; the real MACHINES mapping
+        files = {"hbmsntm/recipe/crystal.json": (shaped("hbmsntm:crystal_iron", {"item": "minecraft:iron_ingot"}), "r1")}
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        export = Path(tmp.name) / "hbmRecipes"
+        export.mkdir()
+        (export / "_hbmElectrolyzerFluid.json").write_text(json.dumps({"recipes": [
+            {"input": ["WATER", 2000], "output1": ["HYDROGEN", 200], "output2": ["OXYGEN", 200], "duration": 10},
+            {"input": ["SLOP", 1000], "output1": ["MERCURY", 250], "output2": ["NONE", 0],
+             "byproducts": [["hbmsntm:niter", 2]], "duration": 20}]}), encoding="utf-8")
+        (export / "_hbmElectrolyzerMetal.json").write_text(json.dumps({"recipes": [
+            {"input": ["item", "hbmsntm:crystal_iron"], "output1": ["Iron", 432], "output2": ["Titanium", 144],
+             "byproducts": [["hbmsntm:powder_lithium_tiny", 3]], "duration": 600}]}), encoding="utf-8")
+        sources = Path(tmp.name) / "sources.json"
+        sources.write_text(json.dumps({"sources": [{"name": "pump", "neo": "x", "products": ["fluid:WATER"]}]}), encoding="utf-8")
+        targets = ["fluid:HYDROGEN", "fluid:OXYGEN", "material:Iron", "material:Titanium", "hbmsntm:powder_lithium_tiny",
+                   "fluid:MERCURY", "hbmsntm:niter"]
+        self.assertEqual(closure.MACHINES["_hbmElectrolyzerFluid.json"], "hbmsntm:machine_electrolyser")
+        self.assertEqual(closure.MACHINES["_hbmElectrolyzerMetal.json"], "hbmsntm:machine_electrolyser")
+        report = closure.closure(targets, export, data=FakeData(files), sources=sources)
+        by = {t["item"]: t["obtainable"] for t in report["targets"]}
+        self.assertEqual(by, dict.fromkeys(targets, False))  # no electrolyser yet
+
+        files["hbmsntm/recipe/electrolyser.json"] = (shaped("hbmsntm:machine_electrolyser", {"item": "minecraft:copper_ingot"}), "r2")
+        report = closure.closure(targets, export, data=FakeData(files), sources=sources)
+        by = {t["item"]: t["obtainable"] for t in report["targets"]}
+        # the slop row has no slop source here; the water row and the crystal row run
+        self.assertEqual(by, {"fluid:HYDROGEN": True, "fluid:OXYGEN": True, "material:Iron": True, "material:Titanium": True,
+                              "hbmsntm:powder_lithium_tiny": True, "fluid:MERCURY": False, "hbmsntm:niter": False})
+
+    def test_the_cyclotron_table_needs_the_cyclotron_and_its_particle_box(self):
+        # rows in the shape CyclotronRecipes writes: particle and output by writeItemStack, input by writeAStack
+        files = {"hbmsntm/recipe/part.json": (shaped("hbmsntm:part_copper", {"item": "minecraft:copper_ingot"}), "r1"),
+                 "hbmsntm/recipe/ti.json": (shaped("hbmsntm:powder_titanium", {"item": "minecraft:iron_ingot"}), "r2")}
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        export = Path(tmp.name) / "hbmRecipes"
+        export.mkdir()
+        (export / "_hbmCyclotron.json").write_text(json.dumps({"recipes": [
+            {"particle": ["hbmsntm:part_copper"], "input": ["item", "hbmsntm:powder_titanium"], "output": ["hbmsntm:powder_strontium"],
+             "antimatter": 15},
+            {"particle": ["hbmsntm:part_plutonium"], "input": ["item", "hbmsntm:powder_plutonium"], "output": ["hbmsntm:powder_tennessine"],
+             "antimatter": 100}]}), encoding="utf-8")
+        targets = ["hbmsntm:powder_strontium", "hbmsntm:powder_tennessine"]
+        self.assertEqual(closure.MACHINES["_hbmCyclotron.json"], "hbmsntm:machine_cyclotron")
+        report = closure.closure(targets, export, data=FakeData(files))
+        by = {t["item"]: t["obtainable"] for t in report["targets"]}
+        self.assertEqual(by, dict.fromkeys(targets, False))  # no cyclotron yet
+
+        files["hbmsntm/recipe/cyclotron.json"] = (shaped("hbmsntm:machine_cyclotron", {"item": "minecraft:copper_ingot"}), "r3")
+        report = closure.closure(targets, export, data=FakeData(files))
+        by = {t["item"]: t["obtainable"] for t in report["targets"]}
+        # the plutonium row has neither its particle box nor plutonium dust here; the copper row runs
+        self.assertEqual(by, {"hbmsntm:powder_strontium": True, "hbmsntm:powder_tennessine": False})
+
+        files["hbmsntm/recipe/pu.json"] = (shaped("hbmsntm:powder_plutonium", {"item": "minecraft:gold_ingot"}), "r4")
+        report = closure.closure(targets, export, data=FakeData(files))
+        by = {t["item"]: t["obtainable"] for t in report["targets"]}
+        self.assertFalse(by["hbmsntm:powder_tennessine"])  # plutonium dust alone is not enough: the particle box is an input
+
+        files["hbmsntm/recipe/part_pu.json"] = (shaped("hbmsntm:part_plutonium", {"item": "minecraft:diamond"}), "r5")
+        report = closure.closure(targets, export, data=FakeData(files))
+        self.assertTrue({t["item"]: t["obtainable"] for t in report["targets"]}["hbmsntm:powder_tennessine"])
+
 
     def test_crucible_melting_alloys_and_casts_need_the_crucible_and_the_mold(self):
         files = {
@@ -996,6 +1083,54 @@ class ClosureTests(unittest.TestCase):
         self.assertEqual(report["tables_without_machine"], [])
         no_pump = closure.closure(["fluid:COOLANT"], export, data=FakeData(files), sources=sources, defaults={})
         self.assertFalse(no_pump["targets"][0]["obtainable"])
+
+    def test_the_compressor_raises_any_fluid_one_level_unless_a_special_row_takes_that_pressure(self):
+        files = {"hbmsntm/recipe/compressor.json": (shaped("hbmsntm:machine_compressor", {"item": "minecraft:iron_ingot"}), "r1")}
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        export = Path(tmp.name)
+        (export / "_hbmChemicalPlant.json").write_text(json.dumps({"recipes": [
+            {"name": "chem.tatb", "inputFluid": [["SOURGAS", 1000, 1]], "outputItem": [["single", ["hbmsntm:ball_tatb", 1]]]},
+            {"name": "chem.high", "inputFluid": [["SOURGAS", 1000, 5]], "outputItem": [["single", ["hbmsntm:needs_p5", 1]]]},
+            {"name": "chem.blood", "inputFluid": [["BLOOD", 1000, 4]], "outputItem": [["single", ["hbmsntm:needs_blood_p4", 1]]]}]}), encoding="utf-8")
+        (export / "_hbmCompressor.json").write_text(json.dumps({"recipes": [
+            {"input": ["BLOOD", 1000, 3], "output": ["HEAVYOIL", 250], "duration": 200}]}), encoding="utf-8")
+        sources = export / "sources.json"
+        sources.write_text(json.dumps({"sources": [
+            {"name": "gas", "products": ["fluid:SOURGAS", "fluid:BLOOD"], "inputs": [], "machine": None, "neo": "X.java:1"}]}), encoding="utf-8")
+        targets = ["hbmsntm:ball_tatb", "hbmsntm:needs_p5", "hbmsntm:needs_blood_p4", "fluid:BLOOD:p3", "fluid:HEAVYOIL"]
+        saved = closure.MACHINES
+        closure.MACHINES = dict(saved, **{"_hbmChemicalPlant.json": None})
+        try:
+            report = closure.closure(targets, export, data=FakeData(files), sources=sources, defaults={})
+            off = closure.closure(targets, export, data=FakeData(files), sources=sources, defaults={}, compression=False)
+            no_compressor = closure.closure(targets, export, data=FakeData({}), sources=sources, defaults={})
+        finally:
+            closure.MACHINES = saved
+        by = {t["item"]: t["obtainable"] for t in report["targets"]}
+        # p0 -> p1 (TATB) and on up to p5; the special (BLOOD, 3) row replaces the generic step: BLOOD p3 gives HEAVYOIL, no BLOOD p4
+        self.assertEqual({"hbmsntm:ball_tatb": True, "hbmsntm:needs_p5": True, "hbmsntm:needs_blood_p4": False,
+                          "fluid:BLOOD:p3": True, "fluid:HEAVYOIL": True}, by)
+        tatb = next(t for t in report["targets"] if t["item"] == "hbmsntm:ball_tatb")["chain"]
+        self.assertEqual("fluid:SOURGAS:p1", tatb["from"][0]["item"])
+        self.assertIn("compress SOURGAS 0 -> 1 (generic)", tatb["from"][0]["recipe"])
+        self.assertIn("MachineCompressorBlockEntity.java:166-170", tatb["from"][0]["origin"])
+        self.assertGreater(report["generic_compression_recipe_count"], 0)
+        self.assertEqual(0, off["generic_compression_recipe_count"])
+        self.assertEqual({"hbmsntm:ball_tatb": False, "hbmsntm:needs_p5": False}, {t["item"]: t["obtainable"] for t in off["targets"] if t["item"] in ("hbmsntm:ball_tatb", "hbmsntm:needs_p5")})
+        self.assertFalse(next(t for t in no_compressor["targets"] if t["item"] == "hbmsntm:ball_tatb")["obtainable"])
+        generic = closure.compressor_generic_recipes(export, {"NONE": 0, "WATER": 1, "BLOOD": 2})
+        self.assertEqual(sorted(r["name"] for r in generic), sorted(
+            ["compress WATER %d -> %d (generic)" % (p, p + 1) for p in range(5)] + ["compress BLOOD %d -> %d (generic)" % (p, p + 1) for p in (0, 1, 2, 4)]))
+
+    def test_the_process_sources_name_the_zirnox_meltdown_trinitite_ores(self):
+        data = json.loads((Path(closure.__file__).parent / "closure_sources.json").read_text(encoding="utf-8"))
+        rows = [e for e in data["sources"] if "hbmsntm:waste_trinitite" in e["products"]]
+        self.assertEqual(1, len(rows))
+        self.assertEqual(({"hbmsntm:waste_trinitite", "hbmsntm:waste_trinitite_red", "hbmsntm:trinitite"}, [["minecraft:sand", "minecraft:red_sand"]], "hbmsntm:machine_zirnox"),
+                         (set(rows[0]["products"]), rows[0]["inputs"], rows[0]["machine"]))
+        self.assertIn("ReactorZirnoxBlockEntity.java:415", rows[0]["neo"])
+        self.assertIn("TileEntityReactorZirnox.java:417", rows[0]["original"])
 
     def test_the_executor_machine_export(self):
         files = {"hbmsntm/recipe/gc.json": (shaped("hbmsntm:machine_gas_centrifuge", {"item": "minecraft:iron_ingot"}), "r1"),

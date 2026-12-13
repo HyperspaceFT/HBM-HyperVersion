@@ -49,6 +49,6 @@ public class RenderStrayCog extends EntityRenderer<StrayCog> {
 
     @Override
     public ResourceLocation getTextureLocation(StrayCog cog) {
-        return ResourceManager.STIRLING_TEX;
+        return cog.getMeta() == 0 ? ResourceManager.STIRLING_TEX : ResourceManager.STIRLING_STEEL_TEX;
     }
 }

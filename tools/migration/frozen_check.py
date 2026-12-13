@@ -48,6 +48,15 @@ Options:
   --current KIND       print, in list format, what the check compares the KIND list against (the export normalised and sorted,
                        or the sets read from the data; for item-tags the tags of both data directories as "[generated]" lines "tag member",
                        a tag without members as its bare name) and exit 0. A hand-written kind has no current side: exit 2.
+  --diff KIND          print, section by section in the list's own format, only the current names the KIND list does not hold yet
+                       (item-tags: a new tag under [names], a new member of a tag listed under [members] there; an ordered kind:
+                       "<number> <name>"; block-state-properties: the current line of each new or grown property) and exit 0.
+                       Names the list holds that are gone are not printed: the check reports them. A hand-written kind: exit 2.
+  --append KIND        write the --diff lines into the KIND list, each at the end of its section (a new section at the end of the
+                       file), then check that list. Only for the set kinds, item-tags and the two ordered kinds, whose new numbers
+                       must lie above the highest listed one. Nothing is written, exit 1, when a listed name is gone or changed
+                       (or an ordered kind gains a number inside the listed range); block-state-properties (a grown range changes a
+                       line) and the hand-written kinds are not appended to: exit 2.
   --gametest-log PATH  every export file the run reads must be modified no earlier than PATH was created (st_birthtime); an older
                        export fails, and so does a missing log or a platform without a creation time. Only the two times are
                        compared: whether the log belongs to this run or the run succeeded, and whether sources changed after it,
@@ -438,6 +447,117 @@ def current_sections(kind: str, root: Path) -> dict:
     return {name: sorted(set(lines), key=key) for name, lines in only_lines(read_sections(export, f"export {kind}.txt")).items()}
 
 
+def list_path(kind: str, root: Path) -> Path:
+    path = root / FROZEN / f"{kind}.txt"
+    if not path.is_file():
+        raise ValueError(f"no list {FROZEN}/{kind}.txt")
+    return path
+
+
+def list_delta(kind: str, root: Path) -> tuple[dict, list[str]]:
+    """({section: lines the list lacks, in list format}, [listed names that are gone or changed]) of a list and its current side."""
+    path = list_path(kind, root)
+    listed = only_lines(read_sections(path))
+    new, gone = {}, []
+    if family(kind) == TAGS:
+        tags = {tag: set(values) for tag, values in generated_item_tags(root).items()}
+        names = set(listed.get("names", []))
+        members = {}
+        for line in listed.get("members", []):
+            tag, _, item = line.partition(" ")
+            members.setdefault(tag, set()).add(item)
+        gone += [f"[names] {name}" for name in sorted(names - set(tags))]
+        gone += [f"[members] {tag} {item}" for tag, items in sorted(members.items()) for item in sorted(items - tags.get(tag, set()))]
+        added_names = sorted(set(tags) - names - set(members))
+        added_members = [f"{tag} {item}" for tag, items in sorted(members.items()) for item in sorted(tags.get(tag, set()) - items)]
+        return {key: lines for key, lines in (("names", added_names), ("members", added_members)) if lines}, gone
+    current = current_sections(kind, root)
+    for name in sorted(set(listed) | set(current)):
+        want, have = listed.get(name, []), current.get(name, [])
+        if KINDS[kind] is check_ordered:
+            want_rows, have_rows = numbered_lines(path, name, want, "listed")[0], numbered_lines(path, name, have, "exported")[0]
+            gone += [f"[{name}] {number} {want_rows[number]}" for number in sorted(want_rows) if have_rows.get(number) != want_rows[number]]
+            top = max(want_rows, default=None)
+            fresh = sorted(set(have_rows) - set(want_rows))
+            gone += [f"[{name}] {number} {have_rows[number]} is new inside the listed range (highest listed {top})" for number in fresh if top is not None and number < top]
+            lines = [f"{number} {have_rows[number]}" for number in fresh]
+        elif KINDS[kind] is check_properties:
+            # The order of the values is not compared: a line is new when its property is new or takes a value not listed.
+            want_props, have_props = property_lines(path, name, want, "listed")[0], property_lines(path, name, have, "exported")[0]
+            lines = [f"{prop}={','.join(values)}" for prop, values in sorted(have_props.items())
+                     if prop not in want_props or set(values) - set(want_props[prop])]
+            gone += [f"[{name}] {prop}" for prop, values in sorted(want_props.items()) if prop not in have_props or set(values) - set(have_props[prop])]
+        else:
+            lines = sorted(set(have) - set(want))
+            gone += [f"[{name}] {line}" for line in sorted(set(want) - set(have))]
+        if lines:
+            new[name] = lines
+    return new, gone
+
+
+def print_diff(kind: str, root: Path) -> int:
+    if kind not in KINDS:
+        print(f"frozen_check: no such kind {kind!r} (known: {sorted(KINDS)})", file=sys.stderr)
+        return 2
+    if family(kind) == SOURCED:
+        print(f"frozen_check: {kind} is written by hand and has no current side to compare", file=sys.stderr)
+        return 2
+    try:
+        new, _ = list_delta(kind, root)
+    except ValueError as error:
+        print(f"frozen_check: {error}", file=sys.stderr)
+        return 1
+    for index, name in enumerate(new):
+        print(("\n" if index else "") + f"[{name}]")
+        for line in new[name]:
+            print(line)
+    return 0
+
+
+def append_list(kind: str, root: Path) -> int:
+    if kind not in KINDS:
+        print(f"frozen_check: no such kind {kind!r} (known: {sorted(KINDS)})", file=sys.stderr)
+        return 2
+    if family(kind) == SOURCED or KINDS[kind] is check_properties:
+        print(f"frozen_check: {kind} is not appended to (a hand-written list, or a grown value range changes a line); edit it by hand", file=sys.stderr)
+        return 2
+    try:
+        new, gone = list_delta(kind, root)
+    except ValueError as error:
+        print(f"frozen_check: {error}", file=sys.stderr)
+        return 1
+    if gone:
+        for line in gone:
+            print(f"frozen_check: {kind}.txt {line} is gone or changed")
+        print(f"frozen_check: nothing appended to {kind}.txt; a listed name that is gone or changed is never fixed by appending")
+        return 1
+    path = list_path(kind, root)
+    data = path.read_bytes()
+    newline = "\r\n" if b"\r\n" in data else "\n"
+    lines = data.decode("utf-8").splitlines()
+    headers = {line.strip()[1:-1]: index for index, line in enumerate(lines) if line.strip().startswith("[") and line.strip().endswith("]")}
+    for name in sorted(new, key=lambda section: headers.get(section, len(lines)), reverse=True):
+        if name not in headers:
+            continue
+        end = min([index for index in headers.values() if index > headers[name]] + [len(lines)])
+        last = end - 1
+        while last > headers[name] and not lines[last].strip():
+            last -= 1
+        lines[last + 1:last + 1] = new[name]
+    for name in [section for section in new if section not in headers]:
+        if lines and lines[-1].strip():
+            lines.append("")
+        lines += [f"[{name}]"] + new[name]
+    path.write_bytes((newline.join(lines) + newline).encode("utf-8"))
+    count = sum(len(rows) for rows in new.values())
+    problems = KINDS[kind](path, root)
+    for problem in problems:
+        print("FAIL " + problem)
+    print(f"frozen_check: appended {count} lines to {kind}.txt ({', '.join(f'[{name}] {len(rows)}' for name, rows in new.items()) or 'nothing new'}); "
+          f"{len(problems)} problems")
+    return 1 if problems else 0
+
+
 def print_current(kind: str, root: Path) -> int:
     if kind not in KINDS:
         print(f"frozen_check: no such kind {kind!r} (known: {sorted(KINDS)})", file=sys.stderr)
@@ -461,10 +581,16 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=str(REPO), help="the NEO root (default: this checkout)")
     ap.add_argument("--current", metavar="KIND", help="print what the list of KIND is compared against, in list format")
+    ap.add_argument("--diff", metavar="KIND", help="print only the current names the list of KIND does not hold yet, in list format")
+    ap.add_argument("--append", metavar="KIND", help="append those names to the list of KIND (set and ordered kinds only)")
     ap.add_argument("--gametest-log", help="the GameTest log: no export read may be older than its creation")
     args = ap.parse_args(argv)
     if args.current:
         return print_current(args.current, Path(args.root))
+    if args.diff:
+        return print_diff(args.diff, Path(args.root))
+    if args.append:
+        return append_list(args.append, Path(args.root))
     lists, problems = check(Path(args.root), Path(args.gametest_log) if args.gametest_log else None)
     for problem in problems:
         print("FAIL " + problem)

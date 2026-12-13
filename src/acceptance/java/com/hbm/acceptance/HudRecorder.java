@@ -55,8 +55,13 @@ public final class HudRecorder {
     /**
      * {@code frames}: rendered frames to listen to; the result lists every distinct text, position and colour drawn, and
      * {@code hit} / {@code hit_face}, the block under the crosshair (the client's own pick) when the read ended.
+     * A view step hides the GUI unless told otherwise (Steps.View, {@code hide_gui}), and a hidden GUI draws no HUD text, so with
+     * no screen open and the GUI hidden this step shows it for the read and hides it again at the end ({@code gui_shown_for_read});
+     * {@code hide_gui: true} in this step's spec keeps it hidden.
      */
     static final class Hud extends Step {
+        private boolean restoreHideGui;
+
         Hud(JsonObject spec) {
             super(spec, 20 * 20);
         }
@@ -66,6 +71,11 @@ public final class HudRecorder {
             synchronized (seen) {
                 seen.clear();
             }
+            if (ex.mc.screen == null && ex.mc.options.hideGui && !bool("hide_gui", false)) {
+                ex.mc.options.hideGui = false;
+                restoreHideGui = true;
+            }
+            result.addProperty("gui_shown_for_read", restoreHideGui);
             active = true;
             path = "GuiGraphics.drawString";
         }
@@ -99,6 +109,10 @@ public final class HudRecorder {
         @Override
         void end(Executor ex) {
             active = false;
+            if (restoreHideGui) {
+                ex.mc.options.hideGui = true;
+                restoreHideGui = false;
+            }
         }
     }
 

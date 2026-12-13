@@ -7,6 +7,7 @@ import com.hbm.blockentity.machine.rbmk.RBMKControlManualBlockEntity;
 import com.hbm.blocks.bomb.CrashedBombBlock;
 import com.hbm.blocks.generic.BarbedWireBlock;
 import com.hbm.blocks.generic.BobbleBlock;
+import com.hbm.blocks.generic.DeadPlantBlock;
 import com.hbm.blocks.generic.OreBasaltBlock;
 import com.hbm.blocks.generic.PlushieBlock;
 import com.hbm.blocks.machine.NTMAnvilBlock;
@@ -133,6 +134,8 @@ public class Goal33BGameTests {
             PlushieBlock.PlushieType.class,
             // BobbleBlock.java:39 block state meta, :54 from the item META
             BobbleBlock.BobbleType.class,
+            // DeadPlantBlock.java:38 block state subtype, :63 from the item META
+            DeadPlantBlock.DeadPlantType.class,
             // RBMKConsoleBlockEntity.java:440 putByte("t" + i)
             RBMKConsoleBlockEntity.ScreenType.class,
             // RBMKControlAutoBlockEntity.java:119 putInt("function")

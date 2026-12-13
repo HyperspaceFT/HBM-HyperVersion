@@ -10,6 +10,7 @@ import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -48,9 +49,11 @@ public final class JeiBridge implements IModPlugin {
     }
 
     /**
-     * {@code action}: recipes (item, role output|input) opens JEI's recipe screen; ghost drops item onto target n; search (text)
-     * lists the ingredient list after that filter text; lookup (item, role) lists the recipe categories with their recipe
-     * counts and the crafting recipes (result, ingredient alternatives) for the item as output or input.
+     * {@code action}: recipes (item, role output|input|catalyst, category) opens JEI's recipe screen, with {@code category} (a
+     * recipe type id) on that category's tab only; ghost drops item onto target n; search (text) lists the ingredient list
+     * after that filter text; lookup (item, role) lists the recipe categories with their recipe counts and the crafting
+     * recipes (result, ingredient alternatives) for the item as output, input or catalyst. The catalyst role is the focus of
+     * JEI's "uses" of a machine: the categories the item is a catalyst of.
      */
     static String run(Minecraft mc, JsonObject spec, JsonObject result) {
         String action = spec.has("action") ? spec.get("action").getAsString() : "recipes";
@@ -64,9 +67,22 @@ public final class JeiBridge implements IModPlugin {
         }
         switch (action) {
             case "recipes" -> {
-                RecipeIngredientRole role = "input".equals(spec.has("role") ? spec.get("role").getAsString() : "output")
-                        ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT;
-                runtime.getRecipesGui().show(runtime.getJeiHelpers().getFocusFactory().createFocus(role, VanillaTypes.ITEM_STACK, stack));
+                RecipeIngredientRole role = role(spec);
+                if (role == null) return "unknown jei role " + spec.get("role").getAsString();
+                IFocus<ItemStack> focus = runtime.getJeiHelpers().getFocusFactory().createFocus(role, VanillaTypes.ITEM_STACK, stack);
+                if (!spec.has("category")) {
+                    runtime.getRecipesGui().show(focus);
+                    return null;
+                }
+                String wanted = spec.get("category").getAsString();
+                List<IRecipeCategory<?>> categories = runtime.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(focus)).get().toList();
+                JsonArray names = new JsonArray();
+                categories.forEach(cat -> names.add(cat.getRecipeType().getUid().toString()));
+                result.add("categories", names);
+                IRecipeCategory<?> category = categories.stream().filter(cat -> cat.getRecipeType().getUid().toString().equals(wanted)).findFirst().orElse(null);
+                if (category == null) return "no category " + wanted + " for this focus (" + names + ")";
+                result.addProperty("category", wanted);
+                result.addProperty("recipes", showCategory(category, focus));
                 return null;
             }
             case "ghost" -> {
@@ -93,8 +109,8 @@ public final class JeiBridge implements IModPlugin {
                 return null;
             }
             case "lookup" -> {
-                RecipeIngredientRole role = "input".equals(spec.has("role") ? spec.get("role").getAsString() : "output")
-                        ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT;
+                RecipeIngredientRole role = role(spec);
+                if (role == null) return "unknown jei role " + spec.get("role").getAsString();
                 ItemStack focusStack;
                 try {
                     focusStack = ReadSteps.parse(mc, spec.get("item").getAsString(), 1);
@@ -128,5 +144,23 @@ public final class JeiBridge implements IModPlugin {
                 return "unknown jei action " + action;
             }
         }
+    }
+
+    /** {@code role}: output (default), input or catalyst; null for any other name. */
+    private static RecipeIngredientRole role(JsonObject spec) {
+        return switch (spec.has("role") ? spec.get("role").getAsString() : "output") {
+            case "output" -> RecipeIngredientRole.OUTPUT;
+            case "input" -> RecipeIngredientRole.INPUT;
+            case "catalyst" -> RecipeIngredientRole.CATALYST;
+            default -> null;
+        };
+    }
+
+    /** Opens the recipe screen on one category with the focus's recipes of it (all of them for a catalyst focus); returns their count. */
+    private static <T> int showCategory(IRecipeCategory<T> category, IFocus<ItemStack> focus) {
+        var lookup = runtime.getRecipeManager().createRecipeLookup(category.getRecipeType());
+        List<T> recipes = (focus.getRole() == RecipeIngredientRole.CATALYST ? lookup : lookup.limitFocus(List.of(focus))).get().toList();
+        runtime.getRecipesGui().showRecipes(category, recipes, List.of(focus));
+        return recipes.size();
     }
 }

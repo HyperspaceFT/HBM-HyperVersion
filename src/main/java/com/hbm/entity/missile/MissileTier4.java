@@ -27,10 +27,10 @@ public abstract class MissileTier4 extends MissileBase {
     @Override
     public List<ItemStack> getDebris() {
         List<ItemStack> list = new ArrayList<>();
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 16));
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 20));
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 12));
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 1));
+        list.add(new ItemStack(NtmItems.PLATE_TITANIUM.get(), 16));
+        list.add(new ItemStack(NtmItems.PLATE_STEEL.get(), 20));
+        list.add(new ItemStack(NtmItems.PLATE_ALUMINIUM.get(), 12));
+        list.add(new ItemStack(NtmItems.THRUSTER_LARGE.get(), 1));
         return list;
     }
 
@@ -69,7 +69,7 @@ public abstract class MissileTier4 extends MissileBase {
             WorldUtil.loadAndAddFreshEntity(NukeExplosionMK5.statFacNoSpawn(this.level, NtmConfig.COMMON.MISSLE_RADIUS.get(), this.position.x, this.position.y, this.position.z));
             NukeTorexCreator.statFacStandard(this.level, this.position.x, this.position.y, this.position.z, NtmConfig.COMMON.MISSLE_RADIUS.get());
         }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_NUCLEAR.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_NUCLEAR.get()); }
     }
 
@@ -81,13 +81,13 @@ public abstract class MissileTier4 extends MissileBase {
         }
         @Override public List<ItemStack> getDebris() {
             List<ItemStack> list = new ArrayList<>();
-            list.add(new ItemStack(NtmItems.NOTHING.get(), 16));
-            list.add(new ItemStack(NtmItems.NOTHING.get(), 20));
-            list.add(new ItemStack(NtmItems.NOTHING.get(), 12));
-            list.add(new ItemStack(NtmItems.NOTHING.get(), 1));
+            list.add(new ItemStack(NtmItems.PLATE_TITANIUM.get(), 16));
+            list.add(new ItemStack(NtmItems.PLATE_STEEL.get(), 20));
+            list.add(new ItemStack(NtmItems.PLATE_ALUMINIUM.get(), 12));
+            list.add(new ItemStack(NtmItems.THRUSTER_LARGE.get(), 1));
             return list;
         }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_MIRV.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_NUCLEAR_CLUSTER.get()); }
     }
 
@@ -100,7 +100,7 @@ public abstract class MissileTier4 extends MissileBase {
                 level.setBlock(BlockPos.containing(this.position.x, this.position.y, this.position.z), NtmBlocks.VOLCANO_CORE.get().defaultBlockState(), 3);
             }
         }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_VOLCANO.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_VOLCANO.get()); }
     }
 

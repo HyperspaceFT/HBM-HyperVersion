@@ -3,6 +3,7 @@ package com.hbm.render.blockentity;
 import com.hbm.blockentity.machine.MachineStirlingBlockEntity;
 import com.hbm.blocks.DummyableBlock;
 import com.hbm.blocks.NtmBlocks;
+import com.hbm.blocks.machine.MachineStirlingBlock;
 import com.hbm.inventory.MetaHelper;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.item.ItemRenderBase;
@@ -12,6 +13,8 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -37,11 +40,11 @@ public class RenderStirling extends BlockEntityRendererNT<MachineStirlingBlockEn
         }
 
         float rot = be.lastSpin + (be.spin - be.lastSpin) * partialTicks;
-        this.renderCommon(rot, be.hasCog);
+        this.renderCommon(rot, be.hasCog, be.getVariant());
     }
 
-    private void renderCommon(float rot, boolean hasCog) {
-        bindTexture(ResourceManager.STIRLING_TEX);
+    private void renderCommon(float rot, boolean hasCog, MachineStirlingBlock.Variant variant) {
+        bindTexture(getTexture(variant));
 
         ResourceManager.stirling.renderPart("Base");
 
@@ -70,9 +73,26 @@ public class RenderStirling extends BlockEntityRendererNT<MachineStirlingBlockEn
         return be.getRenderBoundingBox();
     }
 
+    private static ResourceLocation getTexture(MachineStirlingBlock.Variant variant) {
+        return switch(variant) {
+            case NORMAL -> ResourceManager.STIRLING_TEX;
+            case STEEL -> ResourceManager.STIRLING_STEEL_TEX;
+            case CREATIVE -> ResourceManager.STIRLING_CREATIVE_TEX;
+        };
+    }
+
     @Override
     public Item getItemForRenderer() {
         return NtmBlocks.MACHINE_STIRLING.asItem();
+    }
+
+    @Override
+    public Item[] getItemsForRenderer() {
+        return new Item[] {
+                NtmBlocks.MACHINE_STIRLING.asItem(),
+                NtmBlocks.MACHINE_STIRLING_STEEL.asItem(),
+                NtmBlocks.MACHINE_STIRLING_CREATIVE.asItem()
+        };
     }
 
     @Override
@@ -89,7 +109,9 @@ public class RenderStirling extends BlockEntityRendererNT<MachineStirlingBlockEn
                 RenderContext.mulPose(Axis.YP.rotationDegrees(90F));
                 // Meta 1 is the gearless engine; the plain stack keeps its gear.
                 boolean cog = MetaHelper.getMeta(stack) != 1;
-                RenderStirling.this.renderCommon(cog ? (System.currentTimeMillis() % 3600) * 0.1F : 0F, cog);
+                MachineStirlingBlock.Variant variant = stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof MachineStirlingBlock stirling
+                        ? stirling.variant : MachineStirlingBlock.Variant.NORMAL;
+                RenderStirling.this.renderCommon(cog ? (System.currentTimeMillis() % 3600) * 0.1F : 0F, cog, variant);
             }
         };
     }

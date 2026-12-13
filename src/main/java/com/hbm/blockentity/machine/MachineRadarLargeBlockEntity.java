@@ -1,6 +1,7 @@
 package com.hbm.blockentity.machine;
 
 import com.hbm.blockentity.NtmBlockEntityTypes;
+import com.hbm.config.NtmConfig;
 import com.hbm.util.fauxpointtwelve.DirPos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -8,12 +9,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Original TileEntityMachineRadarLarge.java: the radar with a 3,000 block range; every other value is the small radar's
- * (TileEntityMachineRadarNT.java:94-100). The original's I:radarLargeRange config is not ported, as NEO has no radar config.
+ * Original TileEntityMachineRadarLarge.java: the radar with a configurable range (radarLargeRange, 3,000 blocks by default,
+ * a server config key); every other value is the small radar's (TileEntityMachineRadarNT.java:94-100). The original's other
+ * radar config keys are not ported.
  */
 public class MachineRadarLargeBlockEntity extends MachineRadarBlockEntity {
-
-    public static final int RADAR_LARGE_RANGE = 3_000;
 
     public MachineRadarLargeBlockEntity(BlockPos pos, BlockState state) {
         super(NtmBlockEntityTypes.MACHINE_RADAR_LARGE.get(), pos, state);
@@ -21,7 +21,8 @@ public class MachineRadarLargeBlockEntity extends MachineRadarBlockEntity {
 
     @Override
     public int getRange() {
-        return RADAR_LARGE_RANGE;
+        // The server config can only be read once a world is loaded, so the value is read on each call
+        return NtmConfig.SERVER.RADAR_LARGE_RANGE.get();
     }
 
     /** The four proxy blocks beside the core, the original's ports (MachineRadarLarge.java:33-40,72-78). */

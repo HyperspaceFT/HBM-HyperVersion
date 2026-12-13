@@ -258,11 +258,12 @@ def run(ctx):
     hoppers(ctx)
     furnace_bucket(ctx)
     side_extraction(ctx, 'machine_assembly_machine', OX + 50,
-                    [(0, 'minecraft:dirt', 2), (2, 'minecraft:stone', 2), (4, 'hbmsntm:ingot_uranium', 5), (5, 'minecraft:cobblestone', 5),
+                    [(0, 'minecraft:dirt', 2), (2, 'minecraft:stone', 2), (4, 'hbmsntm:nugget_u235', 5), (5, 'minecraft:cobblestone', 5),
                      (16, 'minecraft:iron_ingot', 3)],
                     ['minecraft:cobblestone', 'minecraft:iron_ingot'], 'machine-item-capability.assembler-side',
-                    # the recipe takes uranium ingots in the first input slot: they fit it, the cobblestone beside them does not
-                    recipe='ass.boytarget', want_kept=[(4, 'hbmsntm:ingot_uranium', 5)])
+                    # the recipe takes 18 uranium-235 nuggets in the first input slot (AssemblyMachineRecipes.java:41-42): they fit it, the cobblestone
+                    # beside them does not
+                    recipe='ass.boytarget', want_kept=[(4, 'hbmsntm:nugget_u235', 5)])
     side_extraction(ctx, 'machine_chemical_plant', OX + 60,
                     [(0, 'minecraft:dirt', 2), (10, 'minecraft:sand', 2), (4, 'minecraft:cobblestone', 5), (7, 'minecraft:iron_ingot', 3)],
                     ['minecraft:cobblestone', 'minecraft:iron_ingot'], 'machine-item-capability.chemplant-side')

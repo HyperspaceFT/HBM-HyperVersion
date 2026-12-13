@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "hbmsntm:ducttape"
+    },
+    "E": {
+      "item": "hbmsntm:det_charge"
+    },
+    "R": {
+      "tag": "c:storage_blocks/redstone"
+    }
+  },
+  "pattern": [
+    " D ",
+    "ERE",
+    " D "
+  ],
+  "result": {
+    "count": 1,
+    "id": "hbmsntm:n2_charge"
+  }
+}

@@ -632,5 +632,12 @@
     "sounds": [
       "hbmsntm:weapon/shotgun_shoot"
     ]
+  },
+  "weapon.spark_shoot": {
+    "sounds": [
+      "hbmsntm:weapon/spark_shoot1",
+      "hbmsntm:weapon/spark_shoot2",
+      "hbmsntm:weapon/spark_shoot3"
+    ]
   }
 }

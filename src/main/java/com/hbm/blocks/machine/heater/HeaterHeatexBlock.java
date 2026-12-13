@@ -3,6 +3,7 @@ package com.hbm.blocks.machine.heater;
 import com.hbm.blockentity.ITickable;
 import com.hbm.blockentity.ProxyComboBlockEntity;
 import com.hbm.blockentity.machine.heater.HeaterHeatexBlockEntity;
+import com.hbm.blocks.BlockTooltipTags;
 import com.hbm.blocks.DummyBlockType;
 import com.hbm.blocks.ILookOverlay;
 import com.hbm.blocks.ITooltipProvider;
@@ -161,5 +162,6 @@ public class HeaterHeatexBlock extends AbstractHeaterBlock implements ITooltipPr
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> components, TooltipFlag flag) {
         this.addStandardInfo(components);
+        BlockTooltipTags.append(this, components);
     }
 }

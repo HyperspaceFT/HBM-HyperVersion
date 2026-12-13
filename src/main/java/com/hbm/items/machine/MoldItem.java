@@ -132,13 +132,15 @@ public class MoldItem extends Item {
     public record CastingRow(Mold mold, NTMMaterial material, int cost, ItemStack output) { }
 
     /**
-     * Every (mold, material) pair with an output, molds in table order and materials in {@link Mats#orderedList} order. Common code:
-     * JEI's casting category and the GameTests both read it. Outputs are fresh stacks.
+     * Every (mold, material) pair with an output, molds in table order and materials in {@link Mats#orderedList} order. Only SMELTABLE
+     * materials are listed, as the original's NEI casting list (CrucibleRecipes.java:255-256): the others never become liquid in a
+     * crucible. Common code: JEI's casting category and the GameTests both read it. Outputs are fresh stacks.
      */
     public static List<CastingRow> castingRows() {
         List<CastingRow> rows = new ArrayList<>();
         for(Mold mold : MOLDS) {
             for(NTMMaterial material : Mats.orderedList) {
+                if(material.smeltable != NTMMaterial.SmeltingBehavior.SMELTABLE) continue;
                 ItemStack output = mold.getOutput(material);
                 if(!output.isEmpty()) rows.add(new CastingRow(mold, material, mold.cost, output));
             }

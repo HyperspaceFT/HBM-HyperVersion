@@ -53,6 +53,17 @@
     "hbmsntm:block_ra226",
     "hbmsntm:block_actinium",
     "hbmsntm:block_slag",
+    "hbmsntm:block_bakelite",
+    "hbmsntm:block_boron",
+    "hbmsntm:block_cobalt",
+    "hbmsntm:block_fluorite",
+    "hbmsntm:block_polymer",
+    "hbmsntm:block_red_phosphorus",
+    "hbmsntm:block_rubber",
+    "hbmsntm:block_starmetal",
+    "hbmsntm:block_trinitite",
+    "hbmsntm:block_white_phosphorus",
+    "hbmsntm:block_zirconium",
     "hbmsntm:block_australium"
   ]
 }

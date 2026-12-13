@@ -62,12 +62,19 @@ public class FalloutBlock extends Block {
         return canPlaceBlockAt(level, pos);
     }
 
+    /**
+     * Original BlockFallout.java:42-50: never on ice or packed ice, always on leaves, otherwise on an opaque full block. 1.21.1's ice is
+     * not a solid render while packed and blue ice are, and leaves are not one, so both cases are listed; vanilla's ice tag also holds
+     * blue and frosted ice, which 1.7.10 did not have.
+     */
     public static boolean canPlaceBlockAt(LevelReader level, BlockPos pos) {
         BlockPos below = pos.below();
         BlockState belowState = level.getBlockState(below);
 
-        if(isPlant(belowState)) return false;
         if(!level.getFluidState(pos).isEmpty()) return false;
+        if(belowState.is(BlockTags.ICE)) return false;
+        if(belowState.is(BlockTags.LEAVES)) return true;
+        if(isPlant(belowState)) return false;
         if(belowState.is(NtmBlocks.FALLOUT.get())) return false;
         if(belowState.isAir()) return false;
 
@@ -75,6 +82,6 @@ public class FalloutBlock extends Block {
     }
 
     public static boolean isPlant(BlockState state) {
-        return state.is(BlockTags.CROPS) || state.is(BlockTags.FLOWERS) || state.is(BlockTags.LEAVES) || state.is(BlockTags.SAPLINGS);
+        return state.is(BlockTags.CROPS) || state.is(BlockTags.FLOWERS) || state.is(BlockTags.SAPLINGS);
     }
 }

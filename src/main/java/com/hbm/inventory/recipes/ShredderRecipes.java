@@ -209,10 +209,13 @@ public class ShredderRecipes extends SerializableRecipe {
         registerIfAbsent(new ItemStack(NtmBlocks.STONE_CRACKED.get()), new ItemStack(NtmItems.SCRAP_OIL.get(), 1));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_ASBESTOS.get()), new ItemStack(NtmItems.POWDER_ASBESTOS.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_AUSTRALIUM.get()), new ItemStack(NtmItems.POWDER_AUSTRALIUM.get(), 9));
+        registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_BAKELITE.get()), new ItemStack(NtmItems.POWDER_BAKELITE.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_BERYLLIUM.get()), new ItemStack(NtmItems.POWDER_BERYLLIUM.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_BISMUTH.get()), new ItemStack(NtmItems.POWDER_BISMUTH.get(), 9));
+        registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_BORON.get()), new ItemStack(NtmItems.POWDER_BORON.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_CADMIUM.get()), new ItemStack(NtmItems.POWDER_CADMIUM.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_CDALLOY.get()), new ItemStack(NtmItems.POWDER_CDALLOY.get(), 9));
+        registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_COBALT.get()), new ItemStack(NtmItems.POWDER_COBALT.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_COLTAN.get()), new ItemStack(NtmItems.POWDER_COLTAN_ORE.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_COMBINE_STEEL.get()), new ItemStack(NtmItems.POWDER_COMBINE_STEEL.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_COPPER.get()), new ItemStack(NtmItems.POWDER_COPPER.get(), 9));
@@ -220,6 +223,8 @@ public class ShredderRecipes extends SerializableRecipe {
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_DINEUTRONIUM.get()), new ItemStack(NtmItems.POWDER_DINEUTRONIUM.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_DURA_STEEL.get()), new ItemStack(NtmItems.POWDER_DURA_STEEL.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_EUPHEMIUM.get()), new ItemStack(NtmItems.POWDER_EUPHEMIUM.get(), 9));
+        // Original ShredderRecipes.java:67-81 with getIngotOrGemByName (:376-389): a material with neither ingot nor gem gives 4 dust, not 9
+        registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_FLUORITE.get()), new ItemStack(NtmItems.FLUORITE.get(), 4));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_LANTHANIUM.get()), new ItemStack(NtmItems.POWDER_LANTHANIUM.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_LEAD.get()), new ItemStack(NtmItems.POWDER_LEAD.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_MAGNETIZED_TUNGSTEN.get()), new ItemStack(NtmItems.POWDER_MAGNETIZED_TUNGSTEN.get(), 9));
@@ -227,8 +232,11 @@ public class ShredderRecipes extends SerializableRecipe {
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_NIOBIUM.get()), new ItemStack(NtmItems.POWDER_NIOBIUM.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_PLUTONIUM.get()), new ItemStack(NtmItems.POWDER_PLUTONIUM.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_POLONIUM.get()), new ItemStack(NtmItems.POWDER_POLONIUM.get(), 9));
+        registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_POLYMER.get()), new ItemStack(NtmItems.POWDER_POLYMER.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_RA226.get()), new ItemStack(NtmItems.POWDER_RA226.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_RED_COPPER.get()), new ItemStack(NtmItems.POWDER_RED_COPPER.get(), 9));
+        // Red phosphorus has a dust but neither ingot nor gem, so 4 dust (same rule as fluorite above)
+        registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_RED_PHOSPHORUS.get()), new ItemStack(NtmItems.POWDER_FIRE.get(), 4));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_SCHRABIDATE.get()), new ItemStack(NtmItems.POWDER_SCHRABIDATE.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_SCHRABIDIUM.get()), new ItemStack(NtmItems.POWDER_SCHRABIDIUM.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_TANTALIUM.get()), new ItemStack(NtmItems.POWDER_TANTALIUM.get(), 9));
@@ -236,6 +244,7 @@ public class ShredderRecipes extends SerializableRecipe {
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_TITANIUM.get()), new ItemStack(NtmItems.POWDER_TITANIUM.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_TUNGSTEN.get()), new ItemStack(NtmItems.POWDER_TUNGSTEN.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_URANIUM.get()), new ItemStack(NtmItems.POWDER_URANIUM.get(), 9));
+        registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_ZIRCONIUM.get()), new ItemStack(NtmItems.POWDER_ZIRCONIUM.get(), 9));
         registerIfAbsent(new ItemStack(NtmBlocks.BLOCK_METEOR.get()), new ItemStack(NtmItems.POWDER_METEORITE.get(), 10));
         registerIfAbsent(new ItemStack(NtmBlocks.GRAVEL_DIAMOND.get()), new ItemStack(NtmItems.POWDER_DIAMOND.get(), 2));
         registerIfAbsent(new ItemStack(NtmItems.CRYSTAL_ALUMINIUM.get()), new ItemStack(NtmItems.POWDER_ALUMINIUM.get(), 3));
@@ -431,6 +440,32 @@ public class ShredderRecipes extends SerializableRecipe {
         // Original ShredderRecipes.java:150 and :199
         setRecipe(NtmBlocks.ORE_NETHER_FIRE.get(), new ItemStack(NtmItems.POWDER_FIRE.get(), 6));
         setRecipe(new ItemStack(NtmItems.COAL_INFERNAL.get()), new ItemStack(NtmItems.POWDER_COAL.get(), 2));
+
+        // Original ShredderRecipes.java:185 and :199-200: enchanted book, fermented spider eye and poisonous potato.
+        setRecipe(new ItemStack(Items.ENCHANTED_BOOK), new ItemStack(NtmItems.POWDER_MAGIC.get(), 1));
+        setRecipe(new ItemStack(Items.FERMENTED_SPIDER_EYE), new ItemStack(NtmItems.POWDER_POISON.get(), 3));
+        setRecipe(new ItemStack(Items.POISONOUS_POTATO), new ItemStack(NtmItems.POWDER_POISON.get(), 1));
+
+        // Original ShredderRecipes.java:215-221: every logWood member gives 4 and every plankWood member 1 sawdust. The table keys exact
+        // items, so the dictionaries are expanded to the members of the vanilla 1.21.1 minecraft:logs and minecraft:planks tags
+        // (NEO adds nothing to those tags).
+        for(Block log : new Block[] {
+            Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.STRIPPED_OAK_LOG, Blocks.STRIPPED_OAK_WOOD,
+            Blocks.SPRUCE_LOG, Blocks.SPRUCE_WOOD, Blocks.STRIPPED_SPRUCE_LOG, Blocks.STRIPPED_SPRUCE_WOOD,
+            Blocks.BIRCH_LOG, Blocks.BIRCH_WOOD, Blocks.STRIPPED_BIRCH_LOG, Blocks.STRIPPED_BIRCH_WOOD,
+            Blocks.JUNGLE_LOG, Blocks.JUNGLE_WOOD, Blocks.STRIPPED_JUNGLE_LOG, Blocks.STRIPPED_JUNGLE_WOOD,
+            Blocks.ACACIA_LOG, Blocks.ACACIA_WOOD, Blocks.STRIPPED_ACACIA_LOG, Blocks.STRIPPED_ACACIA_WOOD,
+            Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_WOOD,
+            Blocks.MANGROVE_LOG, Blocks.MANGROVE_WOOD, Blocks.STRIPPED_MANGROVE_LOG, Blocks.STRIPPED_MANGROVE_WOOD,
+            Blocks.CHERRY_LOG, Blocks.CHERRY_WOOD, Blocks.STRIPPED_CHERRY_LOG, Blocks.STRIPPED_CHERRY_WOOD,
+            Blocks.CRIMSON_STEM, Blocks.STRIPPED_CRIMSON_STEM, Blocks.CRIMSON_HYPHAE, Blocks.STRIPPED_CRIMSON_HYPHAE,
+            Blocks.WARPED_STEM, Blocks.STRIPPED_WARPED_STEM, Blocks.WARPED_HYPHAE, Blocks.STRIPPED_WARPED_HYPHAE
+        }) setRecipe(log, new ItemStack(NtmItems.POWDER_SAWDUST.get(), 4));
+        for(Block plank : new Block[] {
+            Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.BIRCH_PLANKS, Blocks.JUNGLE_PLANKS,
+            Blocks.ACACIA_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.MANGROVE_PLANKS, Blocks.CHERRY_PLANKS,
+            Blocks.CRIMSON_PLANKS, Blocks.WARPED_PLANKS, Blocks.BAMBOO_PLANKS
+        }) setRecipe(plank, new ItemStack(NtmItems.POWDER_SAWDUST.get(), 1));
     }
 
     private static void registerBasaltRecipe(OreBasaltBlock.BasaltOreType type, ItemStack output) {

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:clay_ball"
+    },
+    "D": {
+      "item": "hbmsntm:ducrete"
+    },
+    "L": {
+      "item": "hbmsntm:plate_lead"
+    }
+  },
+  "pattern": [
+    "CDC",
+    "DLD",
+    "CDC"
+  ],
+  "result": {
+    "count": 4,
+    "id": "hbmsntm:brick_ducrete"
+  }
+}

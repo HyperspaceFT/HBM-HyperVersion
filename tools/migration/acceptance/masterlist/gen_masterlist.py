@@ -24,6 +24,9 @@ Inputs (inputs/ next to this script, or --inputs):
     inputs/mapping.toml     scenario file -> run directory, with source, lane, group, pending
     inputs/candidates.toml  hand-placed rows (candidate sections, GameTest rows, stations,
                             stability, release form), annotations and overrides
+    migration/*-candidates.toml  (--batch-candidates) each batch's "主清单候选" as [[row]] tables with the fields and
+                            checks of a candidates.toml [[row]]; their rows join the hand-placed ones, an id given twice
+                            (in two files or in one) is a problem, and a table other than [[row]] is a problem
     inputs/budget.toml      measured stage and session times given by the task book, and a [text] table with the
                             wording that belongs to one Goal (intro, header notes, provenance regex, ...); without
                             [stages] and [stage_refs] the budget sections are left out
@@ -73,6 +76,7 @@ RUN_ROOTS = [ROOT / "build/migration/acceptance-runs"]  # extended by mapping.to
 GT_DIR = ROOT / "src/main/java/com/hbm/gametest"
 INPUTS = HERE / "inputs"
 FEATURES_JSON = ROOT / "migration/features.json"
+BATCH_CANDIDATES = ROOT / "migration"  # README "任务书与卡片的写法" item 9: migration/<batch>-candidates.toml
 OUT_DIR = ROOT / "build/migration/masterlist"
 LANES = ["只留 GameTest（规则 2）", "脚本（单人）", "脚本（专服）", "用户站点", "游戏外脚本"]
 VERDICT = {"pass": "通过", "fail": "不通过", "review": "待人看", "not-run": "未执行", "record": "记录"}
@@ -191,10 +195,20 @@ def under_root(p):
     return p if p.is_absolute() else ROOT / p
 
 
+def batch_candidate_files(args):
+    """[(path, parsed)] of the batches' candidate files, sorted by name."""
+    d = under_root(args.batch_candidates)
+    return [(p, tomllib.loads(p.read_text(encoding="utf-8"))) for p in sorted(d.glob("*-candidates.toml"))] if d.is_dir() else []
+
+
 def load_inputs(args):
     d = under_root(args.inputs)
     read = lambda name: tomllib.loads((d / name).read_text(encoding="utf-8"))
-    return read("mapping.toml"), read("candidates.toml"), read("budget.toml")
+    cand = read("candidates.toml")
+    batch_rows = [dict(row, _file=rel(path)) for path, data in batch_candidate_files(args) for row in data.get("row", [])]
+    if batch_rows:
+        cand = dict(cand, row=cand.get("row", []) + batch_rows)
+    return read("mapping.toml"), cand, read("budget.toml")
 
 
 def known_features(path):
@@ -219,6 +233,10 @@ def build(args):
     overrides_cli = dict(m.split("=", 1) for m in args.map)
     gt = GameTestIndex(under_root(args.gametest_log), under_root(args.gametest_src))
     problems, rows, timings = [], [], []
+    for path, data in batch_candidate_files(args):
+        other = sorted(set(data) - {"row"})
+        if other:
+            problems.append(f"{rel(path)}：候选文件只收 [[row]]，多了 {other}")
 
     for m in mapping:
         ref = m["scenario"]
@@ -288,6 +306,10 @@ def build(args):
             r["feature"] = o["feature"]
 
     for c in cand.get("row", []):
+        missing = [key for key in ("id", "source", "lane", "target") if not c.get(key)]
+        if missing:
+            problems.append(f"{c.get('_file', 'candidates.toml')}：[[row]] {c.get('id', '?')} 缺 {missing}")
+            continue
         result = c.get("result", "—")
         gts = c.get("gametests", [])
         if gts:
@@ -351,9 +373,12 @@ def build(args):
                 problems.append(f"replaced：{p['old']} 的去向 {n} 不是表里的行")
 
     ids = collections.Counter(r["id"] for r in rows)
+    files = collections.defaultdict(list)
+    for c in cand.get("row", []):
+        files[c.get("id")].append(c.get("_file", "candidates.toml"))
     for i, n in ids.items():
         if n > 1:
-            problems.append(f"编号重复：{i} ×{n}")
+            problems.append(f"编号重复：{i} ×{n}" + (f"（{'、'.join(files[i])}）" if any(f != "candidates.toml" for f in files[i]) else ""))
     for r in rows:
         if r["lane"] not in LANES:
             problems.append(f"{r['id']}：道 {r['lane']} 不在五条道里")
@@ -770,6 +795,7 @@ def parse_args(argv=None):
     ap.add_argument("--label", default="", help="Goal or version label written into the titles, e.g. 'Goal N'")
     ap.add_argument("--inputs", default=str(INPUTS), help="directory with mapping.toml, candidates.toml and budget.toml")
     ap.add_argument("--features", default=str(FEATURES_JSON), help="feature table (features.json) the feature names are checked against")
+    ap.add_argument("--batch-candidates", default=str(BATCH_CANDIDATES), help="directory whose *-candidates.toml files add [[row]] tables (default migration/)")
     ap.add_argument("--run-root", action="append", default=[], help="extra directory of runs (besides build/migration/acceptance-runs and mapping.toml run_roots)")
     ap.add_argument("--out", default=str(OUT_DIR / "masterlist.md"))
     ap.add_argument("--report", default=str(OUT_DIR / "report.md"))

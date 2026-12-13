@@ -550,6 +550,37 @@ class Plan(unittest.TestCase):
             placed = json.loads(z.read("g32g-oldworld-v0.31.0/placed.json"))
         self.assertEqual([pc["name"] for pc in p["pieces"]], [pc["name"] for pc in placed["pieces"]])
 
+    def test_v1_0_0_plan_is_the_v1_0_0_fixture(self):
+        p = oldworld.plan("v1.0.0")
+        with zipfile.ZipFile(oldworld.FIXTURES / "v1.0.0-oldworld.zip") as z:
+            placed = json.loads(z.read("oldworld-v1.0.0/placed.json"))
+        self.assertEqual([pc["name"] for pc in p["pieces"]], [pc["name"] for pc in placed["pieces"]])
+        self.assertEqual(sum(len(pc["cells"]) for pc in p["pieces"]), 108)
+
+    def test_v1_1_0_adds_the_four_machines_with_the_molten_stacks(self):
+        old = [pc["name"] for pc in oldworld.plan("v1.0.0")["pieces"]]
+        p = oldworld.plan("v1.1.0")
+        names = [pc["name"] for pc in p["pieces"]]
+        new = ["cyclotron-core", "electrolyser-molten", "deuterium-extractor", "deuterium-tower-core"]
+        self.assertEqual(names[:len(old)] + names[len(old) + len(new):], old)
+        self.assertEqual(sorted(set(names) - set(old)), sorted(new))
+        self.assertEqual(p["data_kinds"], oldworld.plan("v1.0.0")["data_kinds"])
+        cells = {pc["name"]: pc["cells"] for pc in p["pieces"]}
+        for name in new:
+            self.assertEqual(len(cells[name]), 1, name)
+            pos, state, nbt = cells[name][0]
+            self.assertTrue(oldworld.in_area(pos), name)
+            self.assertIsNotNone(nbt, name)
+        fields = oldworld.flatten(cells["electrolyser-molten"][0][2])
+        for key in ("leftType", "leftAmount", "rightType", "rightAmount"):
+            self.assertIn(key, fields)
+        self.assertGreater(fields["leftAmount"], 0)
+        self.assertGreater(fields["rightAmount"], 0)
+        self.assertNotIn("processFluidTime", fields)
+        # no two cells of the whole plan share a position
+        every = [tuple(pos) for pc in p["pieces"] for pos, state, nbt in pc["cells"]]
+        self.assertEqual(len(every), len(set(every)))
+
     def test_generate_needs_a_player_for_the_player_steps(self):
         with tempfile.TemporaryDirectory(dir=common.REPO / "build") as tmp:
             with self.assertRaises(SystemExit) as cm:
@@ -645,6 +676,54 @@ class AllowMeteors(unittest.TestCase):
     def test_the_helper(self):
         self.assertEqual(oldworld.meteor_args(True), ["--allow-meteors"])
         self.assertEqual(oldworld.meteor_args(False), [])
+
+
+class FailedStartCleanup(unittest.TestCase):
+    """generate and control, like load_world, delete the throwaway world a failed server start left in run/, and only one that start made."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(dir=common.REPO / "build")
+        self.work = Path(self._tmp.name)
+        self.accept = self.work / "run" / "accept-x"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def run_failing(self, existed, make, *argv):
+        if self.accept.exists():
+            shutil.rmtree(self.accept)
+        if existed:
+            self.accept.mkdir(parents=True)
+        accept = self.accept
+        roots = []
+
+        class Starting(Recorder):
+            def __call__(self, script, *args):
+                if script == "server.py" and args[0] == "start" and make:
+                    accept.mkdir(parents=True, exist_ok=True)
+                return super().__call__(script, *args)
+
+        def accept_world(tag, root=None):
+            roots.append((tag, root))
+            return accept
+        rec = Starting(start_code=1)
+        with mock.patch.object(oldworld, "tool", rec), mock.patch.object(oldworld, "keep_logs", lambda *a: []), \
+                mock.patch.object(oldworld, "accept_world", accept_world):
+            self.assertEqual(oldworld.main(["--work", str(self.work), *argv]), 1)
+        return [c for sc, c in rec.calls if sc == "server.py" and c[0] == "delete-world"], roots
+
+    def test_generate(self):
+        tag = oldworld.current_version()
+        stag = "g32g-gen-" + oldworld.key_of(tag)
+        for existed, make, deleted in ((False, True, True), (True, False, False), (False, False, False), (True, True, False)):
+            calls, roots = self.run_failing(existed, make, "generate", "--tag", tag, "--mode", "current", "--player", "p")
+            self.assertEqual(calls, [("delete-world", "--tag", stag, "--root", str(common.REPO))] if deleted else [], (existed, make))
+            self.assertTrue(roots and all(r == (stag, common.REPO) for r in roots), roots)
+
+    def test_control(self):
+        for existed, make, deleted in ((False, True, True), (True, False, False), (False, False, False), (True, True, False)):
+            calls, roots = self.run_failing(existed, make, "control")
+            self.assertEqual(calls, [("delete-world", "--tag", "g32g-control")] if deleted else [], (existed, make))
 
 
 class OpenPlayer(unittest.TestCase):

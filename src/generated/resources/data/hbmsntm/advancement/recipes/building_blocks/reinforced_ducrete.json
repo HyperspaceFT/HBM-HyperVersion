@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_brick_ducrete": {
+      "conditions": {
+        "items": [
+          {
+            "items": "hbmsntm:brick_ducrete"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbmsntm:reinforced_ducrete"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_brick_ducrete"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbmsntm:reinforced_ducrete"
+    ]
+  }
+}

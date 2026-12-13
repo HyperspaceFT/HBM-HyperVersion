@@ -71,10 +71,19 @@ public class ResourceManager {
     public static final ResourceLocation CHEMICAL_PLANT_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/chemical_plant.png");
     public static final ResourceLocation CHEMICAL_PLANT_FLUID_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/chemical_plant_fluid.png");
     public static final ResourceLocation PUREX_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/purex.png");
+    public static final ResourceLocation ELECTROLYSER_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/electrolyser.png");
+    public static final ResourceLocation CYCLOTRON_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/cyclotron.png");
+    public static final ResourceLocation CYCLOTRON_ASHES_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/cyclotron_ashes.png");
+    public static final ResourceLocation CYCLOTRON_BOOK_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/cyclotron_book.png");
+    public static final ResourceLocation CYCLOTRON_GAVEL_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/cyclotron_gavel.png");
+    public static final ResourceLocation CYCLOTRON_COIN_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/cyclotron_coin.png");
+    public static final ResourceLocation DEUTERIUM_TOWER_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/machine_deuterium_tower.png");
     public static final ResourceLocation BOILER_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/boiler.png");
     public static final ResourceLocation INDUSTRIAL_BOILER_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/industrial_boiler.png");
     public static final ResourceLocation HEATER_FIREBOX_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/firebox.png");
     public static final ResourceLocation STIRLING_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/stirling.png");
+    public static final ResourceLocation STIRLING_STEEL_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/stirling_steel.png");
+    public static final ResourceLocation STIRLING_CREATIVE_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/stirling_creative.png");
     public static final ResourceLocation STEAM_ENGINE_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/steam_engine.png");
     public static final ResourceLocation diesel_tex = NuclearTechMod.withDefaultNamespace("textures/models/machines/dieselgen.png");
     public static final ResourceLocation RTG_TEX = NuclearTechMod.withDefaultNamespace("textures/models/machines/rtg.png");
@@ -113,6 +122,7 @@ public class ResourceManager {
 
     // Blast
     public static final ResourceLocation TOM_BLAST_TEX = NuclearTechMod.withDefaultNamespace("textures/models/explosion/tom_blast.png");
+    public static final ResourceLocation EMP_BLAST_TEX = NuclearTechMod.withDefaultNamespace("textures/models/explosion/emp_blast.png");
 
     // Boxcar
     public static final ResourceLocation TOM_MAIN_TEX = NuclearTechMod.withDefaultNamespace("textures/models/weapon/tom_main.png");
@@ -389,6 +399,9 @@ public class ResourceManager {
     public static IModelCustom gasCentrifuge;
     public static IModelCustom chemical_plant;
     public static IModelCustom purex;
+    public static IModelCustom electrolyser;
+    public static IModelCustom cyclotron;
+    public static IModelCustom deuterium_tower;
     public static IModelCustom boiler;
     public static IModelCustom boiler_burst;
     public static IModelCustom industrial_boiler;
@@ -420,6 +433,7 @@ public class ResourceManager {
     public static IModelCustom tom_flame;
 
     public static IObjRenderer casings;
+    public static IObjRenderer ring;
 
     // Bomber
     public static IModelCustom dornier;
@@ -571,6 +585,9 @@ public class ResourceManager {
         gasCentrifuge = new HFRWavefrontObject("models/obj/machines/gas_centrifuge.obj").asVBO();
         chemical_plant = new HFRWavefrontObject("models/obj/machines/chemical_plant.obj").asVBO();
         purex = new HFRWavefrontObject("models/obj/machines/purex.obj").asVBO();
+        electrolyser = new HFRWavefrontObject("models/obj/machines/electrolyser.obj").asVBO();
+        cyclotron = new HFRWavefrontObject("models/obj/machines/cyclotron.obj").asVBO();
+        deuterium_tower = new HFRWavefrontObject("models/obj/machines/machine_deuterium_tower.obj").asVBO();
         boiler = new HFRWavefrontObject("models/obj/machines/boiler.obj").asVBO();
         boiler_burst = new HFRWavefrontObject("models/obj/machines/boiler_burst.obj").asVBO();
         industrial_boiler = new HFRWavefrontObject("models/obj/machines/industrial_boiler.obj").asVBO();
@@ -600,6 +617,7 @@ public class ResourceManager {
         tom_flame = new HFRWavefrontObject("models/obj/weapons/tom_flame.obj").asVBO();
 
         casings = new HFRWavefrontObject("models/obj/effect/casings.obj").getRenderer();
+        ring = new HFRWavefrontObject("models/obj/effect/ring.obj").getRenderer();
 
         dornier = new HFRWavefrontObject("models/obj/dornier.obj").asVBO();
         b29 = new HFRWavefrontObject("models/obj/b29.obj").asVBO();

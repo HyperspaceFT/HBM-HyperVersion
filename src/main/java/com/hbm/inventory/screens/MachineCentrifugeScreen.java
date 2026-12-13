@@ -25,6 +25,10 @@ public class MachineCentrifugeScreen extends InfoScreen<MachineCentrifugeMenu> {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         super.render(guiGraphics, mouseX, mouseY, partialTicks);
         this.drawElectricityInfo(guiGraphics, mouseX, mouseY, this.leftPos + 8, this.topPos + 18, 16, 37, this.be.getPower(), this.be.getMaxPower());
+        // Original GUIMachineCentrifuge.java:34-39: the upgrade list on the 8x8 icon
+        this.drawCustomInfoStat(guiGraphics, mouseX, mouseY, this.leftPos + 160, this.topPos + 16, 8, 8,
+                Component.translatable("container.upgrade"), Component.translatable("container.upgrade.speed"),
+                Component.translatable("container.upgrade.power"), Component.translatable("container.upgrade.overdrive"));
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
@@ -54,5 +58,7 @@ public class MachineCentrifugeScreen extends InfoScreen<MachineCentrifugeMenu> {
                 progress -= piece;
             }
         }
+
+        this.drawInfoPanel(guiGraphics, this.leftPos + 160, this.topPos + 16, 8);
     }
 }

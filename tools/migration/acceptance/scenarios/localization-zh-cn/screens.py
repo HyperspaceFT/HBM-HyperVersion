@@ -5,7 +5,8 @@ beside the crosshair), then opened with an empty hand on its front cell; every t
 gauges, tooltips drawn without hovering are not included) is read with the hud step. Item tooltips are layer 1's. A text
 that is a translation key or still holds a placeholder is a leak; a run of Latin letters in a Chinese screen is listed
 for a person, since units, symbols and machine names (RBMK, ZIRNOX, HE, mB) are legitimately Latin. The complete
-findings go to <run>/language-scan-screens.json.
+findings go to <run>/language-scan-screens.json. The electrolyser's second page (the metal page) is reached with its page button
+and read the same way.
 
 Three rows ride on the same pass, each under the feature that owns the screen:
 - diesel-power.screen-no-title and combustion-power.screen-no-title: the diesel generator and the industrial combustion engine
@@ -46,7 +47,11 @@ MACHINES = (
     'machine_turbofan', 'machine_fluid_tank', 'machine_well', 'machine_pumpjack', 'machine_fracking_tower', 'pump_electric',
     'machine_compressor', 'machine_refinery', 'machine_vacuum_distill', 'machine_catalytic_cracker', 'machine_fraction_tower',
     'machine_coker', 'machine_zirnox', 'machine_waste_drum', 'machine_purex', 'rbmk_console',
+    # 1.1: the cyclotron, the electrolyser (both pages), the deuterium extractor and tower (look overlays), the steel and creative Stirling engines
+    'machine_cyclotron', 'machine_electrolyser', 'machine_deuterium_extractor', 'machine_deuterium_tower', 'machine_stirling_steel',
+    'machine_stirling_creative',
 )
+ELECTROLYSER_PAGE_BUTTON = (35, 88)     # GUI x 8..61, y 83..94 (original GUIElectrolyserFluid.java:42-43, GUIElectrolyserMetal.java:58-59)
 KEY = re.compile(r'(?<![\w.])(?:[a-z][a-z0-9_]*\.)+[a-z0-9_]+(?![\w.])')
 PLACEHOLDER = re.compile(r'%(?:\d+\$)?[sdf]')
 LATIN = re.compile(r'[A-Za-z][A-Za-z\'-]{2,}(?:\s+[A-Za-z][A-Za-z\'-]+)*')
@@ -164,9 +169,15 @@ def scan(ctx):
                 if block == 'machine_assembly_machine':
                     read = selector_outputs(ctx)
                     row['selector'], row['selector_tips'] = read or (None, None)
+                if block == 'machine_electrolyser':
+                    ctx.step('click', at=[hud['gui_left'] + ELECTROLYSER_PAGE_BUTTON[0], hud['gui_top'] + ELECTROLYSER_PAGE_BUTTON[1]], after=6, allow_fail=True)
+                    ctx.step('wait', ticks=6)
+                    row['screen2'] = ctx.step('screen', expect='', allow_fail=True).get('screen')
+                    page2 = ctx.step('hud', frames=4)
+                    row['texts2'] = [t['text'] for t in page2['texts'] if not t['text'].startswith('tooltip: ')]
                 ctx.step('close')
                 ctx.step('wait', ticks=2)
-        texts = row.get('texts', []) + row.get('overlay', [])
+        texts = row.get('texts', []) + row.get('texts2', []) + row.get('overlay', [])
         row['leaks'] = leaks_of(texts)
         row['latin'] = sorted({m.group(0) for t in texts for m in LATIN.finditer(t)})
         rows.append(row)
@@ -184,7 +195,9 @@ def report(ctx, rows):
         '%s: %s' % (r['block'], ', '.join(r['latin'][:6])) for r in latin[:12])), evidence=['language-scan-screens.json'])
     ctx.review('localization-zh-cn.screens-opened', 'placed %d of %d; screens %d; look overlays %d; not opened: %s' % (
         sum(r['placed'] for r in rows), len(rows), sum(1 for r in rows if r.get('screen')), sum(1 for r in rows if r.get('overlay')),
-        ', '.join(r['block'] for r in rows if r['placed'] and not r.get('screen'))), evidence=['language-scan-screens.json'])
+        ', '.join(r['block'] for r in rows if r['placed'] and not r.get('screen')))
+               + '; electrolyser page button -> %s' % next((r.get('screen2') for r in rows if r['block'] == 'machine_electrolyser'), None),
+               evidence=['language-scan-screens.json'])
     for eid, block in (('diesel-power.screen-no-title', 'machine_diesel'), ('combustion-power.screen-no-title', 'machine_combustion_engine')):
         row = next((r for r in rows if r['block'] == block), None)
         if not row or not row.get('screen') or not row.get('title'):

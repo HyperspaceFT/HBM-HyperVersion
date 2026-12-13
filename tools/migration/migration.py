@@ -70,21 +70,35 @@ def fingerprint(path: Path) -> dict:
             canonical = raw.decode("utf-8-sig").replace("\r\n", "\n").encode("utf-8")
         except UnicodeDecodeError:
             pass
-    return {"sha256": hashlib.sha256(canonical).hexdigest(),
-            "raw_sha256": hashlib.sha256(raw).hexdigest(), "size": len(raw)}
+    raw_sha256 = hashlib.sha256(raw).hexdigest()
+    # Binary files and LF text without a BOM normalize to their own bytes: one hash serves both fields.
+    return {"sha256": raw_sha256 if canonical == raw else hashlib.sha256(canonical).hexdigest(),
+            "raw_sha256": raw_sha256, "size": len(raw)}
 
 
-def inventory(repo: Path, *, target: bool = False) -> dict:
-    names = git(repo, "ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")
-    result = {}
+def scanned_names(repo: Path, *, target: bool = False, which: tuple = ("--cached", "--others")) -> list[str]:
+    """The files inventory() reads: tracked and untracked-not-ignored, by default; narrowed to the target scope."""
+    names = git(repo, "ls-files", "-z", *which, "--exclude-standard").split("\0")
+    result = []
     for name in sorted(set(filter(None, names))):
         relative_path(name)
         if target and not (name.startswith(("src/", "data/")) or name in BUILD_FILES):
             continue
         if ".cache" in PurePosixPath(name).parts or name.endswith("/.migration-stamp.json"):
             continue
+        result.append(name)
+    return result
+
+
+def inventory(repo: Path, *, target: bool = False, stats: dict | None = None) -> dict:
+    """Fingerprints of the scanned files; with `stats`, also each file's (size, mtime_ns) taken before it is read."""
+    result = {}
+    for name in scanned_names(repo, target=target):
         path = inside(repo, repo / name)
         if path.is_file():
+            if stats is not None:
+                status = path.stat()
+                stats[name] = (status.st_size, status.st_mtime_ns)
             result[name] = fingerprint(path)
     return result
 
@@ -94,10 +108,28 @@ def checkout_state(repo: Path) -> dict:
             "dirty_status": git(repo, "status", "--porcelain=v1", "--untracked-files=all")}
 
 
-def ensure_stable(repo: Path, before: dict, files: dict, *, target: bool = False) -> None:
-    # Porcelain alone cannot detect a second edit to an already-dirty file.
-    if inventory(repo, target=target) != files:
-        raise MigrationError(f"File contents changed during scan: {repo}; retry with stable checkouts")
+def ensure_stable(repo: Path, before: dict, files: dict, *, target: bool = False, stats: dict | None = None) -> None:
+    """The checkout did not change while it was scanned.
+
+    Porcelain alone cannot detect a second edit to an already-dirty file. Every scanned file must keep the (size, mtime_ns)
+    it had before it was read, and the modified and untracked files, whose edits porcelain cannot see again, are hashed
+    a second time; without `stats` the whole inventory is read again.
+    """
+    if stats is None:
+        if inventory(repo, target=target) != files:
+            raise MigrationError(f"File contents changed during scan: {repo}; retry with stable checkouts")
+    else:
+        now = {}
+        for name in scanned_names(repo, target=target):
+            path = inside(repo, repo / name)
+            if path.is_file():
+                status = path.stat()
+                now[name] = (status.st_size, status.st_mtime_ns)
+        if now != stats or set(now) != set(files):
+            raise MigrationError(f"File contents changed during scan: {repo}; retry with stable checkouts")
+        dirty = scanned_names(repo, target=target, which=("--modified", "--others"))
+        if any(fingerprint(inside(repo, repo / name)) != files[name] for name in dirty if name in files):
+            raise MigrationError(f"File contents changed during scan: {repo}; retry with stable checkouts")
     if checkout_state(repo) != before:
         raise MigrationError(f"Checkout changed during scan: {repo}; retry after edits/updates finish")
 
@@ -162,10 +194,11 @@ def snapshot(source: Path, target: Path, manifest: dict, allow_dirty: bool = Fal
     missing = validate_manifest(manifest, source, target)
     if missing:
         raise MigrationError("Cannot snapshot missing manifest files:\n" + "\n".join(missing))
-    source_files = inventory(source)
-    target_files = inventory(target, target=True)
-    ensure_stable(source, source_state, source_files)
-    ensure_stable(target, target_state, target_files, target=True)
+    source_stats, target_stats = {}, {}
+    source_files = inventory(source, stats=source_stats)
+    target_files = inventory(target, target=True, stats=target_stats)
+    ensure_stable(source, source_state, source_files, stats=source_stats)
+    ensure_stable(target, target_state, target_files, target=True, stats=target_stats)
     return {"schema_version": SCHEMA_VERSION,
             "kind": "observed-snapshot-not-parity-acceptance",
             "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -220,11 +253,12 @@ def compare(baseline: dict, source: Path, target: Path, manifest: dict) -> dict:
         raise MigrationError("Input is not an observed migration snapshot")
     source_state, target_state = checkout_state(source), checkout_state(target)
     missing = validate_manifest(manifest, source, target)
-    source_files, target_files = inventory(source), inventory(target, target=True)
+    source_stats, target_stats = {}, {}
+    source_files, target_files = inventory(source, stats=source_stats), inventory(target, target=True, stats=target_stats)
     delta = {"source": changes(baseline["source"]["files"], source_files),
              "target": changes(baseline["target"]["files"], target_files)}
-    ensure_stable(source, source_state, source_files)
-    ensure_stable(target, target_state, target_files, target=True)
+    ensure_stable(source, source_state, source_files, stats=source_stats)
+    ensure_stable(target, target_state, target_files, target=True, stats=target_stats)
     changed = {side: set(sum((delta[side][key] for key in ("added", "removed", "modified")), []))
                for side in ("source", "target")}
     old_features = {item["id"]: item for item in baseline["manifest"]["features"]}
@@ -339,6 +373,8 @@ def main(argv: list[str] | None = None) -> int:
     assets.add_argument("--output", type=Path, help="Optional JSON, inside TARGET/build/migration")
     audit = sub.add_parser("audit", help="Read-only resource audit, optionally compare a built JAR")
     audit.add_argument("--jar", type=Path)
+    audit.add_argument("--no-localization", action="store_true",
+                       help="Leave out the localization audit (the final chain runs it as its own step)")
     audit.add_argument("--output", type=Path, help="Optional JSON, inside TARGET/build/migration")
     localization = sub.add_parser("localization", help="Check Chinese coverage, reviewed sources and formatting without changing translations")
     localization.add_argument("--output", type=Path, help="Optional JSON, inside TARGET/build/migration")
@@ -365,7 +401,7 @@ def main(argv: list[str] | None = None) -> int:
             result = audit_localization(source, target)
         elif args.command == "audit":
             from resource_audit import audit_resources
-            result = audit_resources(target, args.jar, localization_source=source)
+            result = audit_resources(target, args.jar, localization_source=source, localization=not args.no_localization)
         elif args.command == "assets":
             result = asset_candidates(inventory(source), inventory(target, target=True))
         else:

@@ -85,7 +85,7 @@ import static com.hbm.gametest.SmokeTestSupport.guard;
  * {@link MaterialSystemGameTests}; every test has its own batch.
  * <p>
  * Expected values come from the ORIGINAL, cited beside each group of checks (CrucibleRecipes.java:58-127; TileEntityCrucible.java:64-65,
- * 408-430,455-503; MatDistribution.java:85; AnvilRecipes.java:60-72,879-962,1057-1076; NTMAnvil.java:42-49; CraftingManager.java:294-296;
+ * 408-430,455-503; MatDistribution.java:85; AnvilRecipes.java:63-75,879-962,1057-1076; NTMAnvil.java:42-49; CraftingManager.java:294-296;
  * SerializableRecipe.java:142-156), not from the NEO implementation. NEO-only expectations are marked as such.
  * <p>
  * Real classes and state: the recipe lists the server loaded, the registered items and recipes, a real crucible placed the way a player
@@ -371,7 +371,7 @@ public class CrucibleAlloyGameTests {
         done(helper, "alloy_acceptance");
     }
 
-    // 4. ferrouranium anvil (AnvilRecipes.java:62-72 iron / lead anvil + 10 ingot_ferrouranium -> anvil_ferrouranium, smithing tier 1;
+    // 4. ferrouranium anvil (AnvilRecipes.java:63-75 iron / lead anvil + 10 ingot_ferrouranium -> anvil_ferrouranium, smithing tier 1;
     // NTMAnvil.java:42-49 tiers; AnvilRecipes.java:879-884 moderator row at tier 4; :1070-1076 isTierValid: tier >= tierLower without an upper bound)
     @GameTest(template = TEMPLATE, batch = "alloy_anvil_ferrouranium", timeoutTicks = 100)
     public static void anvil_ferrouranium(GameTestHelper helper) {
@@ -522,7 +522,7 @@ public class CrucibleAlloyGameTests {
             }
             check(anvilRecipes.size() == 2 && anvilRecipes.contains(id("anvil_iron")) && anvilRecipes.contains(id("anvil_lead")), "recipes making an anvil: " + anvilRecipes + ", expected anvil_iron and anvil_lead");
 
-            // smithing: 18 upgrade rows (iron then lead for each target, baseline AnvilRecipes.java:99-124) and the 5 special recipes, unchanged
+            // smithing: 18 upgrade rows (iron then lead for each target, NEO's baseline AnvilRecipes.java:99-124) and the 5 special recipes, unchanged
             NTMAnvilBlock.Variant[] targets = { NTMAnvilBlock.Variant.STEEL, NTMAnvilBlock.Variant.DESH, NTMAnvilBlock.Variant.FERROURANIUM, NTMAnvilBlock.Variant.SATURNITE,
                     NTMAnvilBlock.Variant.BISMUTH_BRONZE, NTMAnvilBlock.Variant.ARSENIC_BRONZE, NTMAnvilBlock.Variant.FERRIC_SCHRABIDATE, NTMAnvilBlock.Variant.DINEUTRONIUM,
                     NTMAnvilBlock.Variant.OSMIRIDIUM };
@@ -545,9 +545,12 @@ public class CrucibleAlloyGameTests {
             Class<?>[] special = { AnvilSmithingCyanideRecipe.class, AnvilSmithingRenameRecipe.class, AnvilSmithingCastMoldRecipe.class, AnvilSmithingIngotMoldRecipe.class, AnvilSmithingBladeMoldRecipe.class };
             for(int s = 0; s < special.length; s++) check(smithing.get(18 + s).getClass() == special[s], "smithing row " + (18 + s) + " is " + smithing.get(18 + s).getClass().getSimpleName() + ", expected " + special[s].getSimpleName());
 
-            // construction rows before the twelve RBMK rows: count and the tiers of the wire, desh, bismuth, HEV and lunar rows
+            // construction rows before the twelve RBMK rows: count and the tiers of the wire, desh, bismuth, HEV and lunar rows; 1.1F added the
+            // tier-2 deuterium extractor and tier-4 deuterium tower rows before the large pylon (original AnvilRecipes.java:466-484 at 9889c8e8f); 1.1G added
+            // the steel stirling engine's two tier-2 construction rows (one per copper ingot) and its three tier-2 recycling rows (original AnvilRecipes.java:339-346,
+            // :696-714, :723-732)
             List<AnvilConstructionRecipe> all = AnvilRecipes.getConstruction();
-            int start = 106;
+            int start = 113;
             check(all.size() == start + 12, "construction has " + all.size() + " rows, expected the start's " + start + " + 12");
             Item[] wires = { NtmItems.WIRE_GOLD.get(), NtmItems.WIRE_COPPER.get(), NtmItems.WIRE_ALUMINIUM.get(), NtmItems.WIRE_ZIRCONIUM.get(), NtmItems.WIRE_LEAD.get(), NtmItems.WIRE_TUNGSTEN.get(),
                     NtmItems.WIRE_SCHRABIDIUM.get(), NtmItems.WIRE_STEEL.get(), NtmItems.WIRE_MAGNETIZED_TUNGSTEN.get(), NtmItems.WIRE_CARBON.get(), NtmItems.WIRE_RED_COPPER.get() };
@@ -563,7 +566,7 @@ public class CrucibleAlloyGameTests {
             }
             int lastTier4 = 0;
             for(int k = 0; k < start; k++) if(all.get(k).tierLower >= TIER_NUCLEAR) lastTier4++;
-            check(lastTier4 == 14, lastTier4 + " start rows need tier 4, expected 14 (11 wires, bismuth plate, HEV and lunar plates)");
+            check(lastTier4 == 15, lastTier4 + " start rows need tier 4, expected 15 (11 wires, bismuth plate, HEV and lunar plates, deuterium tower)");
 
             // a desh anvil (tier 3) executes the tier-3 plate_desh row and not a tier-4 wire row
             int deshRow = rowMaking(all, start, NtmItems.PLATE_DESH.get(), 4);

@@ -7,8 +7,9 @@ Expected values follow the 1.7.10 original:
   particles of `randomDisplayTick`: asbestos gas throws a `townaura` speck in one of five display ticks (BlockGasAsbestos.java:24-29), and every
   gas block, radon included, throws a `vanillaExt` cloud in its colour only while the player wears the ash glasses on the head
   (BlockGasBase.java:139-155, `ArmorUtil.checkArmorPiece(p, ModItems.ashglasses, 3)`). Radon gas is therefore invisible bare-headed in the original.
-  NEO has no ash glasses item; its gas blocks ask for a golden helmet instead (GasBaseBlock.java:99) and its asbestos gas throws an ash particle
-  (GasAsbestosBlock.java:28), so the second uranium pass wears the golden helmet.
+  NEO has no ash glasses item; its gas blocks ask for a golden helmet instead (GasBaseBlock.java:99) and its asbestos gas draws the `townaura`
+  speck as Minecraft's mycelium particle, the same speck as dense radon and meltdown gas (GasAsbestosBlock.java:26-31, GasRadonDenseBlock.java:48,
+  GasMeltdownBlock.java:50), so the second uranium pass wears the golden helmet.
 The ore is mined with real attack steps and an iron pickaxe in a survival game; the gas is read in the client's block states around the broken cell (it
 starts to move 10 ticks after it appears), after the gas of the pass was cleared away before the break; the pictures are for a person.
 """
@@ -60,8 +61,9 @@ def expectations():
          'around the broken cell, more of them over the following pictures',
          'original BlockGasBase.java:139-155 (vanillaExt cloud in the gas colour 0.1 / 0.8 / 0.1 for radon); NEO GasBaseBlock.java:99'),
         ('materials.ore-asbestos-gas-look',
-         'pictures right after the second asbestos ore broke, bare-headed: grey-white ash specks float in and around the broken cell',
-         'original BlockGasAsbestos.java:24-29 (townaura particle, one display tick in five)'),
+         'pictures right after the second asbestos ore broke, bare-headed: small grey specks (the mycelium particle, as over dense radon gas) float in '
+         'and around the broken cell',
+         'original BlockGasAsbestos.java:24-29 (townaura particle, one display tick in five); NEO GasAsbestosBlock.java:26-31'),
     ]
     return [dict(id=i, text=t, source=s) for i, t, s in E]
 
@@ -162,7 +164,7 @@ def run(ctx):
             (ids[3], 'uranium-helmet', 'uranium ore with a golden helmet on: first picture the moment after the break, then three more 10 ticks apart. '
                                        'Expected: green cloud particles in and around the broken cell'),
             (ids[4], 'asbestos-bare', 'asbestos ore, bare head: first picture the moment after the break, then three more 10 ticks apart. Expected: '
-                                      'grey-white specks (ash particles) floating in and around the broken cell; the last three pictures are 20 ticks after a patch of asbestos gas '
+                                      'small grey specks (mycelium particles, as over dense radon gas) floating in and around the broken cell; the last three pictures are 20 ticks after a patch of asbestos gas '
                                       'blocks (9 x 4 x 4) was filled around the cell, which makes the specks frequent enough to see')):
         if pictures[name]:
             ctx.review(eid, text, pictures[name])

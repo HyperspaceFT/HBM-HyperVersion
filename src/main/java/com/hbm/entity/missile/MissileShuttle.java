@@ -23,9 +23,9 @@ public class MissileShuttle extends MissileBase {
     @Override
     public List<ItemStack> getDebris() {
         List<ItemStack> list = new ArrayList<>();
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 8));
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 2));
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 1));
+        list.add(new ItemStack(NtmItems.PLATE_STEEL.get(), 8));
+        list.add(new ItemStack(NtmItems.THRUSTER_MEDIUM.get(), 2));
+        list.add(new ItemStack(NtmItems.CANISTER_EMPTY.get(), 1));
         list.add(new ItemStack(Blocks.GLASS_PANE, 2));
         return list;
     }

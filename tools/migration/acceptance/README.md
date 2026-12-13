@@ -118,7 +118,7 @@ once a second (in world, window active, fps, last step). Restarting the client c
 | `lang` | `code` | `LanguageManager.setSelected`, `reloadResourcePacks`, `options.save` |
 | `dump` | `from`, `to`, `faces`, `entities`, `air`, `allow_unloaded`, `render_box`, `client_fields` | client block states, block-entity data (client copy: what the server syncs), baked-quad sprites, UVs and tint per face (with empty model data: a model that draws from level data gives its item quads), entities (with `in_render_distance`, and item and count for dropped items and moving belt items); `render_box`: the box the level renderer culls the block entity's renderer by (`BlockEntityRenderer.getRenderBoundingBox`); `client_fields`: a block's `client_fields` object with the client-only fields its save data lacks, for the types `Steps.Dump.clientFields` knows (RBMK autoloader: `syncPiston` as last received, `renderPiston` as drawn, `lastPiston`); positions in chunks the client has not loaded fail the step |
 | `track`, `sounds`, `perf` | `center`, `radius`, `type`, `ticks`; `action`; `charts` | per-frame entity positions (`max_step`, `reversals`); `SoundManager.addListener` events; fps, frame times, integrated-server tick time |
-| `jei` | `action` (`recipes`, `ghost`, `search`, `lookup`), `item`, `target`, `text`, `role` | the executor's own `@JeiPlugin` runtime: recipe focus; the screen's ghost-ingredient targets; the ingredient list after a filter text; the recipe categories and crafting recipes (result, ingredient alternatives) for an item as output or input |
+| `jei` | `action` (`recipes`, `ghost`, `search`, `lookup`), `item`, `target`, `text`, `role` (`output`, `input`, `catalyst`), `category` | the executor's own `@JeiPlugin` runtime: recipe focus, and with `category` (a recipe type id) the recipe screen on that category's tab only (`showRecipes`; `categories` lists the focus's categories, `recipes` the count shown; a category the focus does not reach fails the step); the screen's ghost-ingredient targets; the ingredient list after a filter text; the recipe categories and crafting recipes (result, ingredient alternatives) for an item as output, input or catalyst (`catalyst` is JEI's "uses" of a machine: the categories it is a catalyst of); another role fails the step |
 | `export` | `kind` (`anvil`, `crucible`, `machines`) | writes `DIR/exports/anvil.json` from `AnvilRecipes`, or `DIR/exports/crucible.json`: item → materials by `Mats.getSmeltingMaterialsFromItem` (the crucible's rule) and every mold's cast per material (`MoldItem.Mold.getOutput`), or `DIR/exports/machines.json`: the gas centrifuge cascades, the combination oven's recipes and the RBMK rod → pellet disassembly; closure.py's inputs (the `acceptance-executor/export` scenario runs all three) |
 | `wait`, `chat` | `ticks`; `count`, `expect`, `since_ms` | client ticks; chat lines received since `since_ms` (default: the step's start) |
 | `inv`, `itemtip`, `itemmodel` | —; `item` or `slot`; `item` | the player's slots, selected slot, carried stack and game mode; an item's tooltip lines as the client builds them (Shift/Ctrl/Alt from `mod`); the baked item model's sprites (overrides resolved) |
@@ -242,9 +242,11 @@ directory: `server.py stop` deletes new files under `run/`); the anvil tables, t
 machines export only through the executor's `export` step (one run of the `acceptance-executor/export` scenario writes
 all three; crucible alloys come from `_hbmCrucible.json`). The report names the exports, their hashes and the build that
 wrote them. Fluids are modelled as `fluid:NAME` (`:pN` when pressurised), with the universal tanks and barrels as
-containers; products of machine code and player actions (reactor burn-up and waste, RTG decay, plants grown, pumps, oil
-wells, boilers and turbines, meltdowns, the conveyor wand) come from `closure_sources.json`, each row with its NEO and
-original lines. World-generation blocks show up as `block:<id>`, read at the config defaults. A recipe in a blueprint
+containers; the compressor's generic step (no special row for the fluid and pressure: any fluid one level up, input pressure
+0-4, `MachineCompressorBlockEntity.java:166-170`) gives `fluid:NAME:p<n+1>` from `fluid:NAME:p<n>`, the special rows of
+`_hbmCompressor.json` taking their own (fluid, pressure); products of machine code and player actions (reactor burn-up and
+waste, RTG decay, plants grown, pumps, oil wells, boilers and turbines, meltdowns, the conveyor wand) come from
+`closure_sources.json`, each row with its NEO and original lines. World-generation blocks show up as `block:<id>`, read at the config defaults. A recipe in a blueprint
 pool needs `blueprint:<pool>`, which the matching blueprint folder (`alt.`, `discover.`, `secret.`) from the blueprint
 chests supplies; a table no export names a machine for is no source, and the report lists it. Not modelled: the foundry
 blocks around the crucible and molds.
@@ -261,13 +263,15 @@ stage's scene may hand out at its start and the blocks world generation places w
 ```sh
 python3 -B -X utf8 tools/migration/acceptance/masterlist/gen_masterlist.py --gametest-log build/migration/<chain>/final/gametest.log \
     --label "Goal N" [--out FILE] [--report FILE] [--features-out FILE] [--map <scenario>=<run>] [--run-root DIR] \
-    [--gametest-src DIR] [--inputs DIR] [--features FILE] [--check]
+    [--gametest-src DIR] [--inputs DIR] [--features FILE] [--batch-candidates DIR] [--check]
 ```
 
 One row per expectation, built from `inputs/mapping.toml` (scenario file to run directory under
 `build/migration/acceptance-runs/`, a directory of the mapping's `run_roots` or `--run-root`, or a full path; source, lane,
 group, pending, optionally the feature of the whole file),
-`inputs/candidates.toml` (hand-placed GameTest, station, stability and release rows, annotations, replaced rows) and
+`inputs/candidates.toml` (hand-placed GameTest, station, stability and release rows, annotations, replaced rows), the batches'
+`migration/<batch>-candidates.toml` files (`--batch-candidates DIR`, default `migration/`: `[[row]]` tables only, with the
+fields and checks of a candidates.toml row; an id given twice is a problem) and
 `inputs/budget.toml` (measured stage and session times). Verdicts come from each run's `results.json` and
 `judgments.json`; GameTest rows are found in `src/main/java/com/hbm/gametest/` and confirmed in the chain log. Every row
 has a feature: a scenario row the prefix of its expectation id (or the `feature` of its `[[run]]` or `[[override]]`), a

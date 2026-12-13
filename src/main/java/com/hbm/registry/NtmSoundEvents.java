@@ -35,6 +35,7 @@ public class NtmSoundEvents {
     public static final DeferredHolder<SoundEvent, SoundEvent> PLINK_LARGE = reg("weapon.casing.large");
     public static final DeferredHolder<SoundEvent, SoundEvent> RICOCHET = reg("weapon.ricochet"); // BLOCKS CATEGORY
     public static final DeferredHolder<SoundEvent, SoundEvent> MISSILE_TAKEOFF = reg("weapon.missile_takeoff"); // PLAYERS CATEGORY
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPARK_SHOOT = reg("weapon.spark_shoot"); // PLAYERS CATEGORY
     public static final DeferredHolder<SoundEvent, SoundEvent> MUKE_EXPLOSION = reg("weapon.muke_explosion"); // BLOCKS CATEGORY
     public static final DeferredHolder<SoundEvent, SoundEvent> ROBIN_EXPLOSION = reg("weapon.robin_explosion"); // PLAYERS CATEGORY
     public static final DeferredHolder<SoundEvent, SoundEvent> NUCLEAR_EXPLOSION = reg("weapon.nuclear_explosion"); // BLOCKS CATEGORY, STREAM

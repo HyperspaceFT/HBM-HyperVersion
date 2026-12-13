@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": {
+      "item": "hbmsntm:pellet_buckshot"
+    },
+    "M": {
+      "item": "hbmsntm:mine_ap"
+    }
+  },
+  "pattern": [
+    "L",
+    "M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hbmsntm:mine_shrap"
+  }
+}

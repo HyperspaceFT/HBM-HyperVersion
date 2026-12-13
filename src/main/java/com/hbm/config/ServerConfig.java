@@ -10,6 +10,8 @@ public class ServerConfig {
     public final ModConfigSpec.DoubleValue MINE_NUKE_DAMAGE;
     public final ModConfigSpec.DoubleValue MINE_NAVAL_DAMAGE;
 
+    public final ModConfigSpec.IntValue RADAR_LARGE_RANGE;
+
     public final ModConfigSpec.BooleanValue TAINT_TRAILS;
 
     public final ModConfigSpec.BooleanValue CRATE_KEEP_CONTENTS;
@@ -39,6 +41,13 @@ public class ServerConfig {
                 .comment("Damage for naval mine.")
                 .translation("hbmsntm.configuration.mine_naval_damage")
                 .defineInRange("mine_naval_damage", 60F, 0, Double.MAX_VALUE);
+
+        // Original TileEntityMachineRadarLarge.java:15,24,29 (I:radarLargeRange). The upper bound keeps the radar map index
+        // arithmetic (MachineRadarBlockEntity.java, (index % 200) * range * 2) inside an int.
+        RADAR_LARGE_RANGE = builder
+                .comment("Range of the large radar in blocks.")
+                .translation("hbmsntm.configuration.radarLargeRange")
+                .defineInRange("radarLargeRange", 3_000, 1, 5_000_000);
 
         TAINT_TRAILS = builder
                 .comment("When turned on, taint effect will make trail.")

@@ -136,21 +136,6 @@ def hold(ctx, item):
     return True
 
 
-def empty_hand(ctx):
-    """Selects an empty hotbar slot; when the hotbar is full, swaps an empty inventory slot into the first one."""
-    inv = inventory(ctx)
-    free = next((s for s in range(9) if s not in inv), None)
-    if free is None:
-        main = next((s for s in range(9, 36) if s not in inv), None)
-        ctx.step('key', key='key.keyboard.e', action='tap', after=4)
-        ctx.step('screen', expect='Inventory')
-        ctx.step('hover', slot=main, frames=2)
-        ctx.step('key', key='key.keyboard.1', action='tap', after=3)
-        ctx.step('close')
-        free = 0
-    ctx.step('key', key='key.keyboard.%d' % (free + 1), action='tap', after=2)
-
-
 def place_by_hand(ctx, item, cell, stand, target_face='up'):
     """Takes `item` into the hand, stands at `stand` (feet) and right-clicks the top of the block below `cell`."""
     if not hold(ctx, item):
@@ -264,7 +249,7 @@ def run(ctx):
     cmd(ctx, 'item replace block %d %d 0 container.19 with hbmsntm:upgrade_ejector_3' % (x0 + 1, Y))
     cmd(ctx, 'item replace block %d %d 8 container.21 with hbmsntm:upgrade_stack_2' % (sx, Y))
     # the sorter: iron into the east side's first filter slot (menu slot 25), its mode button (right column, third row) once
-    empty_hand(ctx)
+    _lib.empty_hand(ctx)
     ctx.step('view', pos=[x0 + 6.5, Y, 2.5], look_at=[x0 + 5.5, Y + 0.5, 0.5], fly=False, hide_gui=False)
     ctx.step('use', target=dict(pos=[x0 + 5, Y, 0], face='south'), after=6)
     ctx.step('screen', expect='Router')
@@ -348,7 +333,7 @@ def run(ctx):
         picked = count(ctx, WAND) - wands_before  # the drop may already be picked up
         got = sum(c for i, c in drops if i == WAND) + picked
         return drops, picked, got, (left[0]['block'] if left else None)
-    empty_hand(ctx)
+    _lib.empty_hand(ctx)
     # no correct tool: 2.0 hardness at 1/100 a tick is 200 ticks
     hand_drops, hand_picked, hand_got, hand_left = break_belt(240)
     cmd(ctx, 'item replace entity @s weapon.mainhand with minecraft:wooden_pickaxe')

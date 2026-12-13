@@ -54,6 +54,8 @@ public class NtmBiomeModifiers {
 
     public static final ResourceKey<BiomeModifier> ADD_NETHER_DEPTH_DEPOSITS = registerKey("add_nether_depth_deposits");
 
+    public static final ResourceKey<BiomeModifier> ADD_PLANT_HEMP = registerKey("add_plant_hemp");
+
     public static void bootstrap(BootstrapContext<BiomeModifier> context) {
         HolderGetter<PlacedFeature> placedFeatures = context.lookup(Registries.PLACED_FEATURE);
         HolderGetter<Biome> biomes = context.lookup(Registries.BIOME);
@@ -70,6 +72,9 @@ public class NtmBiomeModifiers {
 
         // The last step: the original world generator runs after vanilla population, so trees and snow are already there
         context.register(ADD_BLUEPRINT_CHEST, new AddFeaturesBiomeModifier(biomes.getOrThrow(BiomeTags.IS_OVERWORLD), HolderSet.direct(placedFeatures.getOrThrow(NtmPlacedFeatures.BLUEPRINT_CHEST_PLACED)), GenerationStep.Decoration.TOP_LAYER_MODIFICATION));
+        // Wild hemp (original HbmWorldGen.java:68-85) also runs after vanilla population, so it does not grow under snow. NEO-only: no
+        // Tom impact gate (NEO keeps no impact data) and the overworld only (NEO has no enableMDOres for the other dimensions)
+        context.register(ADD_PLANT_HEMP, new AddFeaturesBiomeModifier(biomes.getOrThrow(BiomeTags.IS_OVERWORLD), HolderSet.direct(placedFeatures.getOrThrow(NtmPlacedFeatures.PLANT_HEMP_PLACED)), GenerationStep.Decoration.TOP_LAYER_MODIFICATION));
 
         // Original HbmWorldGen.generateNether: the six ores sit behind WorldConfig.netherOre and plutonium additionally behind
         // GeneralConfig.enablePlutoniumOre inside that block; the smoldering netherrack loop is outside it, so it is not gated

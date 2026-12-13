@@ -1,6 +1,4 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "hbmsntm:item/gear_large"
-  }
+  "parent": "minecraft:builtin/entity",
+  "gui_light": "side"
 }

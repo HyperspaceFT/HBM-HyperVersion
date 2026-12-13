@@ -7,6 +7,7 @@ import com.hbm.blockentity.network.NetworkSeparatorBlockEntity;
 import com.hbm.blocks.DummyBlockType;
 import com.hbm.blocks.DummyableBlock;
 import com.hbm.blocks.ILookOverlay;
+import com.hbm.blocks.ITooltipProvider;
 import com.hbm.inventory.screens.NetworkSeparatorScreen;
 import com.hbm.main.NuclearTechMod;
 import com.hbm.util.BobMathUtil;
@@ -16,6 +17,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -30,10 +34,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Network separator (original BlockNetworkSeparator.java:40-97): three blocks wide and two high, the core at the bottom middle and a
+ * Network separator (original BlockNetworkSeparator.java:42-104 at a6d198175): three blocks wide and two high, the core at the bottom middle and a
  * power port at each bottom end. A right-click opens the settings screen.
  */
-public class NetworkSeparatorBlock extends DummyableBlock implements ILookOverlay, IScreenProvider {
+public class NetworkSeparatorBlock extends DummyableBlock implements ILookOverlay, IScreenProvider, ITooltipProvider {
 
     public NetworkSeparatorBlock(Properties properties) {
         super(properties);
@@ -96,5 +100,10 @@ public class NetworkSeparatorBlock extends DummyableBlock implements ILookOverla
                 .append(Component.literal("-> ").withStyle(ChatFormatting.GREEN))
                 .append(middle)
                 .append(Component.literal(" ->").withStyle(ChatFormatting.RED));
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> components, TooltipFlag flag) {
+        this.addStandardInfo(components);
     }
 }

@@ -1,6 +1,7 @@
 package com.hbm.blockentity.machine;
 
 import api.hbm.block.ICrucibleAcceptor;
+import com.hbm.blockentity.IMetalCopiable;
 import com.hbm.blockentity.NtmBlockEntityTypes;
 import com.hbm.blocks.machine.FoundryOutletBlock;
 import com.hbm.inventory.material.Mats;
@@ -11,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -93,6 +95,44 @@ public class FoundryOutletBlockEntity extends FoundryBaseBlockEntity {
         if(!(state.getBlock() instanceof FoundryOutletBlock)) return;
         BlockState updated = state.setValue(FoundryOutletBlock.CLOSED, this.isClosed()).setValue(FoundryOutletBlock.FILTERED, this.filter != null);
         if(updated != state) this.level.setBlock(this.worldPosition, updated, 3);
+    }
+
+    /** Original TileEntityFoundryOutlet.getSettings (:128-139): both inversions and, with a filter set, a one-entry matFilter. */
+    @Override
+    public CompoundTag getSettings(Level level, BlockPos pos) {
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean("invert", this.invertRedstone);
+        tag.putBoolean("invertFilter", this.invertFilter);
+        if(this.filter != null) tag.putIntArray(IMetalCopiable.MAT_FILTER, new int[] { this.filter.id });
+        return tag;
+    }
+
+    /**
+     * Original TileEntityFoundryOutlet.pasteSettings (:141-152): each key is read only if present; the matFilter entry of the chosen index
+     * becomes the filter, and an id no material has leaves the outlet unfiltered, as in the original (IFluidCopiable instead ignores an
+     * unknown fluid id and keeps the tank). An index outside the entries leaves the filter alone. NEO pastes on the server only, as
+     * the settings tool's data is player-writable.
+     */
+    @Override
+    public void pasteSettings(CompoundTag tag, int index, Level level, Player player, BlockPos pos) {
+        if(level.isClientSide) return;
+
+        if(tag.contains("invert")) this.invertRedstone = tag.getBoolean("invert");
+        if(tag.contains("invertFilter")) this.invertFilter = tag.getBoolean("invertFilter");
+        if(tag.contains(IMetalCopiable.MAT_FILTER)) {
+            int[] ids = tag.getIntArray(IMetalCopiable.MAT_FILTER);
+            if(index >= 0 && index < ids.length) this.filter = Mats.matById.get(ids[index]);
+        }
+
+        this.setChanged();
+        this.updateBlockState();
+    }
+
+    @Override
+    public String[] infoForDisplay(Level level, BlockPos pos) {
+        return this.filter != null
+                ? new String[] { "copytool.invertRedstone", "copytool.invertFilter", this.filter.getDescriptionId() }
+                : new String[] { "copytool.invertRedstone", "copytool.invertFilter" };
     }
 
     @Override

@@ -24,9 +24,9 @@ public abstract class MissileTier2 extends MissileBase {
     @Override
     public List<ItemStack> getDebris() {
         List<ItemStack> list = new ArrayList<>();
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 10));
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 6));
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 1));
+        list.add(new ItemStack(NtmItems.PLATE_STEEL.get(), 10));
+        list.add(new ItemStack(NtmItems.PLATE_TITANIUM.get(), 6));
+        list.add(new ItemStack(NtmItems.THRUSTER_MEDIUM.get(), 1));
         return list;
     }
 
@@ -43,7 +43,7 @@ public abstract class MissileTier2 extends MissileBase {
     public static class MissileStrong extends MissileTier2 {
         public MissileStrong(EntityType<? extends MissileStrong> entityType, Level level) { super(entityType, level); }
         @Override public void onMissileImpact(BlockHitResult mop) { ExplosionCreator.composeEffectStandard(level, this.position.x, this.position.y, this.position.z); this.explodeStandard(30F, 32, false); }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_GENERIC_MEDIUM.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_STRONG.get()); }
     }
 
@@ -54,7 +54,7 @@ public abstract class MissileTier2 extends MissileBase {
             this.explodeStandard(30F, 32, true);
             ExplosionChaos.flameDeath(level, (int) (this.position.x + 0.5), (int) (this.position.y + 0.5), (int) (this.position.z + 0.5), 25);
         }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_INCENDIARY_MEDIUM.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_INCENDIARY_STRONG.get()); }
     }
 
@@ -65,7 +65,7 @@ public abstract class MissileTier2 extends MissileBase {
             ExplosionChaos.cluster(level, this.position.x, this.position.y, this.position.z, 50);
         }
         @Override public void cluster() { this.onMissileImpact(null); }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_CLUSTER_MEDIUM.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_CLUSTER_STRONG.get()); }
     }
 
@@ -79,7 +79,7 @@ public abstract class MissileTier2 extends MissileBase {
                 ExplosionLarge.spawnRubble(serverLevel, this.position.x, this.position.y, this.position.z, 8);
             }
         }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_BUSTER_MEDIUM.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_BUSTER_STRONG.get()); }
     }
 
@@ -90,7 +90,7 @@ public abstract class MissileTier2 extends MissileBase {
             emp.setPos(this.position);
             level.addFreshEntity(emp);
         }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_GENERIC_MEDIUM.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_EMP_STRONG.get()); }
     }
 }

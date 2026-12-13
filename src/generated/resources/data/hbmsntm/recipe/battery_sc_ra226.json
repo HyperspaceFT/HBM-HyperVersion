@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "components": {
+        "hbmsntm:meta": 0
+      },
+      "items": "hbmsntm:battery_sc"
+    },
+    {
+      "item": "hbmsntm:billet_ra226"
+    },
+    {
+      "item": "hbmsntm:billet_ra226"
+    }
+  ],
+  "result": {
+    "components": {
+      "hbmsntm:meta": 2
+    },
+    "count": 1,
+    "id": "hbmsntm:battery_sc"
+  }
+}

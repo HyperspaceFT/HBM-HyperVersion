@@ -49,8 +49,11 @@ def _without_java_comments(body: str) -> str:
 
 
 def audit_resources(repo: Path, jar: Path | None = None,
-                    *, localization_source: Path | None = None) -> dict:
-    """Return JSON-serializable findings. Never changes the repository or JAR."""
+                    *, localization_source: Path | None = None, localization: bool = True) -> dict:
+    """Return JSON-serializable findings. Never changes the repository or JAR.
+
+    localization=False leaves out the localization audit, for a caller that runs it on its own (the final chain).
+    """
     repo = Path(repo)
     findings: list[dict] = []
     coverage = defaultdict(int)
@@ -282,8 +285,8 @@ def audit_resources(repo: Path, jar: Path | None = None,
         except (OSError, zipfile.BadZipFile) as exc:
             add("error", "jar_unreadable", str(jar), f"Cannot read JAR: {exc}")
 
-    if ((repo / "migration/localization/zh_cn-map.json").is_file()
-            or (repo / "src/main/resources/assets/hbmsntm/lang/zh_cn.json").is_file()):
+    if localization and ((repo / "migration/localization/zh_cn-map.json").is_file()
+                         or (repo / "src/main/resources/assets/hbmsntm/lang/zh_cn.json").is_file()):
         import importlib.util
 
         module_spec = importlib.util.spec_from_file_location(

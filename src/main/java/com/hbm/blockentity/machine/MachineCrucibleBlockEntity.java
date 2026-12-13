@@ -1,6 +1,7 @@
 package com.hbm.blockentity.machine;
 
 import api.hbm.tile.IHeatSource;
+import com.hbm.blockentity.IMetalCopiable;
 import com.hbm.blockentity.MachineBaseBlockEntity;
 import com.hbm.blockentity.NtmBlockEntityTypes;
 import com.hbm.blocks.DummyableBlock;
@@ -13,6 +14,7 @@ import com.hbm.inventory.recipes.CopperCastingRecipes;
 import com.hbm.inventory.recipes.CrucibleRecipe;
 import com.hbm.inventory.recipes.CrucibleRecipes;
 import com.hbm.items.CopperScrapsItem;
+import com.hbm.util.BobMathUtil;
 import com.hbm.util.CrucibleUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,7 +38,7 @@ import java.util.List;
  * Crucible adapted from upstream TileEntityCrucible: a recipe stack for the selected alloy and a waste stack
  * for everything else. The recipe stack pours from the front spout, the waste stack from the rear spout.
  */
-public class MachineCrucibleBlockEntity extends MachineBaseBlockEntity implements IControlReceiver {
+public class MachineCrucibleBlockEntity extends MachineBaseBlockEntity implements IControlReceiver, IMetalCopiable {
     public static final int MAX_HEAT = 100_000;
     public static final int PROCESS_TIME = 20_000;
     /** Capacity of each stack (upstream recipeZCapacity and wasteZCapacity). */
@@ -275,6 +277,15 @@ public class MachineCrucibleBlockEntity extends MachineBaseBlockEntity implement
         return this.level != null && !this.level.isClientSide && player.level() == this.level
                 && player.containerMenu instanceof MachineCrucibleMenu menu && menu.be == this
                 && this.stillValid(player);
+    }
+
+    /** Original TileEntityCrucible.getMatsToCopy (:638-649): the metals held now, the recipe stack first and then the waste stack. */
+    @Override
+    public int[] getMatsToCopy() {
+        List<Integer> ids = new ArrayList<>();
+        for(Mats.MaterialStack stack : this.recipeStack) ids.add(stack.material.id);
+        for(Mats.MaterialStack stack : this.wasteStack) ids.add(stack.material.id);
+        return BobMathUtil.intCollectionToArray(ids);
     }
 
     @Override

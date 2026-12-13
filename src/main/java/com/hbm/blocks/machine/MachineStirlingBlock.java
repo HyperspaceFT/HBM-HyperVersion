@@ -11,12 +11,15 @@ import com.hbm.inventory.MetaHelper;
 import com.hbm.items.NtmItems;
 import com.hbm.registry.NtmSoundEvents;
 import com.hbm.util.BobMathUtil;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,12 +44,18 @@ import java.util.List;
 
 public class MachineStirlingBlock extends DummyableBlock implements ILookOverlay, ITooltipProvider {
 
-    public MachineStirlingBlock(Properties properties) {
-        super(properties);
-    }
-
-    public static final MapCodec<MachineStirlingBlock> CODEC = simpleCodec(MachineStirlingBlock::new);
+    public static final MapCodec<MachineStirlingBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            propertiesCodec(),
+            Variant.CODEC.fieldOf("variant").forGetter(block -> block.variant)
+    ).apply(instance, MachineStirlingBlock::new));
     @Override public MapCodec<MachineStirlingBlock> codec() { return CODEC; }
+
+    public final Variant variant;
+
+    public MachineStirlingBlock(Properties properties, Variant variant) {
+        super(properties);
+        this.variant = variant;
+    }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -148,21 +157,24 @@ public class MachineStirlingBlock extends DummyableBlock implements ILookOverlay
         text.add(Component.literal(String.format("%,d", stirling.heat) + " TU/t"));
         text.add(Component.literal(String.format("%,d", stirling.hasCog ? stirling.powerBuffer : 0) + " HE/t"));
 
-        int maxHeat = MachineStirlingBlockEntity.MAX_HEAT;
-        double percent = (double) stirling.heat / (double) maxHeat;
-        int color = ((int) (0xFF - 0xFF * percent)) << 16 | ((int)(0xFF * percent) << 8);
+        // The creative engine shows heat and power only (original MachineStirling.printHook).
+        if(this.variant != Variant.CREATIVE) {
+            int maxHeat = this.variant.maxHeat;
+            double percent = (double) stirling.heat / (double) maxHeat;
+            int color = ((int) (0xFF - 0xFF * percent)) << 16 | ((int)(0xFF * percent) << 8);
 
-        if(percent > 1D)
-            color = 0xff0000;
+            if(percent > 1D)
+                color = 0xff0000;
 
-        text.add(Component.literal(((stirling.heat * 1000 / maxHeat) / 10D) + "%").withColor(color));
+            text.add(Component.literal(((stirling.heat * 1000 / maxHeat) / 10D) + "%").withColor(color));
 
-        if(stirling.heat > maxHeat) {
-            text.add(Component.translatable("machine_stirling.overlay.overspeed").withColor(BobMathUtil.getBlink() ? 0xff0000 : 0xffff00));
-        }
+            if(stirling.heat > maxHeat) {
+                text.add(Component.translatable("machine_stirling.overlay.overspeed").withColor(BobMathUtil.getBlink() ? 0xff0000 : 0xffff00));
+            }
 
-        if(!stirling.hasCog) {
-            text.add(Component.translatable("machine_stirling.overlay.gear_missing").withColor(0xff0000));
+            if(!stirling.hasCog) {
+                text.add(Component.translatable("machine_stirling.overlay.gear_missing").withColor(0xff0000));
+            }
         }
 
         ILookOverlay.printGeneric(event, Component.translatable(this.getDescriptionId()), 0xffff00, 0x404000, text);
@@ -171,5 +183,38 @@ public class MachineStirlingBlock extends DummyableBlock implements ILookOverlay
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> components, TooltipFlag flag) {
         this.addStandardInfo(components);
+    }
+
+    /**
+     * Original TileEntityStirling.getGeatMeta, maxHeat and isCreative, which decided by the block. The creative engine's gear meta 2
+     * has no gear item, so a gearless creative engine cannot be refitted; it never overspeeds, so it does not lose its gear either.
+     */
+    public enum Variant implements StringRepresentable {
+        NORMAL("normal", 300, 0.5D, 0),
+        STEEL("steel", 1500, 0.5D, 1),
+        CREATIVE("creative", 1500, 1D, 2);
+
+        public static final Codec<Variant> CODEC = StringRepresentable.fromEnum(Variant::values);
+
+        private final String name;
+        public final int maxHeat;
+        public final double efficiency;
+        public final int gearMeta;
+
+        Variant(String name, int maxHeat, double efficiency, int gearMeta) {
+            this.name = name;
+            this.maxHeat = maxHeat;
+            this.efficiency = efficiency;
+            this.gearMeta = gearMeta;
+        }
+
+        public boolean isCreative() {
+            return this == CREATIVE;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
     }
 }

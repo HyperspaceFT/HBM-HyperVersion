@@ -7,6 +7,7 @@ import com.hbm.blockentity.network.FlowControlPumpBlockEntity;
 import com.hbm.blocks.DummyBlockType;
 import com.hbm.blocks.DummyableBlock;
 import com.hbm.blocks.ILookOverlay;
+import com.hbm.blocks.ITooltipProvider;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.screens.FlowControlPumpScreen;
 import com.hbm.items.machine.IItemFluidIdentifier;
@@ -20,7 +21,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -35,10 +38,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Flow control pump (original FlowControlPump.java:44-116): one block wide and three long, the core in the middle and a fluid port
+ * Flow control pump (original FlowControlPump.java:46-121 at a6d198175): one block wide and three long, the core in the middle and a fluid port
  * at each end. A fluid identifier sets the buffered type; a plain right-click opens the settings screen.
  */
-public class FlowControlPumpBlock extends DummyableBlock implements ILookOverlay, IScreenProvider {
+public class FlowControlPumpBlock extends DummyableBlock implements ILookOverlay, IScreenProvider, ITooltipProvider {
 
     public FlowControlPumpBlock(Properties properties) {
         super(properties);
@@ -114,5 +117,10 @@ public class FlowControlPumpBlock extends DummyableBlock implements ILookOverlay
         if(pump.redstone) text.add(Component.translatable("block.hbmsntm.network_control.redstone").withStyle(ChatFormatting.RED));
         if(pump.tank[0].getFill() > 0) text.add(Component.translatable("block.hbmsntm.flow_control_pump.buffered", BobMathUtil.format(pump.tank[0].getFill())));
         ILookOverlay.printGeneric(event, Component.translatable(this.getDescriptionId()), 0xffff00, 0x404000, text);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> components, TooltipFlag flag) {
+        this.addStandardInfo(components);
     }
 }

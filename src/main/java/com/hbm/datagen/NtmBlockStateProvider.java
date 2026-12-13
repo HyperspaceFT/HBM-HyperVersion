@@ -4,11 +4,14 @@ import com.google.gson.JsonObject;
 import com.hbm.blocks.ICustomBlockModelRegister;
 import com.hbm.blocks.NtmBlocks;
 import com.hbm.blocks.generic.BarbedWireBlock;
+import com.hbm.blocks.generic.DeadPlantBlock;
+import com.hbm.blocks.generic.DeadPlantBlock.DeadPlantType;
 import com.hbm.blocks.generic.LayeringBlock;
 import com.hbm.blocks.generic.OreBasaltBlock;
 import com.hbm.blocks.generic.OreBasaltBlock.BasaltOreType;
 import com.hbm.blocks.generic.SellafieldSlakedBlock;
 import com.hbm.blocks.generic.SteelGrateBlock;
+import com.hbm.blocks.generic.TallPlantBlock;
 import com.hbm.blocks.network.ConveyorBaseBlock;
 import com.hbm.blocks.network.ConveyorBlock;
 import com.hbm.blocks.network.ConveyorChuteBlock;
@@ -26,6 +29,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.neoforged.neoforge.client.model.generators.*;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -168,6 +172,11 @@ public class NtmBlockStateProvider extends BlockStateProvider {
         this.particleOnlyBlock(NtmBlocks.PLUSHIE, modLoc("block/block_fiberglass_side"));
         // BlockNTMFlower renders hemp as a cross (render type 1) tinted by colorMultiplier, hence tinted_cross
         this.simpleBlock(NtmBlocks.PLANT_HEMP.get(), this.models().withExistingParent("plant_hemp", mcLoc("block/tinted_cross")).renderType("cutout").texture("cross", modLoc("block/plant_hemp")));
+        this.getVariantBuilder(NtmBlocks.PLANT_TALL.get()).forAllStates(state -> {
+            String path = "block/plant_tall_weed_" + (state.getValue(TallPlantBlock.HALF) == DoubleBlockHalf.UPPER ? "upper" : "lower");
+            return ConfiguredModel.builder().modelFile(this.models().withExistingParent(path, mcLoc("block/tinted_cross")).renderType("cutout").texture("cross", modLoc(path))).build();
+        });
+        this.registerPlantDead();
 
         this.simpleCubeAllBlock(NtmBlocks.GRAVEL_OBSIDIAN);
         this.simpleCubeAllBlock(NtmBlocks.GRAVEL_DIAMOND);
@@ -217,6 +226,7 @@ public class NtmBlockStateProvider extends BlockStateProvider {
         this.simpleCubeAllBlock(NtmBlocks.SAND_LEAD);
         this.simpleCubeAllBlock(NtmBlocks.GLASS_BORON);
         this.simpleCubeAllBlock(NtmBlocks.GLASS_LEAD);
+        this.simpleCubeAllBlock(NtmBlocks.GLASS_TRINITITE);
         this.simpleCubeAllBlock(NtmBlocks.TRANSFORMER);
 
         this.slabBlock(NtmBlocks.BRICK_CONCRETE_SLAB.get(), blockTexture(NtmBlocks.BRICK_CONCRETE), blockTexture(NtmBlocks.BRICK_CONCRETE));
@@ -375,6 +385,8 @@ public class NtmBlockStateProvider extends BlockStateProvider {
         this.particleOnlyBlock(NtmBlocks.MACHINE_INDUSTRIAL_BOILER, modLoc("block/block_steel"));
         this.particleOnlyBlock(NtmBlocks.HEATER_FIREBOX, modLoc("block/block_steel"));
         this.particleOnlyBlock(NtmBlocks.MACHINE_STIRLING, modLoc("block/block_steel"));
+        this.particleOnlyBlock(NtmBlocks.MACHINE_STIRLING_STEEL, modLoc("block/block_steel"));
+        this.particleOnlyBlock(NtmBlocks.MACHINE_STIRLING_CREATIVE, modLoc("block/block_steel"));
         this.particleOnlyBlock(NtmBlocks.MACHINE_STEAM_ENGINE, modLoc("block/block_steel"));
         this.particleOnlyBlock(NtmBlocks.PUMP_ELECTRIC, modLoc("block/block_steel"));
         // The original texture name is "condenser".
@@ -425,6 +437,13 @@ public class NtmBlockStateProvider extends BlockStateProvider {
         );
         this.particleOnlyBlock(NtmBlocks.MACHINE_CHEMICAL_PLANT, modLoc("block/block_steel"));
         this.particleOnlyBlock(NtmBlocks.MACHINE_PUREX, modLoc("block/block_steel"));
+        this.particleOnlyBlock(NtmBlocks.MACHINE_ELECTROLYSER, modLoc("block/block_steel"));
+        this.particleOnlyBlock(NtmBlocks.MACHINE_CYCLOTRON, modLoc("block/cyclotron"));
+        // Original MachineDeuteriumExtractor.java:38-53: the side texture all round, the water texture on top and bottom.
+        this.simpleBlockWithItem(NtmBlocks.MACHINE_DEUTERIUM_EXTRACTOR, this.models().cubeColumn(name(NtmBlocks.MACHINE_DEUTERIUM_EXTRACTOR),
+                modLoc("block/deuterium_extractor_side"), modLoc("block/deuterium_extractor_top_water")));
+        // Original ModBlocks.java:2256: the concrete texture for the particles.
+        this.particleOnlyBlock(NtmBlocks.MACHINE_DEUTERIUM_TOWER, modLoc("block/concrete"));
         this.particleOnlyBlock(NtmBlocks.MACHINE_ARC_WELDER, modLoc("block/block_steel"));
         this.particleOnlyBlock(NtmBlocks.REACTOR_ZIRNOX, modLoc("block/block_steel"));
         this.particleOnlyBlock(NtmBlocks.ZIRNOX_DESTROYED, modLoc("block/block_steel"));
@@ -619,6 +638,25 @@ public class NtmBlockStateProvider extends BlockStateProvider {
         }
     }
 
+    private void registerPlantDead() {
+        Block block = NtmBlocks.PLANT_DEAD.get();
+
+        DeadPlantType[] types = DeadPlantType.values();
+        this.getVariantBuilder(block).forAllStates(state -> {
+            String path = "block/" + this.name(block) + "_" + types[state.getValue(DeadPlantBlock.SUBTYPE)].name().toLowerCase(Locale.US);
+            return ConfiguredModel.builder().modelFile(this.models().cross(path, this.modLoc(path)).renderType("cutout")).build();
+        });
+
+        ItemModelBuilder builder = this.itemModels().withExistingParent(this.name(block), mcLoc("item/generated")).texture("layer0", this.modLoc("block/" + this.name(block) + "_generic"));
+        for(DeadPlantType type : types) {
+            String path = this.name(block) + "_" + type.name().toLowerCase(Locale.US);
+            builder.override()
+                    .predicate(NuclearTechMod.withDefaultNamespace("item_meta"), type.ordinal())
+                    .model(this.itemModels().withExistingParent(path, mcLoc("item/generated")).texture("layer0", this.modLoc("block/" + path)))
+                    .end();
+        }
+    }
+
     private void registerCable() {
         Block block = NtmBlocks.RED_CABLE.get();
 
@@ -660,17 +698,22 @@ public class NtmBlockStateProvider extends BlockStateProvider {
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_ALUMINIUM);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_ASBESTOS);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_AUSTRALIUM);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_BAKELITE);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_BERYLLIUM);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_BISMUTH);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_BORON);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_CADMIUM);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_CDALLOY);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_COBALT);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_COLTAN);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_COMBINE_STEEL);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_COPPER);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_DESH);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_DINEUTRONIUM);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_DURA_STEEL);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_ELECTRICAL_SCRAP);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_EUPHEMIUM);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_FLUORITE);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_FOAM);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_LANTHANIUM);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_LEAD);
@@ -688,12 +731,15 @@ public class NtmBlockStateProvider extends BlockStateProvider {
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_PLUTONIUM);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_PLUTONIUM_FUEL);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_POLONIUM);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_POLYMER);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_PU238);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_PU239);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_PU240);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_PU_MIX);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_RA226);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_RED_COPPER);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_RED_PHOSPHORUS);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_RUBBER);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_SATURNITE);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_SCHRABIDATE);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_SCHRABIDIUM);
@@ -701,12 +747,14 @@ public class NtmBlockStateProvider extends BlockStateProvider {
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_SCHRARANIUM);
         this.simpleBlockWithItem(NtmBlocks.BLOCK_SMORE.get(), this.models().cubeBottomTop("block_smore", modLoc("block/block_smore_side"), modLoc("block/block_smore_side"), modLoc("block/block_smore_top")));
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_SOLINIUM);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_STARMETAL);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_SULFUR);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_TANTALIUM);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_TCALLOY);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_THORIUM);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_THORIUM_FUEL);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_TITANIUM);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_TRINITITE);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_TUNGSTEN);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_U233);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_U235);
@@ -716,7 +764,9 @@ public class NtmBlockStateProvider extends BlockStateProvider {
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_WASTE);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_WASTE_PAINTED);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_WASTE_VITRIFIED);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_WHITE_PHOSPHORUS);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_YELLOWCAKE);
+        this.simpleCubeAllBlock(NtmBlocks.BLOCK_ZIRCONIUM);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_SLAG);
         this.simpleCubeAllBlock(NtmBlocks.BLOCK_GRAPHITE);
         this.simpleBlockWithItem(NtmBlocks.BLOCK_FIBERGLASS.get(), this.models().cubeBottomTop("block_fiberglass", modLoc("block/block_fiberglass_side"), modLoc("block/block_fiberglass_side"), modLoc("block/block_fiberglass_top")));

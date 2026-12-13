@@ -585,21 +585,25 @@ public class NtmItemTagProvider extends ItemTagsProvider {
         this.common("ores/tungsten", NtmBlocks.ORE_TUNGSTEN.asItem(), NtmBlocks.ORE_NETHER_TUNGSTEN.asItem(), NtmBlocks.ORE_TUNGSTEN_DEEPSLATE.asItem()); // :382
         this.common("ores/zirconium", NtmBlocks.ORE_DEPTH_ZIRCONIUM.asItem()); // :473
 
-        // c:storage_blocks/… (45)
+        // c:storage_blocks/… (55)
         this.common("storage_blocks/actinium227", NtmBlocks.BLOCK_ACTINIUM.asItem()); // :365
         this.common("storage_blocks/aluminum", NtmBlocks.BLOCK_ALUMINIUM.asItem()); // :384
         this.common("storage_blocks/asbestos", NtmBlocks.BLOCK_ASBESTOS.asItem()); // :424
         this.common("storage_blocks/australium", NtmBlocks.BLOCK_AUSTRALIUM.asItem()); // :466
+        this.common("storage_blocks/bakelite", NtmBlocks.BLOCK_BAKELITE.asItem()); // :406
         this.common("storage_blocks/beryllium", NtmBlocks.BLOCK_BERYLLIUM.asItem()); // :399
         this.common("storage_blocks/bismuth", NtmBlocks.BLOCK_BISMUTH.asItem()); // :392
+        this.common("storage_blocks/boron", NtmBlocks.BLOCK_BORON.asItem()); // :400
         this.common("storage_blocks/cadmium", NtmBlocks.BLOCK_CADMIUM.asItem()); // :395
         this.common("storage_blocks/cd_alloy", NtmBlocks.BLOCK_CDALLOY.asItem()); // :387
         this.common("storage_blocks/cmb_steel", NtmBlocks.BLOCK_COMBINE_STEEL.asItem()); // :414
+        this.common("storage_blocks/cobalt", NtmBlocks.BLOCK_COBALT.asItem()); // :399
         this.common("storage_blocks/coltan", NtmBlocks.BLOCK_COLTAN.asItem()); // :397
         this.common("storage_blocks/dineutronium", NtmBlocks.BLOCK_DINEUTRONIUM.asItem()); // :422
         this.common("storage_blocks/dura_steel", NtmBlocks.BLOCK_DURA_STEEL.asItem()); // :405
         this.common("storage_blocks/euphemium", NtmBlocks.BLOCK_EUPHEMIUM.asItem()); // :421
         this.common("storage_blocks/fiberglass", NtmBlocks.BLOCK_FIBERGLASS.asItem()); // :423
+        this.common("storage_blocks/fluorite", NtmBlocks.BLOCK_FLUORITE.asItem()); // :431
         this.common("storage_blocks/lanthanum", NtmBlocks.BLOCK_LANTHANIUM.asItem()); // :472
         this.common("storage_blocks/lead", NtmBlocks.BLOCK_LEAD.asItem()); // :391
         this.common("storage_blocks/lithium", NtmBlocks.BLOCK_LITHIUM.asItem()); // :454
@@ -613,13 +617,17 @@ public class NtmItemTagProvider extends ItemTagsProvider {
         this.common("storage_blocks/plutonium240", NtmBlocks.BLOCK_PU240.asItem()); // :356
         this.common("storage_blocks/plutonium_rg", NtmBlocks.BLOCK_PU_MIX.asItem()); // :353
         this.common("storage_blocks/polonium210", NtmBlocks.BLOCK_POLONIUM.asItem()); // :362
+        this.common("storage_blocks/polymer", NtmBlocks.BLOCK_POLYMER.asItem()); // :405
         this.common("storage_blocks/radium226", NtmBlocks.BLOCK_RA226.asItem()); // :364
+        this.common("storage_blocks/red_phosphorus", NtmBlocks.BLOCK_RED_PHOSPHORUS.asItem()); // :460
+        this.common("storage_blocks/rubber", NtmBlocks.BLOCK_RUBBER.asItem()); // :408
         this.common("storage_blocks/saltpeter", NtmBlocks.BLOCK_NITER.asItem()); // :431
         this.common("storage_blocks/schrabidate", NtmBlocks.BLOCK_SCHRABIDATE.asItem()); // :371
         this.common("storage_blocks/schrabidium", NtmBlocks.BLOCK_SCHRABIDIUM.asItem()); // :369
         this.common("storage_blocks/schraranium", NtmBlocks.BLOCK_SCHRARANIUM.asItem()); // :372
         this.common("storage_blocks/slag", NtmBlocks.BLOCK_SLAG.asItem()); // :449
         this.common("storage_blocks/solinium", NtmBlocks.BLOCK_SOLINIUM.asItem()); // :370
+        this.common("storage_blocks/starmetal", NtmBlocks.BLOCK_STARMETAL.asItem()); // :415
         this.common("storage_blocks/steel", NtmBlocks.BLOCK_STEEL.asItem()); // :385
         this.common("storage_blocks/sulfur", NtmBlocks.BLOCK_SULFUR.asItem()); // :430
         this.common("storage_blocks/tantalum", NtmBlocks.BLOCK_TANTALIUM.asItem()); // :396
@@ -630,7 +638,9 @@ public class NtmItemTagProvider extends ItemTagsProvider {
         this.common("storage_blocks/uranium233", NtmBlocks.BLOCK_U233.asItem()); // :348
         this.common("storage_blocks/uranium235", NtmBlocks.BLOCK_U235.asItem()); // :349
         this.common("storage_blocks/uranium238", NtmBlocks.BLOCK_U238.asItem()); // :350
+        this.common("storage_blocks/white_phosphorus", NtmBlocks.BLOCK_WHITE_PHOSPHORUS.asItem()); // :459
         this.common("storage_blocks/workers_alloy", NtmBlocks.BLOCK_DESH.asItem()); // :415
+        this.common("storage_blocks/zirconium", NtmBlocks.BLOCK_ZIRCONIUM.asItem()); // :472
 
         // c:plates/… (11)
         this.common("plates/aluminum", NtmItems.PLATE_ALUMINIUM.get()); // :384
@@ -653,8 +663,8 @@ public class NtmItemTagProvider extends ItemTagsProvider {
         this.tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ingots/copper"))).add(NtmItems.INGOT_COPPER.get()); // :380
         this.tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ores/copper"))).add(NtmBlocks.ORE_GNEISS_COPPER.asItem()); // :380
 
-        // The original's blockGlass (OreDictManager.java:639-644): of its six glasses NEO has boron and lead glass.
-        this.tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "glass_blocks"))).add(NtmBlocks.GLASS_BORON.asItem(), NtmBlocks.GLASS_LEAD.asItem());
+        // The original's blockGlass (OreDictManager.java:634-639): of its six glasses NEO has boron, lead and trinity glass (:637).
+        this.tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "glass_blocks"))).add(NtmBlocks.GLASS_BORON.asItem(), NtmBlocks.GLASS_LEAD.asItem(), NtmBlocks.GLASS_TRINITITE.asItem());
 
     }
 

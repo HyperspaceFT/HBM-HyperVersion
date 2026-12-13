@@ -7,6 +7,8 @@ import com.hbm.inventory.NtmTags;
 import com.hbm.inventory.RecipesCommon;
 import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
+import com.hbm.inventory.RecipesCommon.FluidContainerStack;
+import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.items.BoltItem;
 import com.hbm.items.CastPlateItem;
@@ -434,6 +436,28 @@ public class AnvilRecipes {
                 new AnvilOutput(new ItemStack(NtmBlocks.MACHINE_STIRLING.asItem()))
         ).setTier(2).setOverlay(OverlayType.CONSTRUCTION));
 
+        CONSTRUCTION_RECIPES.add(new AnvilConstructionRecipe(
+                new AStack[] {
+                        new RecipesCommon.TagStack(NtmTags.Items.PLATES_STEEL, 16),
+                        new ComparableStack(NtmItems.INGOT_BERYLLIUM.get(), 6),
+                        new ComparableStack(Items.COPPER_INGOT, 4),
+                        new ComparableStack(NtmItems.COIL_GOLD.get(), 8),
+                        new ComparableStack(NtmItems.GEAR_LARGE.get(), 1, 1)
+                },
+                new AnvilOutput(new ItemStack(NtmBlocks.MACHINE_STIRLING_STEEL.asItem()))
+        ).setTier(2).setOverlay(OverlayType.CONSTRUCTION));
+
+        CONSTRUCTION_RECIPES.add(new AnvilConstructionRecipe(
+                new AStack[] {
+                        new RecipesCommon.TagStack(NtmTags.Items.PLATES_STEEL, 16),
+                        new ComparableStack(NtmItems.INGOT_BERYLLIUM.get(), 6),
+                        new ComparableStack(NtmItems.INGOT_COPPER.get(), 4),
+                        new ComparableStack(NtmItems.COIL_GOLD.get(), 8),
+                        new ComparableStack(NtmItems.GEAR_LARGE.get(), 1, 1)
+                },
+                new AnvilOutput(new ItemStack(NtmBlocks.MACHINE_STIRLING_STEEL.asItem()))
+        ).setTier(2).setOverlay(OverlayType.CONSTRUCTION));
+
         // ComparableStack(Item, int) is a meta wildcard. The explicit meta 0 keeps the gearless engine (meta 1)
         // out of the with-gear disassembly and limits gear recycling to the plain gear. Outputs stay plain stacks.
         CONSTRUCTION_RECIPES.add(new AnvilConstructionRecipe(
@@ -455,11 +479,41 @@ public class AnvilRecipes {
                 }
         ).setTier(2).setOverlay(OverlayType.RECYCLING));
 
+        // Steel engine and steel gear recycling, interleaved with the normal engine's rows as in the original.
+        CONSTRUCTION_RECIPES.add(new AnvilConstructionRecipe(
+                new ComparableStack(NtmBlocks.MACHINE_STIRLING_STEEL.asItem(), 1, 0),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(NtmItems.PLATE_STEEL.get(), 16)),
+                        new AnvilOutput(new ItemStack(NtmItems.INGOT_BERYLLIUM.get(), 6)),
+                        new AnvilOutput(new ItemStack(NtmItems.INGOT_COPPER.get(), 4)),
+                        new AnvilOutput(new ItemStack(NtmItems.COIL_GOLD.get(), 8)),
+                        new AnvilOutput(MetaHelper.newStack(NtmItems.GEAR_LARGE.get(), 1, 1))
+                }
+        ).setTier(2).setOverlay(OverlayType.RECYCLING));
+
+        CONSTRUCTION_RECIPES.add(new AnvilConstructionRecipe(
+                new ComparableStack(NtmItems.GEAR_LARGE.get(), 1, 1),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(NtmItems.PLATE_STEEL.get(), 8)),
+                        new AnvilOutput(new ItemStack(NtmItems.INGOT_TITANIUM.get(), 1))
+                }
+        ).setTier(2).setOverlay(OverlayType.RECYCLING));
+
         CONSTRUCTION_RECIPES.add(new AnvilConstructionRecipe(
                 new ComparableStack(NtmItems.GEAR_LARGE.get(), 1, 0),
                 new AnvilOutput[] {
                         new AnvilOutput(new ItemStack(NtmItems.PLATE_IRON.get(), 8)),
                         new AnvilOutput(new ItemStack(NtmItems.INGOT_COPPER.get(), 1))
+                }
+        ).setTier(2).setOverlay(OverlayType.RECYCLING));
+
+        CONSTRUCTION_RECIPES.add(new AnvilConstructionRecipe(
+                new ComparableStack(NtmBlocks.MACHINE_STIRLING_STEEL.asItem(), 1, 1),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(NtmItems.PLATE_STEEL.get(), 16)),
+                        new AnvilOutput(new ItemStack(NtmItems.INGOT_BERYLLIUM.get(), 6)),
+                        new AnvilOutput(new ItemStack(NtmItems.INGOT_COPPER.get(), 4)),
+                        new AnvilOutput(new ItemStack(NtmItems.COIL_GOLD.get(), 8))
                 }
         ).setTier(2).setOverlay(OverlayType.RECYCLING));
 
@@ -484,6 +538,31 @@ public class AnvilRecipes {
                 },
                 new AnvilOutput(new ItemStack(NtmBlocks.MACHINE_STEAM_ENGINE.asItem()))
         ).setTier(2).setOverlay(OverlayType.CONSTRUCTION));
+
+        // Deuterium extractor and tower, original AnvilRecipes.java:466-484 at 9889c8e8f (:452-470 at a6d198175); no recycling entries.
+        // STEEL.shell() and STEEL.pipe() are the steel shell and pipe, CU.plateCast() the copper cast plate, BASIC the integrated circuit
+        // board. The original's Fluids.SOURGAS.getDict(1_000) is any registered container holding 1,000 mB of sour gas.
+        CONSTRUCTION_RECIPES.add(new AnvilConstructionRecipe(
+                new AStack[] {
+                        new ComparableStack(NtmItems.SULFUR.get(), 12),
+                        new ComparableStack(NtmItems.SHELL_STEEL.get(), 4),
+                        NtmItems.castPlateIngredient(CastPlateItem.Type.COPPER, 6),
+                        new ComparableStack(NtmItems.CIRCUIT_INTEGRATED_BOARD.get(), 2)
+                },
+                new AnvilOutput(new ItemStack(NtmBlocks.MACHINE_DEUTERIUM_EXTRACTOR.asItem()))
+        ).setTier(2).setOverlay(OverlayType.CONSTRUCTION));
+
+        CONSTRUCTION_RECIPES.add(new AnvilConstructionRecipe(
+                new AStack[] {
+                        new ComparableStack(NtmItems.DEUTERIUM_FILTER.get(), 2),
+                        new ComparableStack(NtmItems.SHELL_STEEL.get(), 5),
+                        new ComparableStack(NtmItems.PIPE_STEEL.get(), 12),
+                        new ComparableStack(NtmBlocks.CONCRETE_ASBESTOS.asItem(), 8),
+                        new ComparableStack(NtmBlocks.STEEL_SCAFFOLD.asItem(), 16),
+                        new FluidContainerStack(Fluids.SOURGAS, 1_000, 8)
+                },
+                new AnvilOutput(new ItemStack(NtmBlocks.MACHINE_DEUTERIUM_TOWER.asItem()))
+        ).setTier(4).setOverlay(OverlayType.CONSTRUCTION));
 
         // Large pylon and substation, original AnvilRecipes.java:486-502; no recycling entries
         CONSTRUCTION_RECIPES.add(new AnvilConstructionRecipe(

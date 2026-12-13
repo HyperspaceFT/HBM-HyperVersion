@@ -8,6 +8,8 @@ import api.hbm.fluidmk2.IFluidStandardReceiverMK2;
 import com.hbm.blockentity.IFluidCopiable;
 import com.hbm.blockentity.MachineBaseBlockEntity;
 import com.hbm.blockentity.NtmBlockEntityTypes;
+import com.hbm.handler.pollution.PollutionHandler;
+import com.hbm.handler.pollution.PollutionHandler.PollutionType;
 import com.hbm.interfaces.IControlReceiver;
 import com.hbm.inventory.FluidContainerRegistry;
 import com.hbm.inventory.fluid.FluidType;
@@ -15,6 +17,7 @@ import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.fluid.trait.FT_Combustible;
 import com.hbm.inventory.fluid.trait.FT_Combustible.FuelGrade;
+import com.hbm.inventory.fluid.trait.FT_Polluting;
 import com.hbm.inventory.menus.MachineDieselMenu;
 import com.hbm.items.NtmItems;
 import com.hbm.items.machine.IItemFluidIdentifier;
@@ -40,8 +43,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
+import java.util.Map;
 
-/** Standard diesel generator; the original's configurable-machine and exhaust integrations are deferred. */
+/** Standard diesel generator; the original's configurable-machine integration and exhaust outlet are deferred, its pollution is emitted directly. */
 public class MachineDieselBlockEntity extends MachineBaseBlockEntity implements IEnergyProviderMK2, IFluidStandardReceiverMK2, IControlReceiver, IFluidCopiable {
 
     public static final long MAX_POWER = 50_000L;
@@ -138,10 +142,27 @@ public class MachineDieselBlockEntity extends MachineBaseBlockEntity implements 
                 || this.tank.getFill() <= 0) return;
         this.wasOn = true;
         this.tank.setFill(this.tank.getFill() - 1);
+        // TileEntityMachineDiesel.java:270-272
+        if(this.level.getGameTime() % 5 == 0) this.pollute(this.tank.getTankType(), 5F);
         long generated = this.getHEFromFuel();
         // Full buffers still burn 1 mB, matching the original rather than the wood burner's full-buffer pause.
         this.power = generated <= this.powerCap - this.power ? this.power + generated : this.powerCap;
         this.setChanged();
+    }
+
+    /**
+     * The original (TileEntityMachinePolluting.java:38-62) puts ceil(value * amount * 100) mB per burn pollution type into a 100 mB
+     * smoke tank and releases into the world only what overflows it. NEO has no smoke tank or exhaust outlet, so, as the oil burner
+     * does (HeaterOilburnerBlockEntity.pollute), this emits the steady-state overflow directly and skips the original's transient, in
+     * which the first calls only fill the empty tank.
+     */
+    private void pollute(FluidType type, float amount) {
+        FT_Polluting trait = type.getTrait(FT_Polluting.class);
+        if(trait == null) return;
+
+        for(Map.Entry<PollutionType, Float> entry : trait.burnMap.entrySet()) {
+            PollutionHandler.incrementPollution(this.level, this.worldPosition, entry.getKey(), (float) Math.ceil(entry.getValue() * amount * 100F) / 100F);
+        }
     }
 
     private void updateAudio() {

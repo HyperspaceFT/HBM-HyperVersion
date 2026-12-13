@@ -699,6 +699,7 @@ public class Goal33EGameTests {
             z.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
             z.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 1200, 4));
         }
+        lucky.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
         helper.startSequence()
                 .thenIdle(2)
                 .thenExecute(guard(() -> {

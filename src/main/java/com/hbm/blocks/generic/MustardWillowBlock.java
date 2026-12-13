@@ -25,7 +25,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 
 /**
  * The original's five mustard willow stages: plant_flower CD0 and CD1 (ages 0-1, one block) and plant_tall CD2 to CD4 (ages 2-4, two blocks).
- * Nothing but the willow is ported from BlockNTMFlower and BlockTallPlant.
+ * The hemp variants of BlockNTMFlower and BlockTallPlant are HempBlock and TallPlantBlock (plant_hemp and plant_tall).
  */
 public class MustardWillowBlock extends BushBlock implements BonemealableBlock, com.hbm.blocks.ILookOverlay {
 

@@ -14,6 +14,7 @@ import com.hbm.util.SoundUtils;
 import com.hbm.util.Tuple.Triplet;
 import com.hbm.util.fauxpointtwelve.DirPos;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -259,8 +261,22 @@ public class MachineRadarBlockEntity extends MachineBaseBlockEntity implements I
         return true;
     }
 
+    /**
+     * The block gives the redstone output on all six faces (MachineRadarBlock.getSignal), so its six neighbours are told of a change, as
+     * the original does for its TilePortShapes.around ports (TileEntityMachineRadarNT.java:163-166,262) through
+     * TileEntityMachineBase.triggerNeighborUpdate (:184-203): the block itself and, when it is a conductor, the block behind it. As for
+     * the large radar, any block behind is told, not only one taking weak changes.
+     */
     protected void onRedPowerChanged() {
-        for(DirPos pos : this.getConPos()) this.level.updateNeighbourForOutputSignal(pos.makeCompat(), this.getBlockState().getBlock());
+        if(this.level == null) return;
+        Block block = this.getBlockState().getBlock();
+        for(Direction dir : Direction.values()) {
+            BlockPos cell = this.worldPosition.relative(dir);
+            this.level.neighborChanged(cell, block, this.worldPosition);
+            if(this.level.getBlockState(cell).isRedstoneConductor(this.level, cell)) {
+                this.level.neighborChanged(cell.relative(dir), block, this.worldPosition);
+            }
+        }
     }
 
     public DirPos[] getConPos() {

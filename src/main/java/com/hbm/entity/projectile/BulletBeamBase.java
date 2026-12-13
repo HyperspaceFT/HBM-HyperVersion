@@ -82,7 +82,7 @@ public class BulletBeamBase extends Entity implements IEntityWithComplexSpawn {
 
         if(config.onUpdate != null) config.onUpdate.accept(this);
 
-        this.tick();
+        super.tick();
 
         if(!level.isClientSide && this.tickCount > config.expires) this.discard();
     }

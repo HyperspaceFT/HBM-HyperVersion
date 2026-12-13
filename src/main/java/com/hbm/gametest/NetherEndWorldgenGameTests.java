@@ -812,7 +812,7 @@ public class NetherEndWorldgenGameTests {
                     crystallizes(NtmItems.COAL_INFERNAL.get(), Fluids.PEROXIDE, NtmItems.SOLID_FUEL.get(), 100, 0F);
                     check(CrystallizerRecipes.getOutput(new ItemStack(NtmBlocks.ORE_NETHER_FIRE.get()), Fluids.SULFURIC_ACID) == null, "nether phosphorus crystallizes with sulfuric acid");
                     check(CrystallizerRecipes.getOutput(new ItemStack(NtmBlocks.ORE_TIKITE.get()), Fluids.PEROXIDE) == null, "trixite crystallizes with peroxide");
-                    check(CrystallizerRecipes.getDefaultRecipes().size() == 65, "the default crystallizer table has " + CrystallizerRecipes.getDefaultRecipes().size() + " rows, expected 65 (47 + 6, Goal28A decision; + 7, Goal28B; + 5, Goal28D)");
+                    check(CrystallizerRecipes.getDefaultRecipes().size() == 68, "the default crystallizer table has " + CrystallizerRecipes.getDefaultRecipes().size() + " rows, expected 68 (47 + 6, Goal28A decision; + 7, Goal28B; + 5, Goal28D; + 3, 1.1C)");
 
                     // fuel
                     ItemStack infernal = new ItemStack(NtmItems.COAL_INFERNAL.get());

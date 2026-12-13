@@ -130,7 +130,7 @@ class BatchTests(unittest.TestCase):
         (final / 'chain-exits.txt').write_text(''.join(f'{name}=0\n' for name in names), encoding='utf-8')
         (final / 'chain-done.txt').write_text('done\n', encoding='utf-8')
         for _, log, _, _ in batch.chain_steps(item, False):
-            (final / log).write_text('BUILD SUCCESSFUL\n', encoding='utf-8')
+            (final / log).write_text('> Task :acceptanceClasses\nBUILD SUCCESSFUL\n' if log == 'build.log' else 'BUILD SUCCESSFUL\n', encoding='utf-8')
         (final / 'gametest.log').unlink()
         (final / 'gametest.log').write_text(f'[hbm-b1] wires passed\nAll {tests} required tests passed\nBUILD SUCCESSFUL\n', encoding='utf-8')
         for _, _, output in batch.RECORD_STEPS:
@@ -225,6 +225,183 @@ class BatchTests(unittest.TestCase):
         code, output = self.run_step(batch.cmd_verify_delivery, bumped)
         report = json.loads(output.split('\nPaths changed')[0])
         self.assertEqual((0, [], ['gradle.properties']), (code, report['problems'], report['changed_after_the_package']))
+
+    def set_previous_receipt(self, **fields):
+        path = self.root / 'build/migration/releases/p0/release.json'
+        receipt = json.loads(path.read_text(encoding='utf-8'))
+        receipt.update(fields)
+        self.write_json('build/migration/releases/p0/release.json', receipt)
+
+    @unittest.skipUnless(HAS_BIRTHTIME, 'the GameTest log check needs a file creation time')
+    def test_receipt_compares_audits_by_name_and_keeps_only_this_batchs_warnings(self):
+        summary = {'error': 0, 'warning': 0}
+        self.set_previous_receipt(audits={'localization-audit.json': summary, 'resources-audit.json': summary, 'old-only.json': summary},
+                                  radiation_warning='p0: an older note.', meltdown_warning='p0: older meltdown text.')
+        item = self.manifest(extra='radiation_note = "b1: no new radiation source."\nmeltdown_note = "b1: no new meltdown path."\n')
+        self.assertEqual(0, self.run_step(batch.cmd_freeze, item, False)[0])
+        self.deliver(item)
+        self.build()
+        self.evidence(item, 2)
+        code, output = self.run_step(batch.cmd_package, item, False, None)
+        self.assertEqual(0, code, output)
+        receipt = json.loads((item.release / 'release.json').read_text(encoding='utf-8'))
+        self.assertEqual('b1: no new radiation source.', receipt['radiation_warning'])
+        self.assertEqual('b1: no new meltdown path.', receipt['meltdown_warning'])
+        comparison = receipt['audit_comparison']
+        self.assertEqual(['localization-audit.json', 'old-only.json', 'packaged-resources.json', 'resources-audit.json'], sorted(comparison))
+        self.assertEqual({'previous': summary, 'now': None, 'equal': False}, comparison['resources-audit.json'])
+        self.assertEqual({'previous': None, 'now': summary, 'equal': False}, comparison['packaged-resources.json'])
+        self.assertTrue(comparison['localization-audit.json']['equal'])
+        self.assertTrue(any('resources-audit.json is in the p0 receipt but not in this chain' in note for note in receipt['notes']))
+        self.assertTrue(any('packaged-resources.json has no counterpart' in note for note in receipt['notes']))
+
+    @unittest.skipUnless(HAS_BIRTHTIME, 'the GameTest log check needs a file creation time')
+    def test_build_log_must_show_the_acceptance_classes(self):
+        item = self.manifest()
+        self.assertEqual(0, self.run_step(batch.cmd_freeze, item, False)[0])
+        self.deliver(item)
+        self.build()
+        self.evidence(item, 2)
+        (item.final / 'build.log').write_text('BUILD SUCCESSFUL\n', encoding='utf-8')
+        _, output = self.run_step(batch.cmd_package, item, True, None)
+        self.assertIn('pending: final/build.log does not show the acceptanceClasses task', output)
+        with self.assertRaises(migration.MigrationError):
+            self.run_step(batch.cmd_package, item, False, None)
+
+    def test_modified_frozen_lists_are_records_without_being_listed(self):
+        self.write(self.root / 'migration/frozen/registry-ids.txt', '[minecraft:item]\nhbmsntm:a\n')
+        self.write(self.root / 'migration/frozen/sub/deeper.txt', 'x\n')
+        self.write(self.root / 'migration/frozen/gone.txt', 'x\n')
+        item = self.manifest()
+        self.assertEqual(0, self.run_step(batch.cmd_freeze, item, False)[0])
+        self.write(self.root / 'migration/frozen/registry-ids.txt', '[minecraft:item]\nhbmsntm:a\nhbmsntm:b\n')
+        self.write(self.root / 'migration/frozen/sub/deeper.txt', 'y\n')
+        self.write(self.root / 'migration/frozen/new-kind.txt', '[x]\n')
+        (self.root / 'migration/frozen/gone.txt').unlink()
+        _, output = self.run_step(batch.cmd_package, item, True, None)
+        unowned = output.split('FAILURE: paths changed since the start that the manifest does not own')[1].splitlines()[0]
+        self.assertNotIn('registry-ids.txt', unowned)
+        for path in ('migration/frozen/sub/deeper.txt', 'migration/frozen/new-kind.txt', 'migration/frozen/gone.txt'):
+            self.assertIn(path, unowned)
+
+    def import_fixture(self):
+        source = 'src/main/resources/assets/hbm/textures/blocks/thing.png'
+        target = 'src/main/resources/assets/hbmsntm/textures/block/thing.png'
+        self.write(self.source / source, 'PNGDATA')
+        self.commit(self.source)
+        self.source_head = migration.git(self.source, 'rev-parse', 'HEAD')
+        return source, target
+
+    def test_record_import_fills_the_facts_that_package_checks(self):
+        source, target = self.import_fixture()
+        item = self.manifest()
+        self.set_previous_receipt(source_commit=self.source_head)
+        self.assertEqual(0, self.run_step(batch.cmd_freeze, item, False)[0])
+        (self.root / target).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / target).write_bytes((self.source / source).read_bytes())
+        record = self.root / item.ownership_record
+        self.write(record, json.dumps({'imported_assets': [{'source_path': source, 'target_path': target, 'ownership': 'the thing block'}]}, indent=2) + '\n')
+        code, output = self.run_step(batch.cmd_record_import, item)
+        self.assertEqual(0, code, output)
+        entry = json.loads(record.read_text(encoding='utf-8'))['imported_assets'][0]
+        last = migration.git(self.source, 'log', '-1', '--format=%H|%cs', '--', source).split('|')
+        self.assertEqual({'size': 7, 'source_sha256': sha(self.source / source), 'target_sha256': sha(self.root / target), 'identical_to_source': True,
+                          'source_last_commit': last[0], 'source_last_commit_date': last[1]}, {key: entry[key] for key in batch.IMPORT_FIELDS})
+        self.assertEqual({'source_commit': self.source_head, 'replaced_target_files': []},
+                         {key: json.loads(record.read_text(encoding='utf-8'))[key] for key in ('source_commit', 'replaced_target_files')})
+        _, output = self.run_step(batch.cmd_package, item, True, None)
+        self.assertNotIn('thing.png', ''.join(line for line in output.splitlines() if 'FAILURE' in line))
+        # A wrong last commit in the record and a target byte that differs from the original both fail packaging.
+        broken = json.loads(record.read_text(encoding='utf-8'))
+        broken['imported_assets'][0]['source_last_commit'] = '0' * 40
+        self.write(record, json.dumps(broken, indent=2) + '\n')
+        _, output = self.run_step(batch.cmd_package, item, True, None)
+        self.assertIn('records another last commit', output)
+        (self.root / target).write_bytes(b'PNGDATB')
+        saved = record.read_bytes()
+        code, output = self.run_step(batch.cmd_record_import, item)
+        self.assertEqual((1, saved), (code, record.read_bytes()))
+        self.assertIn('is not byte-identical to the original', output)
+        _, output = self.run_step(batch.cmd_package, item, True, None)
+        self.assertIn('FAILURE: ' + target + ' is not byte-identical', output)
+
+    def test_freeze_only_warns_about_missing_original_paths_when_the_original_moved(self):
+        features = json.loads((self.root / 'migration/features.json').read_text(encoding='utf-8'))
+        features['features'][0]['source_paths'].append('src/Gone.java')
+        self.write_json('migration/features.json', features)
+        # The original has not moved since p0: a missing original file stops the freeze.
+        self.set_previous_receipt(source_commit=self.source_head)
+        code, output = self.run_step(batch.cmd_freeze, self.manifest(), True)
+        self.assertEqual(1, code)
+        self.assertIn('src/Gone.java', json.loads(output)['problems'][0])
+        # It moved: a warning, and the freeze goes on; a missing NEO file still stops it; package still wants none missing.
+        self.set_previous_receipt(source_commit='1' * 40)
+        code, output = self.run_step(batch.cmd_freeze, self.manifest(), True)
+        report = json.loads(output)
+        self.assertEqual((0, []), (code, report['problems']))
+        self.assertEqual(['all: source_paths: src/Gone.java'], report['warnings'])
+        features['features'][0]['target_paths'].append(JAVA + 'Gone.java')
+        self.write_json('migration/features.json', features)
+        code, output = self.run_step(batch.cmd_freeze, self.manifest(), True)
+        self.assertEqual(1, code)
+        self.assertIn(JAVA + 'Gone.java', json.loads(output)['problems'][0])
+        features['features'][0]['target_paths'].pop()
+        self.write_json('migration/features.json', features)
+        item = self.manifest()
+        self.assertEqual(0, self.run_step(batch.cmd_freeze, item, False)[0])
+        self.assertEqual(['all: source_paths: src/Gone.java'], json.loads((item.out / 'baseline.json').read_text(encoding='utf-8'))['missing_original_paths_at_freeze'])
+        _, output = self.run_step(batch.cmd_package, item, True, None)
+        self.assertIn("features.json source_paths missing in the original: ['src/Gone.java']", output)
+
+    def test_chain_refuses_a_new_gametest_class_without_markers_before_gradle(self):
+        item = self.manifest()
+        self.assertEqual(0, self.run_step(batch.cmd_freeze, item, False)[0])
+        self.write(self.root / JAVA / 'gametest/NewTests.java',
+                   'class NewTests {\n    String TAG = "[hbm-b1]";\n    @GameTest(template = "x")\n    void wires() { }\n}\n')
+        calls = []
+        with patch.object(batch, 'run_logged', lambda command, log, cwd: calls.append(log.name) or 0):
+            code, output = self.run_step(batch.cmd_chain, item, 'runData')
+        self.assertEqual((1, []), (code, calls))
+        self.assertIn('NewTests.java declares no @GameTest, no TAG "[hbm-...]" or no passed("<name>") marker', output)
+        _, output = self.run_step(batch.cmd_package, item, True, None)
+        self.assertIn('NewTests.java declares no @GameTest', output)
+        self.write(self.root / JAVA / 'gametest/NewTests.java',
+                   'class NewTests {\n    String TAG = "[hbm-b1]";\n    @GameTest(template = "x")\n    void wires() { passed("wires"); }\n}\n')
+        with patch.object(batch, 'run_logged', lambda command, log, cwd: calls.append(log.name) or 0):
+            self.assertEqual(0, self.run_step(batch.cmd_chain, item, 'runData')[0])
+        self.assertEqual('rundata.log', calls[0])
+
+    def test_unmapped_paths_are_all_listed_with_their_count(self):
+        item = self.manifest()
+        self.assertEqual(0, self.run_step(batch.cmd_freeze, item, False)[0])
+        for index in range(12):
+            self.write(self.root / f'data/extra/file{index:02}.json', '{}')
+        _, output = self.run_step(batch.cmd_package, item, True, None)
+        line = next(line for line in output.splitlines() if 'maps these' in line)
+        self.assertIn('maps these 12 changed paths in no group', line)
+        self.assertIn('data/extra/file00.json', line)
+        self.assertIn('data/extra/file11.json', line)
+
+    def test_init_writes_the_skeleton_manifest_and_refuses_to_overwrite(self):
+        self.write(self.root / 'migration/baselines/review-old.json', '{\n  "created_utc": "2026-01-01T00:00:00+00:00"\n}\n')
+        self.write(self.root / 'migration/baselines/review-new.json', '{\n  "created_utc": "2026-06-01T00:00:00+00:00"\n}\n')
+        self.write(self.root / 'migration/baselines/review-x.json', '{\n  "created_utc": "2026-03-01T00:00:00+00:00"\n}\n')
+        self.write(self.root / JAVA / 'A.java', 'class A { int fixed; }\n')
+        args = ['--source', str(self.source), '--target', str(self.root), 'init', '--batch', 'v1.2a', '--previous', 'p0', '--task-book', 'migration/1.2/A.md']
+        self.assertEqual(0, self.run_step(batch.main, args)[0])
+        path = self.root / 'migration/v1.2a-batch.toml'
+        manifest = batch.load_manifest(path, 'v1.2a')
+        self.assertEqual(('p0', 'migration/1.2/A.md', self.source_head, self.start_head, 'migration/baselines/review-new.json'),
+                         (manifest['previous'], manifest['task_book'], manifest['source_head'], manifest['start_head'], manifest['snapshot']))
+        self.assertEqual({'changed after p0': [JAVA + 'A.java']}, manifest['carried'])
+        text = path.read_bytes()
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            self.assertEqual(2, self.run_step(batch.main, args)[0])
+        self.assertIn('Refusing to overwrite', stderr.getvalue())
+        self.assertEqual(text, path.read_bytes())
+        # The written manifest freezes as it is once the carried path is attributed.
+        self.assertEqual(0, self.run_step(batch.cmd_freeze, batch.Batch(self.root, self.source, 'v1.2a'), True)[0])
 
     def test_previous_package_keeps_the_jar_name_of_its_own_version(self):
         self.write(self.root / 'gradle.properties', 'mod_id=mod\nmod_version=2\n')
@@ -337,17 +514,22 @@ class BatchTests(unittest.TestCase):
         with patch.object(batch, 'run_logged', runner):
             self.assertEqual(0, self.run_step(batch.cmd_chain, item, 'runData')[0])
         suites = [f'suite-{name}.log' for name, _ in batch.EVERGREEN_SUITES]
-        self.assertEqual(['rundata.log', 'gametest.log', 'build.log', 'acceptance-classes.log', 'localization.log', 'resources-audit.log', 'packaged-resources.log', 'validate.log', 'frozen-check.log'] + suites, calls)
+        self.assertEqual(['rundata.log', 'gametest.log', 'build.log', 'localization.log', 'packaged-resources.log', 'validate.log', 'frozen-check.log'] + suites, calls)
         self.assertEqual(batch.required_chain(item, False), list(batch.read_exits(item.final / 'chain-exits.txt')))
         self.assertTrue((item.final / 'chain-done.txt').is_file())
-        acceptance = [step for step in batch.chain_steps(item, False) if step[0] == 'acceptance']
-        self.assertEqual([('gradle', 'acceptanceClasses')], [(kind, command[-1]) for _, _, command, kind in acceptance])
+        # build and acceptanceClasses are one Gradle call (only runData runs on its own); the JAR audit leaves out localization.
+        commands = {name: command for name, _, command, _ in batch.chain_steps(item, False)}
+        self.assertEqual(['--offline', 'build', 'acceptanceClasses'], commands['build'][-3:])
+        self.assertEqual(['--offline', 'runData'], commands['runData'][-2:])
+        self.assertNotIn('acceptance', commands)
+        self.assertEqual(['audit', '--jar', 'build/libs/mod-1.jar', '--no-localization'], commands['jar'][-6:-2])
+        self.assertNotIn('audit', commands)
         self.assertEqual(sha(item.jar), (item.final / 'jar.sha256').read_text(encoding='utf-8').split()[0])
 
         calls.clear()
         with patch.object(batch, 'run_logged', runner):
             self.assertEqual(0, self.run_step(batch.cmd_chain, item, 'records')[0])
-        self.assertEqual(['localization.log', 'resources-audit.log', 'packaged-resources.log', 'validate.log', 'frozen-check.log'], calls)
+        self.assertEqual(['localization.log', 'packaged-resources.log', 'validate.log', 'frozen-check.log'], calls)
         self.assertEqual(batch.required_chain(item, False), list(batch.read_exits(item.final / 'chain-exits.txt')))
 
         calls.clear()
@@ -388,8 +570,11 @@ class BatchTests(unittest.TestCase):
         self.assertNotIn('carries: ' + gone, output)
 
     def test_example_manifest_is_valid(self):
-        manifest = batch.load_manifest(Path(batch.TOOLS) / 'batch.example.toml', 'goal31a')
-        self.assertEqual('goal30c', manifest['previous'])
+        manifest = batch.load_manifest(Path(batch.TOOLS) / 'batch.example.toml', 'v1.2a')
+        self.assertEqual('v1.1i', manifest['previous'])
+        self.assertEqual('migration/1.2/A.md', manifest['task_book'])
+        self.assertNotIn('migration/UPSTREAM-REVIEWS-LOG.md', manifest['records'] + manifest['names_package'])
+        self.assertFalse([path for path in manifest['records'] + manifest['optional_records'] if path.startswith('migration/frozen/')])
         self.assertEqual(sorted(batch.MANIFEST_DEFAULTS), sorted(set(manifest) - set(batch.MANIFEST_REQUIRED)))
 
     def test_manifest_rejects_unknown_keys_and_patterns_outside_groups(self):
@@ -399,7 +584,7 @@ class BatchTests(unittest.TestCase):
             self.manifest(carried='"fix" = ["src/*"]')
 
     def test_batch_names_of_both_styles_are_accepted_and_name_every_derived_path(self):
-        for name in ('b1', 'goal33f', 'goal32close', 'v1', 'v1.1a', 'v1.1', 'v1.0.1', 'v10.20.30', 'v1.0.0-close', 'sync-9889c8e', 'sync-9889c8e8ff54754c55f96a90c5f042095d130ef4'):
+        for name in ('b1', 'goal33f', 'goal32close', 'v1', 'v1.1a', 'v1.1i2', 'v1.1i10', 'v1.1', 'v1.0.1', 'v10.20.30', 'v1.0.0-close', 'sync-9889c8e', 'sync-9889c8e8ff54754c55f96a90c5f042095d130ef4'):
             with self.subTest(name=name):
                 batch.check_batch_name(name)
         self.write(self.root / 'migration/v1.1a-batch.toml', MANIFEST.format(source_head=self.source_head, start_head=self.start_head, carried='', extra='')
@@ -431,8 +616,20 @@ class BatchTests(unittest.TestCase):
         self.assertTrue(close.record_pattern.fullmatch('migration/V1.0.1-CLOSE.md'))
         self.assertFalse(close.record_pattern.fullmatch('migration/v1.0.1-zh.toml'))
 
+    def test_a_batch_delivered_again_and_the_first_delivery_do_not_claim_each_other_s_records(self):
+        for name in ('v1.1i', 'v1.1i2'):
+            self.write(self.root / f'migration/{name}-batch.toml', MANIFEST.format(source_head=self.source_head, start_head=self.start_head, carried='', extra='')
+                       .replace('batch = "b1"', f'batch = "{name}"'))
+        first, again = batch.Batch(self.root, self.source, 'v1.1i'), batch.Batch(self.root, self.source, 'v1.1i2')
+        self.assertEqual('mod-1-v1.1i2.jar', again.release_name)
+        self.assertTrue(again.record_pattern.fullmatch('migration/v1.1i2-features.toml'))
+        self.assertTrue(again.record_pattern.fullmatch('migration/V1.1I2.md'))
+        self.assertFalse(again.record_pattern.fullmatch('migration/v1.1i-features.toml'))
+        self.assertFalse(first.record_pattern.fullmatch('migration/v1.1i2-features.toml'))
+        self.assertFalse(first.record_pattern.fullmatch('migration/V1.1I2.md'))
+
     def test_batch_names_that_escape_a_directory_or_collide_are_rejected(self):
-        for name in ('', '.', '..', '../x', 'a/b', 'a\\b', '/abs', 'v1.1a/..', 'v1..1', 'v1.1.', 'v1.1A', 'V1.1a', 'Goal33f', '1.1a', 'v1.1ab', 'v01.1', 'v1.1-final',
+        for name in ('', '.', '..', '../x', 'a/b', 'a\\b', '/abs', 'v1.1a/..', 'v1..1', 'v1.1.', 'v1.1A', 'V1.1a', 'Goal33f', '1.1a', 'v1.1ab', 'v1.1i0', 'v1.1i02', 'v1.1i2a', 'v1.1i2-close', 'v01.1', 'v1.1-final',
                      'v1.1a-close', 'sync-', 'sync-123456', 'sync-ABCDEF1', 'sync-xyz1234', 'sync-9889c8e/..', 'goal33f ', 'goal33f\n', '-x', 'a-b',
                      'releases', 'accept', 'datagen', 'localization', 'sync', 'masterlist', 'logs', 'publication', 'retired', 'verifier',
                      # digits other than ASCII 0-9 (Arabic-Indic, fullwidth, Devanagari)

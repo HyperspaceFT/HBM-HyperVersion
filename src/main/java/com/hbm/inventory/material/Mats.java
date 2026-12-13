@@ -5,6 +5,7 @@ package com.hbm.inventory.material;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
 import com.hbm.inventory.material.NTMMaterial.SmeltingBehavior;
 import com.hbm.items.CopperScrapsItem;
+import com.hbm.util.i18n.I18nUtil;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -275,6 +276,29 @@ public class Mats {
         public MaterialStack copy() {
             return new MaterialStack(material, amount);
         }
+    }
+
+    /** Upstream formatAmount: the amount split into blocks, ingots, nuggets and quanta, or in mB (2 mB per quantum) with showInMb. */
+    public static String formatAmount(int amount, boolean showInMb) {
+
+        if(showInMb) return (amount * 2) + "mB";
+
+        String format = "";
+
+        int blocks = amount / BLOCK.q(1);
+        amount -= BLOCK.q(blocks);
+        int ingots = amount / INGOT.q(1);
+        amount -= INGOT.q(ingots);
+        int nuggets = amount / NUGGET.q(1);
+        amount -= NUGGET.q(nuggets);
+        int quanta = amount;
+
+        if(blocks > 0) format += (blocks == 1 ? I18nUtil.resolveKey("matshape.block", blocks) : I18nUtil.resolveKey("matshape.blocks", blocks)) + " ";
+        if(ingots > 0) format += (ingots == 1 ? I18nUtil.resolveKey("matshape.ingot", ingots) : I18nUtil.resolveKey("matshape.ingots", ingots)) + " ";
+        if(nuggets > 0) format += (nuggets == 1 ? I18nUtil.resolveKey("matshape.nugget", nuggets) : I18nUtil.resolveKey("matshape.nuggets", nuggets)) + " ";
+        if(quanta > 0) format += (quanta == 1 ? I18nUtil.resolveKey("matshape.quantum", quanta) : I18nUtil.resolveKey("matshape.quanta", quanta)) + " ";
+
+        return format.trim();
     }
 
 }

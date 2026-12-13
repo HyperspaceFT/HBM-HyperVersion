@@ -29,6 +29,9 @@ import com.hbm.inventory.screens.MachineCrystallizerScreen;
 import com.hbm.inventory.screens.MachineGasCentrifugeScreen;
 import com.hbm.inventory.screens.MachineWasteDrumScreen;
 import com.hbm.inventory.screens.MachinePUREXScreen;
+import com.hbm.inventory.screens.MachineElectrolyserFluidScreen;
+import com.hbm.inventory.screens.MachineElectrolyserMetalScreen;
+import com.hbm.inventory.screens.MachineCyclotronScreen;
 import com.hbm.inventory.screens.RBMKRodScreen;
 import com.hbm.inventory.screens.RBMKControlScreen;
 import com.hbm.inventory.screens.RBMKControlAutoScreen;
@@ -189,6 +192,9 @@ public class NuclearTechModClient {
         event.register(NtmMenuTypes.MACHINE_GAS_CENTRIFUGE.get(), MachineGasCentrifugeScreen::new);
         event.register(NtmMenuTypes.MACHINE_WASTE_DRUM.get(), MachineWasteDrumScreen::new);
         event.register(NtmMenuTypes.MACHINE_PUREX.get(), MachinePUREXScreen::new);
+        event.register(NtmMenuTypes.MACHINE_ELECTROLYSER_FLUID.get(), MachineElectrolyserFluidScreen::new);
+        event.register(NtmMenuTypes.MACHINE_ELECTROLYSER_METAL.get(), MachineElectrolyserMetalScreen::new);
+        event.register(NtmMenuTypes.MACHINE_CYCLOTRON.get(), MachineCyclotronScreen::new);
         event.register(NtmMenuTypes.RBMK_ROD.get(), RBMKRodScreen::new);
         event.register(NtmMenuTypes.RBMK_CONTROL.get(), RBMKControlScreen::new);
         event.register(NtmMenuTypes.RBMK_CONTROL_AUTO.get(), RBMKControlAutoScreen::new);
@@ -213,6 +219,8 @@ public class NuclearTechModClient {
             ItemBlockRenderTypes.setRenderLayer(NtmBlocks.GLASS_QUARTZ.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(NtmBlocks.GLASS_BORON.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(NtmBlocks.GLASS_LEAD.get(), RenderType.cutout());
+            // The original glass_trinitite texture has partly transparent (alpha 63) pixels and the original renders it in pass 1; cutout would drop them.
+            ItemBlockRenderTypes.setRenderLayer(NtmBlocks.GLASS_TRINITITE.get(), RenderType.translucent());
 
             // CIRCLES IN MINECRAFT
             ResourceManager.init();
@@ -642,10 +650,12 @@ public class NuclearTechModClient {
                 NtmBlocks.RED_CABLE_PAINTABLE.get(),
                 NtmBlocks.FLUID_DUCT_PAINTABLE.get()
         );
-        // Original BlockNTMFlower.colorMultiplier (:219-238): hemp takes the foliage colour averaged around it
+        // Original BlockNTMFlower.colorMultiplier (:219-238) and BlockTallPlant.colorMultiplier (:317-337): hemp, small and tall,
+        // takes the foliage colour averaged around it
         event.register(
                 (state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageFoliageColor(level, pos) : FoliageColor.getDefaultColor(),
-                NtmBlocks.PLANT_HEMP.get()
+                NtmBlocks.PLANT_HEMP.get(),
+                NtmBlocks.PLANT_TALL.get()
         );
     }
 
@@ -707,8 +717,8 @@ public class NuclearTechModClient {
                 },
                 NtmItems.BOLT.get()
         );
-        // Original BlockNTMFlower.getRenderColor (:208-212): the hemp item is grass coloured
-        event.register((stack, tintIndex) -> 0xFF000000 | GrassColor.get(0.5D, 1.0D), NtmBlocks.PLANT_HEMP.get());
+        // Original BlockNTMFlower.getRenderColor (:208-212) and BlockTallPlant.getRenderColor (:305-309): the hemp items are grass coloured
+        event.register((stack, tintIndex) -> 0xFF000000 | GrassColor.get(0.5D, 1.0D), NtmBlocks.PLANT_HEMP.get(), NtmBlocks.PLANT_TALL.get());
         // Original ItemDepletedFuel.getColorFromItemStack (:31-35): hot waste is tinted, cool waste is not.
         event.register(
                 (stack, tintIndex) -> tintIndex == 0 && DepletedFuelItem.isHot(stack) ? 0xFFFFBFA5 : 0xFFFFFFFF,

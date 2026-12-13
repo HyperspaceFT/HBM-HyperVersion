@@ -248,6 +248,7 @@ public class NtmItemModelProvider extends ItemModelProvider {
         this.basicItem(NtmItems.NUCLEAR_WASTE.get());
         this.basicItem(NtmItems.NUCLEAR_WASTE_TINY.get());
         this.basicItem(NtmItems.NUCLEAR_WASTE_VITRIFIED.get());
+        this.basicItem(NtmItems.TRINITITE.get());
         this.basicItem(NtmItems.PLATE_IRON.get());
         this.basicItem(NtmItems.PLATE_GOLD.get());
         this.basicItem(NtmItems.PLATE_TITANIUM.get());
@@ -339,10 +340,18 @@ public class NtmItemModelProvider extends ItemModelProvider {
         this.basicItem(NtmItems.DUCTTAPE.get());
         this.basicItem(NtmItems.PLANT_ITEM_ROPE.get());
         this.withExistingParent("plant_hemp", "item/generated").texture("layer0", this.modLoc("block/plant_hemp"));
+        // BlockTallPlant.java:99-101: the item shows the lower half
+        this.withExistingParent("plant_tall", "item/generated").texture("layer0", this.modLoc("block/plant_tall_weed_lower"));
         this.basicItem(NtmItems.CANISTER_EMPTY.get());
         this.basicItem(NtmItems.CANISTER_NAPALM.get());
         this.basicItem(NtmItems.BIOMASS.get());
+        this.basicItem(NtmItems.PELLET_BUCKSHOT.get());
         this.basicItem(NtmItems.PELLET_CHARGED.get());
+        this.basicItem(NtmItems.PART_LITHIUM.get());
+        this.basicItem(NtmItems.PART_BERYLLIUM.get());
+        this.basicItem(NtmItems.PART_CARBON.get());
+        this.basicItem(NtmItems.PART_COPPER.get());
+        this.basicItem(NtmItems.PART_PLUTONIUM.get());
         this.basicItem(NtmItems.GLYPHID_MEAT.get());
         this.basicItem(NtmItems.SOLID_FUEL.get());
         this.basicItem(NtmItems.ROCKET_FUEL.get());
@@ -392,7 +401,7 @@ public class NtmItemModelProvider extends ItemModelProvider {
         this.basicItem(NtmItems.CENTRIFUGE_ELEMENT.get());
         this.basicItem(NtmItems.THERMO_ELEMENT.get());
         this.basicItem(NtmItems.RTG_UNIT.get());
-        this.basicItem(NtmItems.GEAR_LARGE.get());
+        this.entityItem(NtmItems.GEAR_LARGE.get(), false);
         this.basicItem(NtmItems.PLATE_WELDED.get());
         this.basicItem(NtmItems.PLATE_CAST.get());
         this.basicItem(NtmItems.MOLD_BASE.get());

@@ -41,12 +41,13 @@ public class AvailableAbilities {
     }
 
     /**
-     * Whether a configured ability counts as present. A harvest ability switched off in the common config is left out of every read below,
-     * so the tooltip, the presets, the GUI and mining (which reads the presets through restrictTo) all skip it. The config is read here and
-     * not in addAbility because the tables are built during item registration, before the config is loaded.
+     * Whether a configured ability counts as present. An ability switched off in the common config (area and harvest abilities have switches) is left out of every read
+     * below, so the tooltip, the presets, the GUI and mining (which reads the presets through restrictTo) all skip it. The original leaves it
+     * out of the table in addAbility; the config is read here instead because the tables are built during item registration, before the
+     * config is loaded.
      */
     private static boolean isEnabled(IBaseAbility ability) {
-        return !(ability instanceof IToolHarvestAbility) || ability.isAllowed();
+        return ability.isAllowed();
     }
 
     public boolean supportsAbility(IBaseAbility ability) {
@@ -58,11 +59,11 @@ public class AvailableAbilities {
     }
 
     public Map<IBaseAbility, Integer> get() {
-        return Collections.unmodifiableMap(abilities);
+        return abilities.entrySet().stream().filter(entry -> isEnabled(entry.getKey())).collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     public Map<IWeaponAbility, Integer> getWeaponAbilities() {
-        return abilities.keySet().stream().filter(a -> a instanceof IWeaponAbility).collect(Collectors.toMap(a -> (IWeaponAbility) a, a -> abilities.get(a)));
+        return abilities.keySet().stream().filter(a -> a instanceof IWeaponAbility && isEnabled(a)).collect(Collectors.toMap(a -> (IWeaponAbility) a, a -> abilities.get(a)));
     }
 
     public Map<IBaseAbility, Integer> getToolAbilities() {
@@ -70,7 +71,7 @@ public class AvailableAbilities {
     }
 
     public Map<IToolAreaAbility, Integer> getToolAreaAbilities() {
-        return abilities.keySet().stream().filter(a -> a instanceof IToolAreaAbility).collect(Collectors.toMap(a -> (IToolAreaAbility) a, a -> abilities.get(a)));
+        return abilities.keySet().stream().filter(a -> a instanceof IToolAreaAbility && isEnabled(a)).collect(Collectors.toMap(a -> (IToolAreaAbility) a, a -> abilities.get(a)));
     }
 
     public Map<IToolHarvestAbility, Integer> getToolHarvestAbilities() {
@@ -78,16 +79,16 @@ public class AvailableAbilities {
     }
 
     public int size() {
-        return abilities.size();
+        return (int) abilities.keySet().stream().filter(AvailableAbilities::isEnabled).count();
     }
 
     public boolean isEmpty() {
-        return abilities.isEmpty();
+        return abilities.keySet().stream().noneMatch(AvailableAbilities::isEnabled);
     }
 
     public void appendHoverText(List<Component> list) {
         List<Map.Entry<IBaseAbility, Integer>> toolAbilities = abilities.entrySet().stream()
-                .filter(entry -> (entry.getKey() instanceof IToolAreaAbility && entry.getKey() != IToolAreaAbility.NONE) || (entry.getKey() instanceof IToolHarvestAbility && entry.getKey() != IToolHarvestAbility.NONE && isEnabled(entry.getKey())))
+                .filter(entry -> (entry.getKey() instanceof IToolAreaAbility && entry.getKey() != IToolAreaAbility.NONE && isEnabled(entry.getKey())) || (entry.getKey() instanceof IToolHarvestAbility && entry.getKey() != IToolHarvestAbility.NONE && isEnabled(entry.getKey())))
                 .sorted(Comparator.comparing(Map.Entry<IBaseAbility, Integer>::getKey).thenComparing(Map.Entry::getValue)).toList();
 
         if (!toolAbilities.isEmpty()) {
@@ -106,7 +107,7 @@ public class AvailableAbilities {
         }
 
         List<Map.Entry<IBaseAbility, Integer>> weaponAbilities = abilities.entrySet().stream()
-                .filter(entry -> (entry.getKey() instanceof IWeaponAbility && entry.getKey() != IWeaponAbility.NONE))
+                .filter(entry -> (entry.getKey() instanceof IWeaponAbility && entry.getKey() != IWeaponAbility.NONE && isEnabled(entry.getKey())))
                 .sorted(Comparator.comparing(Map.Entry<IBaseAbility, Integer>::getKey).thenComparing(Map.Entry::getValue)).toList();
 
         if (!weaponAbilities.isEmpty()) {

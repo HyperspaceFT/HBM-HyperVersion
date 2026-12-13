@@ -1,5 +1,7 @@
 package com.hbm.entity.missile;
 
+import com.hbm.inventory.MetaHelper;
+import com.hbm.items.BoltItem;
 import com.hbm.items.NtmItems;
 import com.hbm.particle.helper.ExplosionCreator;
 import net.minecraft.world.entity.EntityType;
@@ -17,7 +19,7 @@ public class MissileStealth extends MissileBase {
     @Override
     public List<ItemStack> getDebris() {
         List<ItemStack> list = new ArrayList<>();
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 4));
+        list.add(MetaHelper.newStack(NtmItems.BOLT.get(), 4, BoltItem.Type.STEEL.meta));
         return list;
     }
 
@@ -25,5 +27,5 @@ public class MissileStealth extends MissileBase {
     @Override public boolean canBeSeenBy(Object radar) { return false; }
 
     @Override public void onMissileImpact(BlockHitResult result) { this.explodeStandard(20F, 24, false); ExplosionCreator.composeEffectStandard(this.level, this.position.x, this.position.y, this.position.z); }
-    @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get(), 1); }
+    @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.POWDER_ASH_MISC.get()); }
 }

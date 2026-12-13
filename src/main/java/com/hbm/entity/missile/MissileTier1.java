@@ -22,8 +22,8 @@ public abstract class MissileTier1 extends MissileBase {
     @Override
     public List<ItemStack> getDebris() {
         List<ItemStack> list = new ArrayList<>();
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 4));
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 1));
+        list.add(new ItemStack(NtmItems.PLATE_TITANIUM.get(), 4));
+        list.add(new ItemStack(NtmItems.THRUSTER_SMALL.get(), 1));
         return list;
     }
 
@@ -35,14 +35,14 @@ public abstract class MissileTier1 extends MissileBase {
     public static class MissileGeneric extends MissileTier1 {
         public MissileGeneric(EntityType<? extends MissileGeneric> entityType, Level level) { super(entityType, level); }
         @Override public void onMissileImpact(BlockHitResult mop) { ExplosionCreator.composeEffectSmall(level, this.position.x, this.position.y, this.position.z); this.explodeStandard(15F, 24, false); }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_GENERIC_SMALL.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_GENERIC.get()); }
     }
 
     public static class MissileDecoy extends MissileTier1 {
         public MissileDecoy(EntityType<? extends MissileDecoy> entityType, Level level) { super(entityType, level); }
         @Override public void onMissileImpact(BlockHitResult mop) { ExplosionVNT.newExplosion(level, null, this.position.x, this.position.y, this.position.z, 4F, false, false); }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.INGOT_STEEL.get()); }
         @Override public String getUnlocalizedName() { return "radar.target.tier4"; }
         @Override public int getBlipLevel() { return IRadarDetectableNT.TIER4; }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_DECOY.get()); }
@@ -51,7 +51,7 @@ public abstract class MissileTier1 extends MissileBase {
     public static class MissileIncendiary extends MissileTier1 {
         public MissileIncendiary(EntityType<? extends MissileIncendiary> entityType, Level level) { super(entityType, level); }
         @Override public void onMissileImpact(BlockHitResult mop) { ExplosionCreator.composeEffectSmall(level, this.position.x, this.position.y, this.position.z); this.explodeStandard(15F, 24, true); }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_INCENDIARY_SMALL.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_INCENDIARY.get()); }
     }
 
@@ -62,7 +62,7 @@ public abstract class MissileTier1 extends MissileBase {
             ExplosionChaos.cluster(level, this.position.x, this.position.y, this.position.z, 25, this.yRot, this.xRot, (float) Math.PI * 0.25F, (float) Math.PI * 0.25F, 1F);
         }
         @Override public void cluster() { this.onMissileImpact(null); }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_CLUSTER_SMALL.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_CLUSTER.get()); }
     }
 
@@ -77,7 +77,7 @@ public abstract class MissileTier1 extends MissileBase {
             }
         }
         @Override public void cluster() { this.onMissileImpact(null); }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.WARHEAD_BUSTER_SMALL.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_BUSTER.get()); }
     }
 }

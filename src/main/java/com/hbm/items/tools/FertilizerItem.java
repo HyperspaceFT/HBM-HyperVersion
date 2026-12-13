@@ -61,7 +61,9 @@ public class FertilizerItem extends Item {
                     boolean success = fertilize(level, pos, player, stack, i == 0 && j == 0 && k == 0);
                     didSomething = didSomething || success;
                     if(success && !level.isClientSide) {
-                        level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, pos, 15);
+                        // Original playAuxSFX(2005) shows the green particles without a sound; 1.21.1's plant growth event
+                        // also plays the bone meal sound, the bee growth event is the same particles in the block alone.
+                        level.levelEvent(LevelEvent.PARTICLES_BEE_GROWTH, pos, 15);
                     }
                 }
             }

@@ -33,6 +33,7 @@ Expected (original 1.7.10 / NEO):
   are registered on the client only, so the server log has no NoClassDefFoundError or invalid-dist lines.
 """
 import importlib.util
+import math
 import re
 import sys
 from pathlib import Path
@@ -76,7 +77,7 @@ EXPECT = [
      'GUIRBMKConsole.java:183-208, TileEntityRBMKConsole.java:304-318; RBMKConsoleScreen.java:155-160,248-271, RBMKConsoleBlockEntity.java:341-352'),
     ('mp-console-set-depth', '专服：AZ-5 之后，A 在控制台界面的文本框里点一下、输入 90（执行器的 type 步，经客户端的字符回调）再点保存键：'
      '选中的两根棒（前面左键红组键选中的）在服务端的目标位都是 90 × 0.01；冻结世界走 20 刻后两根棒在服务端从保存前的位置每刻上升 0.00277'
-     '（双精度逐刻相加），B 的控制台网格提示（与网格竖条读同一份棒位数据）显示的百分比是最后一次刷新（游戏时间 ≡ 0 (mod 10)）时的棒位 (int)(位置×100)%',
+     '（双精度逐刻相加），B 的控制台网格提示（与网格竖条读同一份棒位数据）显示的百分比是最后一次刷新（游戏时间 ≡ 0 (mod 10)）时的棒位四舍五入的百分数 Math.round(位置×100)%（Java 的取整：floor(位置×100 + 0.5)）',
      'GUIRBMKConsole.java:243-262, TileEntityRBMKConsole.java:259-276; RBMKConsoleScreen.java:293-317, RBMKConsoleBlockEntity.java:285-315, '
      'RBMKControlBlockEntity.java:53-61'),
     ('mp-console-toggle', '专服：A 点第 1 块屏幕的类型键，冻结世界走 2 刻：服务端 t0 从 0 变 1，B 客户端的控制台副本也是 1（每刻都发数据包，但游戏时间 '
@@ -88,7 +89,7 @@ EXPECT = [
      '只有 A 的客户端声音管理器报出关机声的播放事件，B 的没有（原版只在点击的客户端上播放）；人是否真的听到（扬声器、音量、远近）是另一半，'
      '归用户站点，本行不判；'
      '冻结世界走 100 刻后两根棒在服务端都是 1 − 100×0.00277（双精度逐刻相减），两个客户端的棒副本相同，B 的控制台网格提示显示的百分比'
-     '是最后一次刷新（游戏时间 ≡ 0 (mod 10) 的那一刻；控制棒放在控制台之前，同一刻先走）时的棒位 (int)((1 − n×0.00277)×100)%，n 是从 AZ-5 '
+     '是最后一次刷新（游戏时间 ≡ 0 (mod 10) 的那一刻；控制棒放在控制台之前，同一刻先走）时的棒位四舍五入的百分数 Math.round((1 − n×0.00277)×100)%（floor(x×100 + 0.5)），n 是从 AZ-5 '
      '到那一刻的刻数',
      'TileEntityRBMKControl.java:76-112, GUIRBMKConsole.java:222-239; RBMKControlBlockEntity.java:27,53-61, RBMKConsoleScreen.java:164,276-291,376, '
      'RBMKConsoleBlockEntity.java:61-62,377-392; original TileEntityRBMKConsole.java:75,484'),
@@ -102,6 +103,12 @@ EXPECT = [
      'RBMKConsoleBlockEntity.java:408-436, RBMKControlBlockEntity.java:85-97'),
 ]
 
+
+
+def java_round(x):
+    """Java's Math.round of a double, which the console's grid tooltip prints (RBMKConsoleScreen.java:164): floor(x + 0.5); Python's round
+    rounds halves to even and would differ."""
+    return int(math.floor(x + 0.5))
 
 def expectations():
     return [dict(id=CX + k, text=t, source=s) for k, t, s in EXPECT]
@@ -227,7 +234,7 @@ def run(ctx):
     lvl = 1.0
     for _ in range(t_r - t_az):
         lvl -= SPEED
-    want_pct = int(lvl * 100)
+    want_pct = java_round(lvl * 100)
     snd_ok = (any('shutdown' in n for n in names[a]) and not any('shutdown' in n or 'az5' in n for n in names[b])
               and snd[a].get('engine_loaded', True))
     ok = (all(abs((v or 0) - 1.0) < 1e-12 for v in out) and targets == [0.0, 0.0] and srv == [want, want] and cli[a] == srv
@@ -269,7 +276,7 @@ def run(ctx):
     pct_d = [int(m) for tips in grid_d for t in tips for m in re.findall(r'(\d+)%', t)]
     t_end_d = t_d + DEPTH_STEPS
     t_r_d = t_end_d - t_end_d % 10             # the last rescan, rods first in the same tick (see AZ-5 above)
-    want_pct_d = [int(moved(v, t_r_d - t_d) * 100) if isinstance(v, float) else None for v in before_d]
+    want_pct_d = [java_round(moved(v, t_r_d - t_d) * 100) if isinstance(v, float) else None for v in before_d]
     ok_d = (all(isinstance(v, float) and v < target_d for v in before_d) and targets_d == [target_d, target_d]
             and srv_d == want_d and pct_d == want_pct_d)
     ctx.check(CX + 'mp-console-set-depth', ok_d,

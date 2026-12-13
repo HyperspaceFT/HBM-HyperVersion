@@ -78,6 +78,9 @@ public abstract class SerializableRecipe {
         recipeHandlers.add(new ArcFurnaceRecipes());
         recipeHandlers.add(new com.hbm.inventory.recipes.VacuumRefineryRecipes());
         recipeHandlers.add(new com.hbm.inventory.recipes.RotaryFurnaceRecipes());
+        recipeHandlers.add(new com.hbm.inventory.recipes.ElectrolyserFluidRecipes());
+        recipeHandlers.add(new com.hbm.inventory.recipes.ElectrolyserMetalRecipes());
+        recipeHandlers.add(new com.hbm.inventory.recipes.CyclotronRecipes());
 
         //GENERIC
         recipeHandlers.add(AssemblyMachineRecipes.INSTANCE);

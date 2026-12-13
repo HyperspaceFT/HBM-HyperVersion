@@ -31,6 +31,8 @@ under build/migration/accept/), runs the load below on it with the current build
 comparison, the load record and the saved-data readings of both worlds) and deletes the unpacked and the loaded world.
 From v1.0.0 the plan also has steps run as the joined player (chunk radiation, fallout pollution, two satellites; plan()),
 and generate fails when the saved world lacks a data kind the plan makes (placed.json readings).
+From v1.1.0 it also places the four 1.1 machines (cyclotron, electrolyser with two molten stacks, deuterium extractor and
+tower) with non-default saved state.
 
 generate starts the old server (server tag g32g-gen-<version>), makes the radiation (gas_meltdown under open sky, the
 world running for --rad-seconds), freezes the world, places the plan of plan() over RCON, reads it back, removes the
@@ -89,7 +91,7 @@ RAD_CHUNK = (56, 33)
 RAD_HALF = 3
 RAD_GAS = ((900, Y + 1, 532), (906, Y + 3, 538))
 RAD_CLEAN = ((888, Y - 1, 520), (919, Y + 20, 551))
-V030, V031, V100 = (0, 30, 0), (0, 31, 0), (1, 0, 0)
+V030, V031, V100, V110 = (0, 30, 0), (0, 31, 0), (1, 0, 0), (1, 1, 0)
 CHUNK_RAD = 500           # ntmchunkrad set at the radiation source chunk (ChunkRadCommand.java:28-38)
 POLLUTION_POS = (X0 + 40, Y, Z0 + 40)   # chunk (34, 34), inside the build area, free of pieces
 POLLUTION_FALLOUT = 37.5  # exact in a float
@@ -326,6 +328,36 @@ def plan(tag):
         item(0, H + 'gun_maresleg', 1, {'minecraft:custom_data': C(dict(magtype0=STR('g12_slug'), magcount0=I(4)))})]))))],
           'a bullet configuration stored by name in a gun item (E1)')
 
+    # v1.1.0: the four new machines, core only like the blast furnace above, each with non-default saved state. Fields are their
+    # saveAdditional's: cyclotron power, progress, tanks t0-t2 (MachineCyclotronBlockEntity.java:314-319); electrolyser power,
+    # progressFluid, progressOre, tanks t0-t3, lastSelectedGUI and the molten stacks leftType/leftAmount and rightType/rightAmount,
+    # written only while a stack is held and read back through Mats.matById (MachineElectrolyserBlockEntity.java:490-528; ids
+    # 2600 iron and 2900 copper, Mats.java:64,108; an ingot is 72 quanta, MaterialShapes.java:25). processFluidTime and
+    # processOreTime are saved from the upgrades, not from the tag, so they are not injected. Deuterium extractor and tower:
+    # power, tanks water and heavyWater (MachineDeuteriumExtractorBlockEntity.java:123-128; capacities 1,000/100 and 50,000/5,000,
+    # :37 and MachineDeuteriumTowerBlockEntity.java:25-27); the extractor is a plain block without a facing.
+    mz = Z0 + 24
+    cyc = dict(power=L(2500000), progress=I(120))
+    cyc.update(tank('t0', 16000, 32000, W))
+    cyc.update(tank('t1', 4000, 32000, fl['SPENTSTEAM']))
+    cyc.update(tank('t2', 50, 8000, fl['AMAT']))
+    piece('cyclotron-core', V110, [((X0 + 20, Y, mz), H + 'machine_cyclotron[facing=north,type=core]', C(cyc))],
+          'core only; power, progress and three tanks')
+    ely = dict(power=L(1500000), progressFluid=I(10), progressOre=I(25), lastSelectedGUI=I(1),
+               leftType=I(2600), leftAmount=I(144), rightType=I(2900), rightAmount=I(72))
+    ely.update(tank('t0', 8000, 16000, W))
+    ely.update(tank('t1', 2000, 16000, fl['HYDROGEN']))
+    ely.update(tank('t2', 1000, 16000, fl['OXYGEN']))
+    ely.update(tank('t3', 500, 16000, fl['NITRIC_ACID']))
+    piece('electrolyser-molten', V110, [((X0 + 26, Y, mz), H + 'machine_electrolyser[facing=north,type=core]', C(ely))],
+          'core only; holds two molten stacks, so the four keys written only then are in the save')
+    piece('deuterium-extractor', V110, [((X0 + 32, Y, mz), H + 'machine_deuterium_extractor', C(dict(
+        power=L(4000), **tank('water', 600, 1000, W), **tank('heavyWater', 30, 100, fl['HEAVYWATER']))))],
+          'power and both tanks')
+    piece('deuterium-tower-core', V110, [((X0 + 38, Y, mz), H + 'machine_deuterium_tower[facing=north,type=core]', C(dict(
+        power=L(60000), **tank('water', 20000, 50000, W), **tank('heavyWater', 1500, 5000, fl['HEAVYWATER']))))],
+          'core only; power and both tanks')
+
     # v1.0.0: saved data that only a player can create, run as the joined player (`execute as` keeps RCON's permission level;
     # the commands act at player.blockPosition(), so the player is moved first). Pollution is FALLOUT only: the pollution update
     # runs on the server tick event also while frozen and changes soot, poison and heavy metal every 60 ticks
@@ -530,10 +562,10 @@ def session():
     return common.read_json(common.SESSION)
 
 
-def accept_world(server_tag):
-    """The directory server.py start makes for the server tag (run/accept-<tag>)."""
+def accept_world(server_tag, root=None):
+    """The directory server.py start makes for the server tag (<root>/run/accept-<tag>; root is this checkout unless given)."""
     import server as server_module
-    return server_module.run_dir(common.REPO) / (common.WORLD_PREFIX + server_tag)
+    return server_module.run_dir(common.REPO if root is None else root) / (common.WORLD_PREFIX + server_tag)
 
 
 def keep_logs(work, label, server_tag):
@@ -816,11 +848,15 @@ def cmd_generate(args):
     if not root.is_dir():
         raise SystemExit('no %s: prepare-jar or extract first' % common.rel(root))
     t0 = time.time()
+    existed = accept_world(stag, root).exists()
     code = tool('server.py', 'start', '--tag', stag, '--root', str(root), '--timeout', str(args.timeout), *extra_start,
                 *meteor_args(args.allow_meteors))
     if code != 0:
-        # server.py has already stopped what it started and restored the root's run/.
+        # server.py has already stopped what it started and restored the root's run/, but leaves a world it made; one that was
+        # there before is not ours (as load_world).
         keep_logs(work, 'gen-' + args.tag, stag)
+        if not existed and accept_world(stag, root).exists():
+            tool('server.py', 'delete-world', '--tag', stag, '--root', str(root))
         print('old server did not start (see %s/logs); for path B record "no runtime" when a dependency is missing' % common.rel(work))
         return 1
     started = time.time()
@@ -1083,8 +1119,12 @@ def cmd_control(args):
     work = work_of(args)
     stag = 'g32g-control'
     t0 = time.time()
+    existed = accept_world(stag).exists()
     if tool('server.py', 'start', '--tag', stag, '--timeout', str(args.timeout), *meteor_args(args.allow_meteors)) != 0:
         keep_logs(work, 'control', stag)
+        # as load_world: only a world this start made is deleted
+        if not existed and accept_world(stag).exists():
+            tool('server.py', 'delete-world', '--tag', stag)
         return 1
     p = plan('v0.31.0')
     transcript = []

@@ -4,9 +4,11 @@ import api.hbm.fluidmk2.IFluidStandardTransceiverMK2;
 import com.hbm.blockentity.IFluidCopiable;
 import com.hbm.blockentity.MachineBaseBlockEntity;
 import com.hbm.blockentity.NtmBlockEntityTypes;
+import com.hbm.blocks.DummyableBlock;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTank;
+import com.hbm.inventory.fluid.trait.FluidTrait;
 import com.hbm.inventory.menus.MachineBlastFurnaceMenu;
 import com.hbm.inventory.recipes.BlastFurnaceRecipe;
 import com.hbm.inventory.recipes.BlastFurnaceRecipes;
@@ -28,9 +30,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class MachineBlastFurnaceBlockEntity extends MachineBaseBlockEntity implements IFluidStandardTransceiverMK2, IFluidCopiable {
 
-    public static final int MAX_FUEL = 25_600;
+    public static final int MAX_FUEL = 38_400;
     public static final int FUEL_RATE = 800;
-    public static final int FLUE_GAS = 100;
+    /** Flue gas per tick of the recipe's duration at speed 1 (original TileEntityMachineBlastFurnace.java:51). */
+    public static final int FLUE_GAS = 8;
 
     /** Original TileEntityMachineBlastFurnace.java:53-54. */
     public static final ModuleBurnTime BURN_MODULE = new ModuleBurnTime()
@@ -79,10 +82,8 @@ public class MachineBlastFurnaceBlockEntity extends MachineBaseBlockEntity imple
             this.isProgressing = true;
             this.speed = Math.max(1.0F, Math.min(5.0F, 1.0F + this.tanks[0].getFill() * 8.0F / this.tanks[0].getMaxFill()));
             this.progress += this.speed / Math.max(recipe.duration, 1);
-            if(this.tanks[0].getFill() > 0) {
-                this.tanks[0].setFill(Math.max(0, this.tanks[0].getFill() - 1));
-            }
 
+            // The original rolls 1 in 10 each tick (:131); a fixed 10-tick period is kept here.
             if(this.level.getGameTime() % 10 == 0 && !this.muffled) {
                 this.level.playSound(null, this.worldPosition, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 0.5F + this.level.random.nextFloat() * 0.25F);
             }
@@ -91,10 +92,11 @@ public class MachineBlastFurnaceBlockEntity extends MachineBaseBlockEntity imple
                 this.process(recipe);
                 this.progress = 0.0F;
                 this.fuel -= FUEL_RATE;
-                this.tanks[1].setFill(Math.min(this.tanks[1].getMaxFill(), this.tanks[1].getFill() + FLUE_GAS));
+                this.addFlueGas(recipe);
             }
             this.setChanged();
         } else {
+            // The original reports speed 0 while idle (:106); NEO keeps 1.
             boolean changed = this.isProgressing || this.progress != 0.0F || this.speed != 1.0F;
             this.isProgressing = false;
             this.progress = 0.0F;
@@ -102,7 +104,25 @@ public class MachineBlastFurnaceBlockEntity extends MachineBaseBlockEntity imple
             if(changed) this.setChanged();
         }
 
+        // Hot air loses 5% every tick, processing or not (original :140).
+        if(this.tanks[0].getFill() > 0) {
+            this.tanks[0].setFill((int) (this.tanks[0].getFill() * 0.95));
+            this.setChanged();
+        }
+
         this.networkPackNT(100);
+    }
+
+    /** Original TileEntityMachineBlastFurnace.java:122-128: duration over speed in float, then truncated; the overflow is released as a spill. */
+    private void addFlueGas(BlastFurnaceRecipe recipe) {
+        FluidTank flue = this.tanks[1];
+        flue.setFill((int) (flue.getFill() + FLUE_GAS * (recipe.duration / this.speed)));
+        if(flue.getFill() > flue.getMaxFill()) {
+            int spill = flue.getFill() - flue.getMaxFill();
+            flue.getTankType().onFluidRelease(this.level, this.worldPosition.above(7), flue, spill);
+            FluidTrait.onRelease(this.level, this.worldPosition, flue.getTankType(), flue, FluidTrait.FluidReleaseType.SPILL, spill);
+            flue.setFill(flue.getMaxFill());
+        }
     }
 
     private void tryBurnFuel() {
@@ -189,13 +209,21 @@ public class MachineBlastFurnaceBlockEntity extends MachineBaseBlockEntity imple
         }
     }
 
+    /**
+     * TileEntityMachineBlastFurnace.java:65-80: the four sides, two ports facing the front at y+3 and y+5, and one on top at y+6. The
+     * original lists the port blocks themselves; a DirPos here is the block outside each port.
+     */
     public DirPos[] getConPos() {
         BlockPos pos = this.getBlockPos();
+        Direction dir = this.getBlockState().getValue(DummyableBlock.FACING);
         return new DirPos[] {
                 new DirPos(pos.getX() + 2, pos.getY(), pos.getZ(), Direction.EAST),
                 new DirPos(pos.getX() - 2, pos.getY(), pos.getZ(), Direction.WEST),
                 new DirPos(pos.getX(), pos.getY(), pos.getZ() + 2, Direction.SOUTH),
-                new DirPos(pos.getX(), pos.getY(), pos.getZ() - 2, Direction.NORTH)
+                new DirPos(pos.getX(), pos.getY(), pos.getZ() - 2, Direction.NORTH),
+                new DirPos(pos.getX() + dir.getStepX() * 2, pos.getY() + 3, pos.getZ() + dir.getStepZ() * 2, dir),
+                new DirPos(pos.getX() + dir.getStepX() * 2, pos.getY() + 5, pos.getZ() + dir.getStepZ() * 2, dir),
+                new DirPos(pos.getX(), pos.getY() + 7, pos.getZ(), Direction.UP)
         };
     }
 
@@ -276,10 +304,13 @@ public class MachineBlastFurnaceBlockEntity extends MachineBaseBlockEntity imple
         return Math.round(this.progress * pixels);
     }
 
-    @Override public boolean canConnect(FluidType type, Direction dir) { return dir != null && dir.getAxis().isHorizontal(); }
+    // A duct on the top port at y+6 asks with UP.
+    @Override public boolean canConnect(FluidType type, Direction dir) { return dir != null && dir != Direction.DOWN; }
     @Override public FluidTank[] getReceivingTanks() { return new FluidTank[] { this.tanks[0] }; }
     @Override public FluidTank[] getSendingTanks() { return new FluidTank[] { this.tanks[1] }; }
     @Override public FluidTank[] getAllTanks() { return this.tanks; }
+    // ORIG TileEntityMachineBlastFurnace.java:330.
+    @Override public long getProviderSpeed(FluidType type, int pressure) { return Math.max(this.tanks[1].getFill() * 50 / this.tanks[1].getMaxFill(), 8); }
     // ORIG TileEntityMachineBlastFurnace.java:332: copies the fluid types but pastes nothing.
     @Override public FluidTank getTankToPaste() { return null; }
 

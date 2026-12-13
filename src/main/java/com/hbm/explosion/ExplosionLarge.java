@@ -120,7 +120,7 @@ public class ExplosionLarge {
                 if (!stack.isEmpty()) {
                     int k = rand.nextInt(stack.getCount() + 1);
                     for (int j = 0; j < k; j++) {
-                        ItemEntity item = new ItemEntity(serverLevel, x, y, z, stack);
+                        ItemEntity item = new ItemEntity(serverLevel, x, y, z, stack.copy());
                         item.setDeltaMovement(
                                 (motionX + rand.nextGaussian() * deviation) * 0.85,
                                 (motionY + rand.nextGaussian() * deviation) * 0.85,
@@ -136,7 +136,7 @@ public class ExplosionLarge {
         }
 
         if (rareDrop != null && rand.nextInt(10) == 0) {
-            ItemEntity item = new ItemEntity(serverLevel, x, y, z, rareDrop);
+            ItemEntity item = new ItemEntity(serverLevel, x, y, z, rareDrop.copy());
             item.setDeltaMovement(
                     motionX + rand.nextGaussian() * deviation * 0.1,
                     motionY + rand.nextGaussian() * deviation * 0.1,

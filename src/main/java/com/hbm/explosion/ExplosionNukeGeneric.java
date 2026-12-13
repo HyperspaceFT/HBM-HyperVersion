@@ -1,11 +1,13 @@
 package com.hbm.explosion;
 
+import api.hbm.energymk2.IEnergyHandlerMK2;
 import com.hbm.blocks.NtmBlocks;
 import com.hbm.handler.radiation.ChunkRadiationManager;
 import com.hbm.inventory.NtmTags;
 import com.hbm.items.weapon.sedna.factory.ConfettiUtil;
 import com.hbm.lib.Library;
 import com.hbm.registry.NtmDamageTypes;
+import com.hbm.util.Compat;
 import com.hbm.util.DamageResistanceHandler.DamageClass;
 import com.hbm.util.EntityDamageUtil;
 import net.minecraft.core.BlockPos;
@@ -21,6 +23,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -93,6 +96,55 @@ public class ExplosionNukeGeneric {
         ) return true;
 
         return false;
+    }
+
+    public static void empBlast(Level level, BlockPos pos, int radius) {
+        empBlast(level, pos, radius, level.random);
+    }
+
+    /**
+     * Runs {@link #emp} on every cell of the sphere dx*dx+dy*dy+dz*dz < r*r/2 around pos, x outermost, then y, then z, each
+     * ascending from -r to r-1, as in the original. Each cell's block entity is fetched only when its turn comes, so cells an
+     * earlier cell's chained removal already cleared are skipped. The original rolls a static unseeded Random; here the
+     * RandomSource (the level random by default) is used.
+     */
+    public static void empBlast(Level level, BlockPos pos, int radius, RandomSource random) {
+        if(level.isClientSide) return;
+
+        int r = radius;
+        int r2 = r * r;
+        int r22 = r2 / 2;
+        BlockPos.MutableBlockPos cell = new BlockPos.MutableBlockPos();
+        for(int xx = -r; xx < r; xx++) {
+            int X = xx + pos.getX();
+            int XX = xx * xx;
+            for(int yy = -r; yy < r; yy++) {
+                int Y = yy + pos.getY();
+                int YY = XX + yy * yy;
+                for(int zz = -r; zz < r; zz++) {
+                    int Z = zz + pos.getZ();
+                    int ZZ = YY + zz * zz;
+                    if(ZZ < r22) {
+                        cell.set(X, Y, Z);
+                        emp(level, cell, random);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Drains an energy block entity and turns it into electrical scrap with a 1 in 5 chance. Never loads chunks. */
+    public static void emp(Level level, BlockPos pos, RandomSource random) {
+        if(level.isClientSide) return;
+
+        BlockEntity be = Compat.getBlockEntityStandard(level, pos);
+        if(be == null) return;
+
+        if(be instanceof IEnergyHandlerMK2 handler) {
+            handler.setPower(0);
+            if(random.nextInt(5) < 1) level.setBlock(pos.immutable(), NtmBlocks.BLOCK_ELECTRICAL_SCRAP.get().defaultBlockState(), 3);
+        }
+        // The original's second branch drains RF IEnergyProvider block entities; NEO has no RF or FE energy, so it is omitted.
     }
 
     public static void solinium(Level level, BlockPos pos) {

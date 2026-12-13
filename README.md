@@ -10,7 +10,7 @@ The mod id is `hbmsntm`. The code base started from *Hbm's Nuclear Tech: Neo Edi
 
 ## Status
 
-Version 1.0.0 is the first release with frozen names. From 1.0.0 on, registry IDs, tags, config keys and saved-data formats stay compatible within the 1.x line, so a world made on 1.0.0 is meant to keep loading on later 1.x versions. Worlds from 0.x versions are not converted: start a new world, or keep a backup of the old one.
+Version 1.1.0 is the current release. Names are frozen since 1.0.0: registry IDs, tags, config keys and saved-data formats stay compatible within the 1.x line, so a world made on 1.0.0 or 1.1.0 is meant to keep loading on later 1.x versions. Use the same version on client and server. Worlds from 0.x versions are not converted: start a new world, or keep a backup of the old one.
 
 The port is not complete. Large systems of the original are still missing, and some ported machines differ from the original in details; the release notes list the known issues. Each batch is checked with GameTests and in-game acceptance runs on the single-player client and the dedicated server, but long survival play on this version has not been done yet.
 
@@ -27,6 +27,8 @@ Ported so far, in rough progression order:
 - Oil drilling and burning, refinery, catalytic cracking, chemical plant and Desh.
 - Blueprint circuits, concrete, the material table with the original 109 materials, crucible alloys and the Tier 4 anvil.
 - The RBMK reactor with its columns, fuel channels and control rods.
+- The cyclotron, the electrolysis machine and the deuterium extractor and tower, with the survival recipes they open up (the nuclear bombs, the advanced control unit, heavy water and deuterium).
+- The EMP device, wild and growing hemp, the Heavy Stirling Engine and the storage blocks that can be a beacon base.
 - Radiation hazards with Geiger counter, dosimeter and diagnostic readouts.
 - JEI recipe categories for the ported machines.
 - Simplified Chinese localization maintained together with the English text.

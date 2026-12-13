@@ -97,6 +97,8 @@ public class NtmPlacedFeatures {
 
     public static final ResourceKey<PlacedFeature> MALACHITE_LAYER_PLACED = registerKey("malachite_layer_placed");
 
+    public static final ResourceKey<PlacedFeature> PLANT_HEMP_PLACED = registerKey("plant_hemp_placed");
+
     public static void bootstrap(BootstrapContext<PlacedFeature> context) {
         HolderGetter<ConfiguredFeature<?, ?>> configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
 
@@ -131,6 +133,10 @@ public class NtmPlacedFeatures {
         register(context, HEMATITE_LAYER_PLACED, configuredFeatures.getOrThrow(NtmConfiguredFeatures.HEMATITE_LAYER), List.of());
         register(context, BAUXITE_LAYER_PLACED, configuredFeatures.getOrThrow(NtmConfiguredFeatures.BAUXITE_LAYER), List.of());
         register(context, MALACHITE_LAYER_PLACED, configuredFeatures.getOrThrow(NtmConfiguredFeatures.MALACHITE_LAYER), List.of());
+
+        // Original HbmWorldGen.java:83-85: one chunk in 64, centred on a random column's surface (DungeonToolbox.java:90-96, the height
+        // above the highest light-blocking block, hence MOTION_BLOCKING). NEO-only the centre lies in the chunk itself, not offset by 8.
+        register(context, PLANT_HEMP_PLACED, configuredFeatures.getOrThrow(NtmConfiguredFeatures.PLANT_HEMP), List.of(RarityFilter.onAverageOnceEvery(64), InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING), BiomeFilter.biome()));
 
         // Original DepthDeposit.generateCondition*: one deposit every nth chunk, centred at yMin + rand(3) above the world bottom
         register(context, DEPTH_CLUSTER_IRON_PLACED, configuredFeatures.getOrThrow(NtmConfiguredFeatures.DEPTH_CLUSTER_IRON), depthDeposit(24));

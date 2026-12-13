@@ -20,7 +20,8 @@ run      solo: starts one dev client (client.py start with -Dhbm.accept.dir and 
          the next start of that client), server.py start does the same for run/config; results.json world.meteors records
          the files as the started games left them. --allow-meteors leaves the switches as they are for every client (and
          passes server.py start's flag of that name through), recorded as allowed.
-judge    records the reviewer's verdict for an expectation the run left "review" (or overrides one with a note);
+judge    records the reviewer's verdict for an expectation the run left "review" (or overrides one with a note):
+         pass, fail, not-run, or record (the row has no pass condition and its evidence is kept as a record);
          judgments.json is kept apart from the machine verdicts and both are shown by report.
 report   rewrites results.md from results.json and judgments.json.
 
@@ -48,9 +49,9 @@ import common  # noqa: E402
 HERE = Path(__file__).resolve().parent
 SCENARIOS = HERE / 'scenarios'
 RUNS = common.REPO / 'build' / 'migration' / 'acceptance-runs'
-VERDICTS = ('pass', 'fail', 'review', 'not-run')
+VERDICTS = ('pass', 'fail', 'review', 'not-run', 'record')
 FEATURE_ID = re.compile(r'[a-z0-9][a-z0-9-]*')
-VERDICT_ZH = {'pass': '通过', 'fail': '不通过', 'review': '待人看', 'not-run': '未执行'}
+VERDICT_ZH = {'pass': '通过', 'fail': '不通过', 'review': '待人看', 'not-run': '未执行', 'record': '记录'}
 # The fixed capture parameters of a run: every scenario's CAPTURE must agree with them or it is not run.
 HELD_KEYS = ('key.keyboard.left.shift', 'key.keyboard.left.control', 'key.keyboard.left.alt')
 DEFAULT_CAPTURE = dict(window=[854, 480], gui_scale=2, lang='zh_cn', fov=70)
@@ -548,7 +549,7 @@ def run_scenarios(run, modules, channels, rcon=None):
                             capture=ctx.capture, station=bool(meta.get('station')), error=error,
                             started=started, duration_s=round(time.time() - started, 2), expectations=expectations))
         print('%-40s %6.1fs  %s' % (module.REF, time.time() - started,
-                                     ' '.join('%s=%d' % (k, sum(1 for e in expectations if e['verdict'] == k)) for k in VERDICTS)))
+                                     ' '.join('%s=%d' % (k, sum(1 for e in expectations if e['verdict'] == k)) for k in VERDICTS if k != 'record')))
     return records
 
 
@@ -730,7 +731,8 @@ def write_report(directory):
             v, _ = effective(e, judgments)
             counts[v] = counts.get(v, 0) + 1
         lines += ['## %s (`%s`, %.1f s)' % (sc['title'] or sc['id'], sc['ref'], sc['duration_s']), '',
-                  ' '.join('%s %d' % (VERDICT_ZH[k], counts.get(k, 0)) for k in VERDICTS)]
+                  # record comes only from judge, so a scenario without one keeps its four counts
+                  ' '.join('%s %d' % (VERDICT_ZH[k], counts.get(k, 0)) for k in VERDICTS if k != 'record' or counts.get(k))]
         if sc.get('error'):
             lines.append('Scenario stopped: %s' % sc['error'])
         lines += ['', '| ID | Expectation | Verdict | Detail | Evidence |', '| --- | --- | --- | --- | --- |']
@@ -752,8 +754,8 @@ def cmd_judge(args):
     ids = {e['id']: e for sc in data['scenarios'] for e in sc['expectations']}
     if args.id not in ids:
         raise SystemExit('no expectation %s in this run' % args.id)
-    if args.verdict not in ('pass', 'fail', 'not-run'):
-        raise SystemExit('--verdict pass, fail or not-run')
+    if args.verdict not in ('pass', 'fail', 'not-run', 'record'):
+        raise SystemExit('--verdict pass, fail, not-run or record')
     if not args.note.strip():
         raise SystemExit('--note is required: say what the verdict rests on')
     judgments = common.read_json(directory / 'judgments.json', {})

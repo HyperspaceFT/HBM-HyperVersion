@@ -35,7 +35,7 @@ public class RBMKControlScreen extends InfoScreen<RBMKControlMenu> {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         super.render(guiGraphics, mouseX, mouseY, partialTicks);
 
-        this.drawCustomInfoStat(guiGraphics, mouseX, mouseY, this.leftPos + 71, this.topPos + 29, 16, 56, mouseX, mouseY, Component.literal((int)(be.level * 100) + "%"));
+        this.drawCustomInfoStat(guiGraphics, mouseX, mouseY, this.leftPos + 71, this.topPos + 29, 16, 56, mouseX, mouseY, Component.literal((int) Math.round(be.level * 100) + "%"));
 
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }

@@ -2,7 +2,9 @@ package com.hbm.blockentity.machine;
 
 import api.hbm.block.ICrucibleAcceptor;
 import com.hbm.blockentity.ITickable;
+import com.hbm.blockentity.IMetalCopiable;
 import com.hbm.blockentity.LoadedBaseBlockEntity;
+import com.hbm.interfaces.ICopiable;
 import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.material.NTMMaterial;
 import net.minecraft.core.BlockPos;
@@ -10,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * Every mutation calls setChanged(): 1.21 only saves chunks that were marked, where upstream relied on markDirty/markBlockForUpdate.
  * Clients receive type and amount through networkPackNT instead of a description packet.
  */
-public abstract class FoundryBaseBlockEntity extends LoadedBaseBlockEntity implements ICrucibleAcceptor, ITickable {
+public abstract class FoundryBaseBlockEntity extends LoadedBaseBlockEntity implements ICrucibleAcceptor, ITickable, ICopiable {
 
     public NTMMaterial type;
     protected NTMMaterial lastType;
@@ -93,6 +96,17 @@ public abstract class FoundryBaseBlockEntity extends LoadedBaseBlockEntity imple
     public Mats.MaterialStack flow(Level level, BlockPos pos, Direction side, Mats.MaterialStack stack) {
         return this.standardAdd(level, pos, side, stack);
     }
+
+    /** Original TileEntityFoundryBase.getSettings (:148-153): the held material; an empty foundry block copies as empty settings, not as a failure. */
+    @Override
+    public CompoundTag getSettings(Level level, BlockPos pos) {
+        CompoundTag tag = new CompoundTag();
+        if(this.type != null) tag.putIntArray(IMetalCopiable.MAT_FILTER, new int[] { this.type.id });
+        return tag;
+    }
+
+    @Override
+    public void pasteSettings(CompoundTag tag, int index, Level level, Player player, BlockPos pos) { }
 
     /** Standard check, but with the additional limitation that the only valid source direction is UP */
     @Override

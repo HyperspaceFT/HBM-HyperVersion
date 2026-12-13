@@ -128,7 +128,7 @@ class MasterlistTest(unittest.TestCase):
         t = self.t
         return ["--inputs", str(t / "inputs"), "--gametest-log", str(t / "gametest.log"), "--gametest-src", str(t / "gt"),
                 "--features", str(t / "features.json"), "--out", str(t / "out/list.md"), "--report", str(t / "out/report.md"),
-                "--features-out", str(t / "out/features.md"), *extra]
+                "--features-out", str(t / "out/features.md"), "--batch-candidates", str(t / "batches"), *extra]
 
     def generate(self, *extra):
         out = io.StringIO()
@@ -233,6 +233,30 @@ class MasterlistTest(unittest.TestCase):
         self.assertIn("offgame.check", section)
         self.assertIn("alpha.station-look", section)
         self.assertIn("无判定键", (self.t / "out/features.md").read_text(encoding="utf-8"))
+
+    def test_batch_candidate_files_add_rows_and_a_repeated_id_is_a_problem(self):
+        code, before = self.generate()
+        self.assertEqual(code, 0)
+        rows_before = int(re.search(r"rows (\d+)", before).group(1))
+        (self.t / "batches").mkdir()
+        (self.t / "batches/v1.2a-candidates.toml").write_text(
+            '[[row]]\nid = "alpha.batch-row"\nfeature = "alpha"\nsource = "1.2A"\nlane = "游戏外脚本"\ntarget = "a check"\nverdict = "pass"\n', encoding="utf-8")
+        (self.t / "batches/v1.2a-release-notes.md").write_text("not a candidate file", encoding="utf-8")
+        code, out = self.generate()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(rows_before + 1, int(re.search(r"rows (\d+)", out).group(1)))
+        self.assertIn("alpha.batch-row", (self.t / "out/list.md").read_text(encoding="utf-8"))
+        self.assertEqual(self.generate("--check")[0], 0)
+        # The same id in a second batch file, a missing field and another table are problems.
+        (self.t / "batches/v1.2b-candidates.toml").write_text(
+            '[[row]]\nid = "alpha.batch-row"\nsource = "1.2B"\nlane = "游戏外脚本"\ntarget = "again"\n'
+            '[[row]]\nid = "alpha.no-lane"\nsource = "1.2B"\ntarget = "x"\n[[annotate]]\nid = "alpha.one"\nsource = "y"\n', encoding="utf-8")
+        code, out = self.generate("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("编号重复：alpha.batch-row ×2", out)
+        self.assertIn("v1.2b-candidates.toml", out)
+        self.assertIn("alpha.no-lane 缺 ['lane']", out)
+        self.assertIn("候选文件只收 [[row]]", out)
 
     def test_gametest_row_not_in_log_is_a_problem(self):
         (self.t / "gametest.log").write_text("All 1 required tests passed\n", encoding="utf-8")
@@ -428,7 +452,9 @@ class MasterlistTest(unittest.TestCase):
                                ("materials/edible_explosives", "脚本（单人）"), ("localization-zh-cn/tool_ability_buttons", "脚本（单人）"),
                                ("rangefinder/screen_text", "脚本（单人）"), ("hazard-system/molten_meteor_sound", "脚本（单人）")):
             self.assertEqual(runs[scenario]["lane"], lane, scenario)
-            self.assertTrue(runs[scenario]["run"].startswith("g33g2-"), scenario)
+            # Goal 33's repair runs, 1.1I's reruns of three of them on the 1.1 code (beacon_base, tool_ability_buttons, bullet_type_reopen),
+            # or the 1.1 unified acceptance's reruns (login_message, screen_text)
+            self.assertTrue(runs[scenario]["run"].startswith(("g33g2-", "v11i-", "v11acc-")), scenario)
         for gone in ("bobbleheads-plushies.plushie-squeak-volume", "materials.no-plate-fuel-in-creative-jei", "mod-version.login-message-chat",
                      "hemp-plant.rope-jei-creative", "recipe-completion.bomb-caller-jei-creative", "satellite-registry.save-roundtrip-restart",
                      "sedna-bullet-configs.bullet-type-reopen", "materials.beacon-base-blocks-beacon", "materials.edible-explosives-eat-wolf",

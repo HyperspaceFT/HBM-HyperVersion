@@ -44,7 +44,7 @@ public class BedrockOilDepositFeature extends Feature<NoneFeatureConfiguration> 
         }
 
         if(placed) {
-            OilSpot.generateOilSpot(level, origin.getX(), origin.getZ(), 5, 50, true);
+            OilSpot.generateOilSpot(level, origin.getX(), origin.getZ(), 5, 50, true, true);
         }
 
         return placed;

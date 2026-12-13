@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "hbmsntm:wire_gold"
+    },
+    "L": {
+      "item": "hbmsntm:plate_lead"
+    },
+    "P": {
+      "tag": "ntm:ingots_plastic"
+    }
+  },
+  "pattern": [
+    "PGP",
+    "L L",
+    "PGP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hbmsntm:battery_sc"
+  }
+}

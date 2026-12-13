@@ -203,6 +203,8 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.BOBBLEHEAD.get());
         this.dropSelf(NtmBlocks.PLUSHIE.get());
         this.dropSelf(NtmBlocks.PLANT_HEMP.get());
+        // BlockTallPlant.java:52-78: each half gives one hemp; TallPlantBlock adds the upper half's when the lower one is mined
+        this.add(NtmBlocks.PLANT_TALL.get(), block -> this.createSingleItemTable(NtmBlocks.PLANT_HEMP.get()));
 
         this.dropSelf(NtmBlocks.GRAVEL_OBSIDIAN.get());
         this.dropSelf(NtmBlocks.GRAVEL_DIAMOND.get());
@@ -236,10 +238,11 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.GLASS_QUARTZ.get());
         this.dropSelf(NtmBlocks.SAND_BORON.get());
         this.dropSelf(NtmBlocks.SAND_LEAD.get());
-        // Original BlockNTMGlass.java:13,25-28,41-44 (ModBlocks.java:1645-1646): nothing without silk touch, the block with it. The quartz
+        // Original BlockNTMGlass.java:13,25-28,41-44 (ModBlocks.java:1645-1646, :1648 for glass_trinitite): nothing without silk touch, the block with it. The quartz
         // glass and the reinforced laminate pass doesDrop = true (ModBlocks.java:1651,1476) and drop themselves.
         this.add(NtmBlocks.GLASS_BORON.get(), block -> this.createSilkTouchOnlyTable(block));
         this.add(NtmBlocks.GLASS_LEAD.get(), block -> this.createSilkTouchOnlyTable(block));
+        this.add(NtmBlocks.GLASS_TRINITITE.get(), block -> this.createSilkTouchOnlyTable(block));
         // Original BlockNoDrop.java:16-18 (ModBlocks.java:2196): no drop, but the 1.7.10 silk touch path still gives the block
         this.add(NtmBlocks.OIL_PIPE.get(), block -> this.createSilkTouchOnlyTable(block));
 
@@ -261,8 +264,9 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         // Original WasteEarth.java:64-66: waste earth and waste mycelium drop dirt; silk touch gives the block
         this.add(NtmBlocks.WASTE_EARTH.get(), block -> this.createSingleItemTableWithSilkTouch(block, Blocks.DIRT));
         this.add(NtmBlocks.WASTE_MYCELIUM.get(), block -> this.createSingleItemTableWithSilkTouch(block, Blocks.DIRT));
-        this.dropSelf(NtmBlocks.WASTE_TRINITITE.get());
-        this.dropSelf(NtmBlocks.WASTE_TRINITITE_RED.get());
+        // Original BlockOre.java:62-65,:110-140 (ModBlocks.java:1668-1669, noFortune): one trinitite whatever the fortune level; silk touch gives the ore
+        this.add(NtmBlocks.WASTE_TRINITITE.get(), block -> this.createSingleItemTableWithSilkTouch(block, NtmItems.TRINITITE.get()));
+        this.add(NtmBlocks.WASTE_TRINITITE_RED.get(), block -> this.createSingleItemTableWithSilkTouch(block, NtmItems.TRINITITE.get()));
         // Original WasteLog.java:46-79: one burnt bark in 1,000 breaks and nothing else, otherwise 2-4 charcoal; no fortune; silk
         // touch gives the log
         this.add(NtmBlocks.WASTE_LOG.get(), block -> this.createSilkTouchDispatchTable(block, AlternativesEntry.alternatives(
@@ -419,6 +423,8 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.MACHINE_SOLDERING_STATION.get());
         this.dropSelf(NtmBlocks.HEATER_FIREBOX.get());
         this.dropSelf(NtmBlocks.MACHINE_STIRLING.get());
+        this.dropSelf(NtmBlocks.MACHINE_STIRLING_STEEL.get());
+        this.dropSelf(NtmBlocks.MACHINE_STIRLING_CREATIVE.get());
         this.dropSelf(NtmBlocks.MACHINE_STEAM_ENGINE.get());
         this.dropSelf(NtmBlocks.PUMP_ELECTRIC.get());
         this.dropSelf(NtmBlocks.MACHINE_CONDENSER.get());
@@ -461,6 +467,10 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.MACHINE_WASTE_DRUM.get());
         this.dropSelf(NtmBlocks.MACHINE_CHEMICAL_PLANT.get());
         this.dropSelf(NtmBlocks.MACHINE_PUREX.get());
+        this.dropSelf(NtmBlocks.MACHINE_ELECTROLYSER.get());
+        this.dropSelf(NtmBlocks.MACHINE_CYCLOTRON.get());
+        this.dropSelf(NtmBlocks.MACHINE_DEUTERIUM_EXTRACTOR.get());
+        this.dropSelf(NtmBlocks.MACHINE_DEUTERIUM_TOWER.get());
         this.dropSelf(NtmBlocks.MACHINE_ARC_WELDER.get());
         this.dropSelf(NtmBlocks.MACHINE_SHREDDER.get());
         this.dropSelf(NtmBlocks.MACHINE_ELECTRIC_FURNACE.get());
@@ -508,17 +518,22 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.BLOCK_ALUMINIUM.get());
         this.dropSelf(NtmBlocks.BLOCK_ASBESTOS.get());
         this.dropSelf(NtmBlocks.BLOCK_AUSTRALIUM.get());
+        this.dropSelf(NtmBlocks.BLOCK_BAKELITE.get());
         this.dropSelf(NtmBlocks.BLOCK_BERYLLIUM.get());
         this.dropSelf(NtmBlocks.BLOCK_BISMUTH.get());
+        this.dropSelf(NtmBlocks.BLOCK_BORON.get());
         this.dropSelf(NtmBlocks.BLOCK_CADMIUM.get());
         this.dropSelf(NtmBlocks.BLOCK_CDALLOY.get());
+        this.dropSelf(NtmBlocks.BLOCK_COBALT.get());
         this.dropSelf(NtmBlocks.BLOCK_COLTAN.get());
         this.dropSelf(NtmBlocks.BLOCK_COMBINE_STEEL.get());
         this.dropSelf(NtmBlocks.BLOCK_COPPER.get());
         this.dropSelf(NtmBlocks.BLOCK_DESH.get());
         this.dropSelf(NtmBlocks.BLOCK_DINEUTRONIUM.get());
         this.dropSelf(NtmBlocks.BLOCK_DURA_STEEL.get());
+        this.dropSelf(NtmBlocks.BLOCK_ELECTRICAL_SCRAP.get());
         this.dropSelf(NtmBlocks.BLOCK_EUPHEMIUM.get());
+        this.dropSelf(NtmBlocks.BLOCK_FLUORITE.get());
         this.dropSelf(NtmBlocks.BLOCK_FOAM.get());
         this.dropSelf(NtmBlocks.BLOCK_LANTHANIUM.get());
         this.dropSelf(NtmBlocks.BLOCK_LEAD.get());
@@ -538,12 +553,15 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.BLOCK_PLUTONIUM.get());
         this.dropSelf(NtmBlocks.BLOCK_PLUTONIUM_FUEL.get());
         this.dropSelf(NtmBlocks.BLOCK_POLONIUM.get());
+        this.dropSelf(NtmBlocks.BLOCK_POLYMER.get());
         this.dropSelf(NtmBlocks.BLOCK_PU238.get());
         this.dropSelf(NtmBlocks.BLOCK_PU239.get());
         this.dropSelf(NtmBlocks.BLOCK_PU240.get());
         this.dropSelf(NtmBlocks.BLOCK_PU_MIX.get());
         this.dropSelf(NtmBlocks.BLOCK_RA226.get());
         this.dropSelf(NtmBlocks.BLOCK_RED_COPPER.get());
+        this.dropSelf(NtmBlocks.BLOCK_RED_PHOSPHORUS.get());
+        this.dropSelf(NtmBlocks.BLOCK_RUBBER.get());
         this.dropSelf(NtmBlocks.BLOCK_SATURNITE.get());
         this.dropSelf(NtmBlocks.BLOCK_SCHRABIDATE.get());
         this.dropSelf(NtmBlocks.BLOCK_SCHRABIDIUM.get());
@@ -551,12 +569,14 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.BLOCK_SCHRARANIUM.get());
         this.dropSelf(NtmBlocks.BLOCK_SMORE.get());
         this.dropSelf(NtmBlocks.BLOCK_SOLINIUM.get());
+        this.dropSelf(NtmBlocks.BLOCK_STARMETAL.get());
         this.dropSelf(NtmBlocks.BLOCK_SULFUR.get());
         this.dropSelf(NtmBlocks.BLOCK_TANTALIUM.get());
         this.dropSelf(NtmBlocks.BLOCK_TCALLOY.get());
         this.dropSelf(NtmBlocks.BLOCK_THORIUM.get());
         this.dropSelf(NtmBlocks.BLOCK_THORIUM_FUEL.get());
         this.dropSelf(NtmBlocks.BLOCK_TITANIUM.get());
+        this.dropSelf(NtmBlocks.BLOCK_TRINITITE.get());
         this.dropSelf(NtmBlocks.BLOCK_TUNGSTEN.get());
         this.dropSelf(NtmBlocks.BLOCK_U233.get());
         this.dropSelf(NtmBlocks.BLOCK_U235.get());
@@ -566,7 +586,9 @@ public class NtmBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(NtmBlocks.BLOCK_WASTE.get());
         this.dropSelf(NtmBlocks.BLOCK_WASTE_PAINTED.get());
         this.dropSelf(NtmBlocks.BLOCK_WASTE_VITRIFIED.get());
+        this.dropSelf(NtmBlocks.BLOCK_WHITE_PHOSPHORUS.get());
         this.dropSelf(NtmBlocks.BLOCK_YELLOWCAKE.get());
+        this.dropSelf(NtmBlocks.BLOCK_ZIRCONIUM.get());
         this.dropSelf(NtmBlocks.BLOCK_FIBERGLASS.get());
         this.dropSelf(NtmBlocks.BLOCK_INSULATOR.get());
         this.dropSelf(NtmBlocks.BLOCK_SLAG.get());

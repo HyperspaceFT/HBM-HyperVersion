@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ducrete_smooth": {
+      "conditions": {
+        "items": [
+          {
+            "items": "hbmsntm:ducrete_smooth"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbmsntm:ducrete"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ducrete_smooth"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbmsntm:ducrete"
+    ]
+  }
+}

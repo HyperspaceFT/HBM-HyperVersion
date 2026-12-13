@@ -43,6 +43,9 @@ public class NtmMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<MachineWasteDrumMenu>> MACHINE_WASTE_DRUM = reg("machine_waste_drum", MachineWasteDrumMenu::new);
     public static final DeferredHolder<MenuType<?>, MenuType<MachineChemicalPlantMenu>> MACHINE_CHEMICAL_PLANT = reg("machine_chemical_plant", MachineChemicalPlantMenu::new);
     public static final DeferredHolder<MenuType<?>, MenuType<MachinePUREXMenu>> MACHINE_PUREX = reg("machine_purex", MachinePUREXMenu::new);
+    public static final DeferredHolder<MenuType<?>, MenuType<MachineElectrolyserFluidMenu>> MACHINE_ELECTROLYSER_FLUID = reg("machine_electrolyser_fluid", MachineElectrolyserFluidMenu::new);
+    public static final DeferredHolder<MenuType<?>, MenuType<MachineElectrolyserMetalMenu>> MACHINE_ELECTROLYSER_METAL = reg("machine_electrolyser_metal", MachineElectrolyserMetalMenu::new);
+    public static final DeferredHolder<MenuType<?>, MenuType<MachineCyclotronMenu>> MACHINE_CYCLOTRON = reg("machine_cyclotron", MachineCyclotronMenu::new);
     public static final DeferredHolder<MenuType<?>, MenuType<MachineSatLinkerMenu>> SAT_LINKER = reg("sat_linker", MachineSatLinkerMenu::new);
     public static final DeferredHolder<MenuType<?>, MenuType<BarrelMenu>> BARREL = reg("barrel", BarrelMenu::new);
     public static final DeferredHolder<MenuType<?>, MenuType<CrateMenu>> CRATE = reg("crate", CrateMenu::new);

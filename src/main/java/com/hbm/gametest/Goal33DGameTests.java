@@ -238,8 +238,8 @@ public class Goal33DGameTests {
 
     /**
      * The original's 65 beacon bases: BlockBeaconable (block_lithium, block_slag through BlockLithium and BlockSlag) and the makeBeaconable()
-     * calls of ModBlocks.java:1341-1432 (BlockBeaconable.java:15-17, BlockHazard.java:110-118, BlockHazardFalling.java:29-37). NEO has 54 of them;
-     * its 13 other block_* storage blocks are not beacon bases in the original.
+     * calls of ModBlocks.java:1341-1432 (BlockBeaconable.java:15-17, BlockHazard.java:110-118, BlockHazardFalling.java:29-37). NEO has all 65
+     * of them; its 14 other block_* blocks (block_electrical_scrap is a vanilla BlockFalling, ModBlocks.java:1382) are not beacon bases in the original.
      */
     @GameTest(template = TEMPLATE, batch = "hbm33d_beacon", timeoutTicks = 100)
     public static void beacon_base_blocks(GameTestHelper helper) {
@@ -251,12 +251,14 @@ public class Goal33DGameTests {
                     "block_tantalium", "block_niobium", "block_waste", "block_waste_painted", "block_waste_vitrified", "block_beryllium", "block_schraranium",
                     "block_schrabidium", "block_schrabidate", "block_solinium", "block_schrabidium_fuel", "block_euphemium", "block_dineutronium",
                     "block_magnetized_tungsten", "block_combine_steel", "block_desh", "block_dura_steel", "block_yellowcake", "block_lithium", "block_slag",
-                    "block_lanthanium", "block_ra226", "block_actinium", "block_australium"));
-            check(expected.size() == 54, "the expected list has " + expected.size() + " entries");
+                    "block_lanthanium", "block_ra226", "block_actinium", "block_australium", "block_fluorite", "block_trinitite", "block_starmetal",
+                    "block_polymer", "block_bakelite", "block_rubber", "block_cobalt", "block_zirconium", "block_white_phosphorus", "block_red_phosphorus",
+                    "block_boron"));
+            check(expected.size() == 65, "the expected list has " + expected.size() + " entries");
             Set<String> members = ownMembers(helper, BlockTags.BEACON_BASE_BLOCKS, "block/beacon_base_blocks.json");
             check(members.equals(expected), "hbmsntm beacon bases " + members + ", expected " + expected);
             for(String no : List.of("block_scrap", "block_asbestos", "block_foam", "block_meteor", "block_meteor_broken", "block_meteor_cobble", "block_meteor_molten",
-                    "block_meteor_treasure", "block_saturnite", "block_smore", "block_fiberglass", "block_insulator", "block_graphite")) {
+                    "block_meteor_treasure", "block_saturnite", "block_smore", "block_fiberglass", "block_insulator", "block_graphite", "block_electrical_scrap")) {
                 check(BuiltInRegistries.BLOCK.containsKey(rl(no)), "hbmsntm:" + no + " is not registered");
                 check(!BuiltInRegistries.BLOCK.get(rl(no)).defaultBlockState().is(BlockTags.BEACON_BASE_BLOCKS), "hbmsntm:" + no + " is a beacon base, the original's is not");
             }
@@ -538,9 +540,9 @@ public class Goal33DGameTests {
     // ---------------------------------------------------------------- 9. dead bush soil
 
     /**
-     * BlockDeadPlant.java:34-36: the original's dead plant stands on grass, dirt, waste_earth, dirt_oily and dirt_dead. The oil bubbles place the
-     * vanilla dead bush on dead dirt (OilBubbleFeature.java:175-182, SandOilBubbleFeature.java:215-222), so the three NTM soils join
-     * minecraft:dead_bush_may_place_on.
+     * BlockDeadPlant.java:34-36: the original's dead plant stands on grass, dirt, waste_earth, dirt_oily and dirt_dead. The oil bubbles place
+     * plant_dead there (OilBubbleFeature.java:185-193, SandOilBubbleFeature.java:220-225); the three NTM soils stay in
+     * minecraft:dead_bush_may_place_on so that vanilla dead bushes already standing on dead dirt in existing worlds keep their soil.
      */
     @GameTest(template = TEMPLATE, batch = "hbm33d_dead_bush", timeoutTicks = 100)
     public static void dead_bush_soil(GameTestHelper helper) {

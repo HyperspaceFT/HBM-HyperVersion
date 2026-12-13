@@ -189,9 +189,9 @@ public class MachineFurnaceCombinationBlockEntity extends MachineBaseBlockEntity
             if(difference == 0) return;
             int pulled = (int) Math.ceil(difference * DIFFUSION);
             if(pulled > 0) {
-                int accepted = Math.min(pulled, MAX_HEAT - this.heat);
-                this.heat += accepted;
-                source.useUpHeat(accepted);
+                // TileEntityFurnaceCombination.java:184-190: the source loses all it gave; only the furnace is capped.
+                source.useUpHeat(pulled);
+                this.heat = Math.min(MAX_HEAT, this.heat + pulled);
                 return;
             }
         }

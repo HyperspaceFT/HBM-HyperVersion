@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ivy_mike_deut": {
+      "conditions": {
+        "items": [
+          {
+            "items": "hbmsntm:ivy_mike_deut"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbmsntm:cell_deuterium"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ivy_mike_deut"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbmsntm:cell_deuterium"
+    ]
+  }
+}

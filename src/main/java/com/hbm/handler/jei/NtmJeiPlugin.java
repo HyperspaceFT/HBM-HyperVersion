@@ -16,6 +16,7 @@ import com.hbm.handler.jei.ShredderRecipeHandler;
 import com.hbm.handler.jei.subtypes.BatterySubtypeInterpreter;
 import com.hbm.handler.jei.subtypes.BlueprintsSubtypeInterpreter;
 import com.hbm.handler.jei.subtypes.MetaSubtypeInterpreter;
+import com.hbm.handler.jei.subtypes.PlainMetaSubtypeInterpreter;
 import com.hbm.handler.jei.subtypes.ScrapsSubtypeInterpreter;
 import com.hbm.inventory.MetaHelper;
 import com.hbm.inventory.fluid.FluidType;
@@ -41,6 +42,9 @@ import com.hbm.inventory.screens.AnvilMenuScreen;
 import com.hbm.inventory.screens.MachineFurnaceCombinationScreen;
 import com.hbm.inventory.screens.MachineAssemblyMachineScreen;
 import com.hbm.inventory.screens.MachineCrucibleScreen;
+import com.hbm.inventory.screens.MachineElectrolyserFluidScreen;
+import com.hbm.inventory.screens.MachineElectrolyserMetalScreen;
+import com.hbm.inventory.screens.MachineCyclotronScreen;
 import com.hbm.inventory.screens.MachineArcFurnaceScreen;
 import com.hbm.inventory.screens.MachineArcWelderScreen;
 import com.hbm.inventory.screens.MachineSolderingStationScreen;
@@ -333,6 +337,10 @@ public class NtmJeiPlugin implements IModPlugin {
                 new RefineryRecipeHandler(guiHelper),
                 new VacuumRefineryRecipeHandler(guiHelper),
                 new RotaryFurnaceRecipeHandler(guiHelper),
+                new ElectrolyserFluidRecipeHandler(guiHelper),
+                new ElectrolyserMetalRecipeHandler(guiHelper),
+                new CyclotronRecipeHandler(guiHelper),
+                new DeuteriumRecipeHandler(guiHelper),
                 new CrackingRecipeHandler(guiHelper),
                 new FractioningRecipeHandler(guiHelper),
                 new CompressorRecipeHandler(guiHelper),
@@ -382,6 +390,10 @@ public class NtmJeiPlugin implements IModPlugin {
         registration.addRecipes(RefineryRecipeHandler.RECIPE_TYPE, RefineryRecipeHandler.getRecipes());
         registration.addRecipes(VacuumRefineryRecipeHandler.RECIPE_TYPE, VacuumRefineryRecipeHandler.getRecipes());
         registration.addRecipes(RotaryFurnaceRecipeHandler.RECIPE_TYPE, RotaryFurnaceRecipeHandler.getRecipes());
+        registration.addRecipes(ElectrolyserFluidRecipeHandler.RECIPE_TYPE, ElectrolyserFluidRecipeHandler.getRecipes());
+        registration.addRecipes(ElectrolyserMetalRecipeHandler.RECIPE_TYPE, ElectrolyserMetalRecipeHandler.getRecipes());
+        registration.addRecipes(CyclotronRecipeHandler.RECIPE_TYPE, CyclotronRecipeHandler.getRecipes());
+        registration.addRecipes(DeuteriumRecipeHandler.RECIPE_TYPE, DeuteriumRecipeHandler.getRecipes());
         registration.addRecipes(CrackingRecipeHandler.RECIPE_TYPE, CrackingRecipeHandler.getRecipes());
         this.displayedFractions = FractioningRecipeHandler.getRecipes();
         this.knownFractions.clear();
@@ -503,6 +515,17 @@ public class NtmJeiPlugin implements IModPlugin {
                 RotaryFurnaceRecipeHandler.RECIPE_TYPE
         );
         registration.addRecipeCatalyst(
+                NtmBlocks.MACHINE_ELECTROLYSER.asItem(),
+                ElectrolyserFluidRecipeHandler.RECIPE_TYPE,
+                ElectrolyserMetalRecipeHandler.RECIPE_TYPE
+        );
+        registration.addRecipeCatalyst(
+                NtmBlocks.MACHINE_CYCLOTRON.asItem(),
+                CyclotronRecipeHandler.RECIPE_TYPE
+        );
+        registration.addRecipeCatalyst(NtmBlocks.MACHINE_DEUTERIUM_EXTRACTOR.asItem(), DeuteriumRecipeHandler.RECIPE_TYPE);
+        registration.addRecipeCatalyst(NtmBlocks.MACHINE_DEUTERIUM_TOWER.asItem(), DeuteriumRecipeHandler.RECIPE_TYPE);
+        registration.addRecipeCatalyst(
                 NtmBlocks.MACHINE_CATALYTIC_CRACKER.asItem(),
                 CrackingRecipeHandler.RECIPE_TYPE
         );
@@ -548,6 +571,11 @@ public class NtmJeiPlugin implements IModPlugin {
         registration.addRecipeClickArea(MachineSolderingStationScreen.class, 72, 29, 32, 13, SolderingStationRecipeHandler.RECIPE_TYPE);
         registration.addRecipeClickArea(MachineArcWelderScreen.class, 72, 36, 32, 13, ArcWelderRecipeHandler.RECIPE_TYPE);
         registration.addRecipeClickArea(MachineArcFurnaceScreen.class, MachineArcFurnaceScreen.PROGRESS_X, MachineArcFurnaceScreen.PROGRESS_Y, MachineArcFurnaceScreen.PROGRESS_WIDTH, MachineArcFurnaceScreen.PROGRESS_HEIGHT, ArcFurnaceRecipeHandler.RECIPE_TYPE);
+        registration.addRecipeClickArea(MachineElectrolyserFluidScreen.class, MachineElectrolyserFluidScreen.PROGRESS_X, MachineElectrolyserFluidScreen.PROGRESS_Y, MachineElectrolyserFluidScreen.PROGRESS_WIDTH, MachineElectrolyserFluidScreen.PROGRESS_HEIGHT, ElectrolyserFluidRecipeHandler.RECIPE_TYPE);
+        registration.addRecipeClickArea(MachineElectrolyserMetalScreen.class, MachineElectrolyserMetalScreen.PROGRESS_X, MachineElectrolyserMetalScreen.PROGRESS_Y, MachineElectrolyserMetalScreen.PROGRESS_WIDTH, MachineElectrolyserMetalScreen.PROGRESS_HEIGHT, ElectrolyserMetalRecipeHandler.RECIPE_TYPE);
+        // The progress bar (original GUIMachineCyclotron.java:64); the original NEI rectangle at CyclotronRecipeHandler.java:123 is the same
+        // area minus NEI's (5, 11) container offset.
+        registration.addRecipeClickArea(MachineCyclotronScreen.class, 48, 27, 34, 34, CyclotronRecipeHandler.RECIPE_TYPE);
         registration.addRecipeClickArea(MachineFurnaceCombinationScreen.class, 54, 61, 18, 18, FurnaceCombinationRecipeHandler.RECIPE_TYPE);
         registration.addRecipeClickArea(com.hbm.inventory.screens.MachinePressScreen.class, 79, 35, 18, 18, PressRecipeHandler.RECIPE_TYPE);
         registration.addRecipeClickArea(com.hbm.inventory.screens.MachineElectricFurnaceScreen.class, 43, 36, 28, 12, mezz.jei.api.constants.RecipeTypes.SMELTING);
@@ -624,6 +652,8 @@ public class NtmJeiPlugin implements IModPlugin {
 
                 NtmBlocks.CRASHED_BOMB.asItem(),
 
+                NtmBlocks.PLANT_DEAD.asItem(),
+
                 NtmBlocks.ORE_BASALT.asItem(),
                 NtmBlocks.ANVIL.asItem(),
                 NtmBlocks.VOLCANO_CORE.asItem(),
@@ -643,6 +673,7 @@ public class NtmJeiPlugin implements IModPlugin {
         registration.registerSubtypeInterpreter(NtmItems.BATTERY_PACK.get(), BatterySubtypeInterpreter.INSTANCE);
         registration.registerSubtypeInterpreter(NtmItems.SCRAPS.get(), ScrapsSubtypeInterpreter.INSTANCE);
         registration.registerSubtypeInterpreter(NtmItems.BLUEPRINTS.get(), BlueprintsSubtypeInterpreter.INSTANCE);
+        registration.registerSubtypeInterpreter(NtmItems.GEAR_LARGE.get(), PlainMetaSubtypeInterpreter.INSTANCE);
     }
 
     @Override

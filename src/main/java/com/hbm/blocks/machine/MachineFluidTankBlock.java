@@ -41,6 +41,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
 import java.util.List;
+import java.util.Locale;
 
 public class MachineFluidTankBlock extends DummyableBlock implements IToolable, ILookOverlay {
 
@@ -84,8 +85,20 @@ public class MachineFluidTankBlock extends DummyableBlock implements IToolable, 
         this.makeExtra(level, new BlockPos(x - dir.getStepX() - 1, y, z - dir.getStepZ() - 1));
     }
 
+    /**
+     * The original lists the tank's limits first (MachineFluidTank.java:211-217, through ItemBlockBase.java:67-68) and the stored contents after
+     * them (:133-137, ItemBlockBase.java:71-73). The capacity is the core's tank (MachineFluidTankBlockEntity: 256,000 mB); a tank holding
+     * antimatter or a highly corrosive fluid explodes (MachineFluidTankBlockEntity.updateEntity). NEO's keys say "contain" where the original's
+     * hard-coded English says "store", and NEO's desc.capacity puts a space before "mB" where the original writes "256,000mB". The number is grouped
+     * as the original's "256,000" whatever the JVM locale.
+     */
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> components, TooltipFlag flag) {
+        components.add(Component.translatable("desc.capacity", String.format(Locale.US, "%,d", 256_000)).withStyle(ChatFormatting.AQUA));
+        components.add(Component.translatable("desc.canhot").withStyle(ChatFormatting.GREEN));
+        components.add(Component.translatable("desc.cancor").withStyle(ChatFormatting.GREEN));
+        components.add(Component.translatable("desc.cannothighcor").withStyle(ChatFormatting.YELLOW));
+        components.add(Component.translatable("desc.cannotam").withStyle(ChatFormatting.YELLOW));
         CompoundTag persistent = TagsUtil.getCustomData(stack).getCompound("persistent");
         FluidTank tank = new FluidTank(Fluids.NONE, 0);
         if(persistent.contains("Tank")) {

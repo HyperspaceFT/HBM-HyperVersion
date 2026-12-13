@@ -7,6 +7,8 @@ import com.hbm.config.NtmConfig;
 import com.hbm.extprop.HbmPlayerAttachments;
 import com.hbm.handler.neutron.NeutronHandler;
 import com.hbm.handler.neutron.NeutronNodeWorld;
+import com.hbm.interfaces.IBomb;
+import com.hbm.items.NtmItems;
 import com.hbm.network.toclient.InformPlayer;
 import com.hbm.registry.NtmDamageTypes;
 import com.hbm.saveddata.satellite.SatelliteDetector;
@@ -14,13 +16,18 @@ import com.hbm.uninos.UniNodespace;
 import com.hbm.util.TagsUtil;
 import com.hbm.world.MeteorStrikeSystem;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -62,6 +69,39 @@ public class NtmEventHandler {
         if(stack.getItem().getFoodProperties(stack, player) != null && TagsUtil.getCustomData(stack).getBoolean("ntmCyanide")) {
             for(int i = 0; i < 10; i++) {
                 player.hurt(player.damageSources().source(player.getRandom().nextBoolean() ? NtmDamageTypes.EUTHANIZED_SELF : NtmDamageTypes.EUTHANIZED_SELF_2), 1000);
+            }
+        }
+    }
+
+    // ModEventHandler.onEntityDeathLast (ModEventHandler.java:362-393): a dead player's dead man's switches that carry a position detonate the IBomb there,
+    // and the slot is emptied whether or not anything exploded. Switches without a position stay in their slot. The original scans the whole
+    // inventory including armour; the offhand slot, which 1.7.10 lacks, is scanned as well.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onPlayerDeathLast(LivingDeathEvent event) {
+        if(!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
+
+        Level level = player.level();
+
+        for(int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+
+            if(stack.is(NtmItems.DETONATOR_DEADMAN.get()) && TagsUtil.hasCustomData(stack)) {
+                CompoundTag tag = TagsUtil.getCustomData(stack);
+                int x = tag.getInt("x");
+                int y = tag.getInt("y");
+                int z = tag.getInt("z");
+
+                BlockPos pos = new BlockPos(x, y, z);
+                Block block = level.getBlockState(pos).getBlock();
+                if(block instanceof IBomb bomb) {
+                    bomb.explode(level, pos);
+
+                    if(NtmConfig.COMMON.ENABLE_EXTENDED_LOGGING.get()) {
+                        NuclearTechMod.LOGGER.info("[DEAD MAN'S DETONATOR] Tried to detonate block at {} / {} / {} by dead man's switch from {}!", x, y, z, player.getDisplayName().getString());
+                    }
+                }
+
+                player.getInventory().setItem(i, ItemStack.EMPTY);
             }
         }
     }

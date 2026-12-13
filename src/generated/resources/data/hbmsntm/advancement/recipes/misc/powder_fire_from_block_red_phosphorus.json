@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_block_red_phosphorus": {
+      "conditions": {
+        "items": [
+          {
+            "items": "hbmsntm:block_red_phosphorus"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbmsntm:powder_fire_from_block_red_phosphorus"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_block_red_phosphorus"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbmsntm:powder_fire_from_block_red_phosphorus"
+    ]
+  }
+}

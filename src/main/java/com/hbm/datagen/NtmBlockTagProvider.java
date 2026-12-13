@@ -37,7 +37,10 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                         Blocks.DEAD_BUSH,
                         Blocks.VINE,
                         Blocks.TALL_GRASS,
-                        Blocks.LARGE_FERN
+                        Blocks.LARGE_FERN,
+                        NtmBlocks.PLANT_HEMP.get(),
+                        NtmBlocks.PLANT_TALL.get(),
+                        NtmBlocks.PLANT_DEAD.get()
                 );
 
         // im probably dumb but i dont know any tags like this
@@ -280,6 +283,17 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                         NtmBlocks.BLOCK_WASTE_VITRIFIED.get(),
                         NtmBlocks.BLOCK_SLAG.get(),
                         NtmBlocks.BLOCK_GRAPHITE.get(),
+                        NtmBlocks.BLOCK_BAKELITE.get(),
+                        NtmBlocks.BLOCK_BORON.get(),
+                        NtmBlocks.BLOCK_COBALT.get(),
+                        NtmBlocks.BLOCK_ELECTRICAL_SCRAP.get(),
+                        NtmBlocks.BLOCK_FLUORITE.get(),
+                        NtmBlocks.BLOCK_POLYMER.get(),
+                        NtmBlocks.BLOCK_RUBBER.get(),
+                        NtmBlocks.BLOCK_STARMETAL.get(),
+                        NtmBlocks.BLOCK_TRINITITE.get(),
+                        NtmBlocks.BLOCK_WHITE_PHOSPHORUS.get(),
+                        NtmBlocks.BLOCK_ZIRCONIUM.get(),
                         NtmBlocks.BLOCK_METEOR.get(),
                         NtmBlocks.BLOCK_METEOR_MOLTEN.get(),
                         NtmBlocks.BLOCK_METEOR_BROKEN.get(),
@@ -349,6 +363,8 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                         NtmBlocks.MACHINE_INDUSTRIAL_BOILER.get(),
                         NtmBlocks.HEATER_FIREBOX.get(),
                         NtmBlocks.MACHINE_STIRLING.get(),
+                        NtmBlocks.MACHINE_STIRLING_STEEL.get(),
+                        NtmBlocks.MACHINE_STIRLING_CREATIVE.get(),
                         NtmBlocks.MACHINE_STEAM_ENGINE.get(),
                         NtmBlocks.PUMP_ELECTRIC.get(),
                         NtmBlocks.MACHINE_CONDENSER.get(),
@@ -393,6 +409,10 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                         NtmBlocks.MACHINE_WASTE_DRUM.get(),
                         NtmBlocks.MACHINE_CHEMICAL_PLANT.get(),
                         NtmBlocks.MACHINE_PUREX.get(),
+                        NtmBlocks.MACHINE_ELECTROLYSER.get(),
+                        NtmBlocks.MACHINE_CYCLOTRON.get(),
+                        NtmBlocks.MACHINE_DEUTERIUM_EXTRACTOR.get(),
+                        NtmBlocks.MACHINE_DEUTERIUM_TOWER.get(),
                         NtmBlocks.CRATE_IRON.get(),
                         NtmBlocks.CRATE_TUNGSTEN.get(),
                         NtmBlocks.CRATE_STEEL.get(),
@@ -489,6 +509,7 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                         NtmBlocks.FROZEN_GRASS.get(),
                         NtmBlocks.FALLOUT.get(),
                         NtmBlocks.MOON_TURF.get(),
+                        NtmBlocks.BLOCK_RED_PHOSPHORUS.get(),
                         NtmBlocks.SAND_QUARTZ.get(),
                         NtmBlocks.SAND_BORON.get(),
                         NtmBlocks.SAND_LEAD.get(),
@@ -512,7 +533,7 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                 );
 
         // Original BlockBeaconable, BlockHazard.makeBeaconable and BlockHazardFalling.makeBeaconable (ModBlocks.java:1341-1432):
-        // the 54 of the original's 65 beacon base blocks that NEO has
+        // the original's 65 beacon base blocks
         this.tag(BlockTags.BEACON_BASE_BLOCKS)
                 .add(
                         NtmBlocks.BLOCK_URANIUM.get(),
@@ -568,14 +589,25 @@ public class NtmBlockTagProvider extends BlockTagsProvider {
                         NtmBlocks.BLOCK_RA226.get(),
                         NtmBlocks.BLOCK_ACTINIUM.get(),
                         NtmBlocks.BLOCK_SLAG.get(),
+                        NtmBlocks.BLOCK_BAKELITE.get(),
+                        NtmBlocks.BLOCK_BORON.get(),
+                        NtmBlocks.BLOCK_COBALT.get(),
+                        NtmBlocks.BLOCK_FLUORITE.get(),
+                        NtmBlocks.BLOCK_POLYMER.get(),
+                        NtmBlocks.BLOCK_RED_PHOSPHORUS.get(),
+                        NtmBlocks.BLOCK_RUBBER.get(),
+                        NtmBlocks.BLOCK_STARMETAL.get(),
+                        NtmBlocks.BLOCK_TRINITITE.get(),
+                        NtmBlocks.BLOCK_WHITE_PHOSPHORUS.get(),
+                        NtmBlocks.BLOCK_ZIRCONIUM.get(),
                         NtmBlocks.BLOCK_AUSTRALIUM.get()
                 );
 
         // Original BlockDragonProof (ModBlocks.java:1338)
         this.tag(BlockTags.DRAGON_IMMUNE).add(NtmBlocks.ORE_TIKITE.get());
 
-        // Original BlockDeadPlant.java:34-36 also stands on waste earth, oily dirt and dead dirt; the oil bubbles place the vanilla
-        // dead bush on dead dirt
+        // Original BlockDeadPlant.java:34-36 also stands on waste earth, oily dirt and dead dirt; the oil bubbles place plant_dead
+        // there, and vanilla dead bushes that already stand on dead dirt in existing worlds keep their soil
         this.tag(BlockTags.DEAD_BUSH_MAY_PLACE_ON).add(NtmBlocks.WASTE_EARTH.get(), NtmBlocks.DIRT_OILY.get(), NtmBlocks.DIRT_DEAD.get());
 
         // vanilla compat

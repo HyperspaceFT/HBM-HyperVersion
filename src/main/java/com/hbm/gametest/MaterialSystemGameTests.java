@@ -101,8 +101,9 @@ public class MaterialSystemGameTests {
     private static final int SCRAP_MATERIALS = 82;
     // TileEntityCrucible.java:64-65 recipeZCapacity = wasteZCapacity = MaterialShapes.BLOCK.q(16); :66 processTime 20_000; :68 maxHeat 100_000
     private static final int CAPACITY = 648 * 16;
-    // MaterialEntries rows: inventory/registry.json (370 derived from the original OreDictManager and Forge's vanilla names + 5 NEO-only rows)
-    private static final int ENTRY_ROWS = 375;
+    // MaterialEntries rows: inventory/registry.json (370 derived from the original OreDictManager and Forge's vanilla names + 5 NEO-only rows), and the
+    // nine BLOCK rows of the beacon base storage blocks (OreDictManager.java:399, 400, 405, 406, 408, 415, 431, 460, 472; V11HBlockGameTests.material_rows)
+    private static final int ENTRY_ROWS = 384;
     // inventory/coverage.json: the 11 materials NEO has no item for in any shape (the other 98 have at least one row)
     private static final Set<String> NO_ITEM_MATERIALS = Set.of("Wood", "Bone", "Stone", "Obsidian", "Hematite", "WroughtIron", "PigIron", "MeteoricIron",
             "Bauxite", "Ilmenite", "Flux");

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "hbmsntm:block/deuterium_extractor_top_water",
+    "side": "hbmsntm:block/deuterium_extractor_side"
+  }
+}

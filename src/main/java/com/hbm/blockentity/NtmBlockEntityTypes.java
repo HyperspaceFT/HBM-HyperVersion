@@ -109,7 +109,9 @@ public class NtmBlockEntityTypes {
             "machine_stirling",
             () -> BlockEntityType.Builder.of(
                             MachineStirlingBlockEntity::new,
-                            NtmBlocks.MACHINE_STIRLING.get())
+                            NtmBlocks.MACHINE_STIRLING.get(),
+                            NtmBlocks.MACHINE_STIRLING_STEEL.get(),
+                            NtmBlocks.MACHINE_STIRLING_CREATIVE.get())
                     .build(null));
 
     public static final Supplier<BlockEntityType<MachineSteamEngineBlockEntity>> MACHINE_STEAM_ENGINE = BLOCK_ENTITY_TYPES.register(
@@ -359,6 +361,30 @@ public class NtmBlockEntityTypes {
             () -> BlockEntityType.Builder.of(
                             MachinePUREXBlockEntity::new,
                             NtmBlocks.MACHINE_PUREX.get())
+                    .build(null));
+    public static final Supplier<BlockEntityType<MachineElectrolyserBlockEntity>> MACHINE_ELECTROLYSER = BLOCK_ENTITY_TYPES.register(
+            "machine_electrolyser",
+            () -> BlockEntityType.Builder.of(
+                            MachineElectrolyserBlockEntity::new,
+                            NtmBlocks.MACHINE_ELECTROLYSER.get())
+                    .build(null));
+    public static final Supplier<BlockEntityType<MachineCyclotronBlockEntity>> MACHINE_CYCLOTRON = BLOCK_ENTITY_TYPES.register(
+            "machine_cyclotron",
+            () -> BlockEntityType.Builder.of(
+                            MachineCyclotronBlockEntity::new,
+                            NtmBlocks.MACHINE_CYCLOTRON.get())
+                    .build(null));
+    public static final Supplier<BlockEntityType<MachineDeuteriumExtractorBlockEntity>> MACHINE_DEUTERIUM_EXTRACTOR = BLOCK_ENTITY_TYPES.register(
+            "machine_deuterium_extractor",
+            () -> BlockEntityType.Builder.of(
+                            MachineDeuteriumExtractorBlockEntity::new,
+                            NtmBlocks.MACHINE_DEUTERIUM_EXTRACTOR.get())
+                    .build(null));
+    public static final Supplier<BlockEntityType<MachineDeuteriumTowerBlockEntity>> MACHINE_DEUTERIUM_TOWER = BLOCK_ENTITY_TYPES.register(
+            "machine_deuterium_tower",
+            () -> BlockEntityType.Builder.of(
+                            MachineDeuteriumTowerBlockEntity::new,
+                            NtmBlocks.MACHINE_DEUTERIUM_TOWER.get())
                     .build(null));
 
     public static final Supplier<BlockEntityType<BarrelBlockEntity>> BARREL = BLOCK_ENTITY_TYPES.register(

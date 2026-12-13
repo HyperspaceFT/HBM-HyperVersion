@@ -403,7 +403,7 @@ public class NtmItems {
     public static final DeferredItem<Item> CENTRIFUGE_ELEMENT = ITEMS.register("centrifuge_element", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> THERMO_ELEMENT = ITEMS.register("thermo_element", () -> new Item(new Item.Properties())); // original ModItems.java:717,2804
     public static final DeferredItem<Item> RTG_UNIT = ITEMS.register("rtg_unit", () -> new Item(new Item.Properties())); // original ModItems.java:563,2565
-    public static final DeferredItem<Item> GEAR_LARGE = ITEMS.register("gear_large", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> GEAR_LARGE = ITEMS.register("gear_large", () -> new LargeGearItem(new Item.Properties()));
     public static final DeferredItem<Item> PLATE_WELDED = ITEMS.register("plate_welded", () -> new CastPlateItem(new Item.Properties(), true));
     public static final DeferredItem<Item> PLATE_CAST = ITEMS.register("plate_cast", () -> new CastPlateItem(new Item.Properties(), false));
     public static final DeferredItem<Item> MOLD_BASE = ITEMS.register("mold_base", () -> new Item(new Item.Properties().stacksTo(1)));
@@ -454,8 +454,16 @@ public class NtmItems {
     public static final DeferredItem<Item> DUCTTAPE = ITEMS.register("ducttape", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> PLANT_ITEM_ROPE = ITEMS.register("plant_item_rope", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> PART_GENERIC = ITEMS.register("part_generic", () -> new PartGenericItem(new Item.Properties()));
+    // The cyclotron's particle boxes, original ModItems.java:2751-2755 (a6d198175).
+    public static final DeferredItem<Item> PART_LITHIUM = ITEMS.register("part_lithium", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> PART_BERYLLIUM = ITEMS.register("part_beryllium", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> PART_CARBON = ITEMS.register("part_carbon", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> PART_COPPER = ITEMS.register("part_copper", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> PART_PLUTONIUM = ITEMS.register("part_plutonium", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> BIOMASS = ITEMS.register("biomass", () -> new FuelItem(new Item.Properties(), 400));
     public static final DeferredItem<Item> PELLET_CHARGED = ITEMS.register("pellet_charged", () -> new Item(new Item.Properties()));
+    // Original ModItems.java:3328 (pellet_buckshot, texture pellets_lead).
+    public static final DeferredItem<Item> PELLET_BUCKSHOT = ITEMS.register("pellet_buckshot", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> GLYPHID_MEAT = ITEMS.register("glyphid_meat", () -> new Item(new Item.Properties().food(NtmFoods.GLYPHID_MEAT)));
     public static final DeferredItem<Item> SOLID_FUEL = ITEMS.register("solid_fuel", () -> new FuelItem(new Item.Properties(), 3200));
     public static final DeferredItem<Item> PISTON_SET = ITEMS.register("piston_set", () -> new PistonSetItem(new Item.Properties()));
@@ -526,6 +534,8 @@ public class NtmItems {
     public static final DeferredItem<Item> NUCLEAR_WASTE = ITEMS.register("nuclear_waste", () -> new NuclearWasteItem(new Item.Properties()));
     public static final DeferredItem<Item> NUCLEAR_WASTE_TINY = ITEMS.register("nuclear_waste_tiny", () -> new NuclearWasteItem(new Item.Properties()));
     public static final DeferredItem<Item> NUCLEAR_WASTE_VITRIFIED = ITEMS.register("nuclear_waste_vitrified", () -> new NuclearWasteItem(new Item.Properties()));
+    // Original ModItems.java:3283 (trinitite, ItemNuclearWaste).
+    public static final DeferredItem<Item> TRINITITE = ITEMS.register("trinitite", () -> new NuclearWasteItem(new Item.Properties()));
 
     // Pellets
     // RTG pellets (Goal23B): original ModItems.java:2647-2656 in its construction order, which is also the RT generator's pellet list
@@ -1232,7 +1242,8 @@ public class NtmItems {
 
     // Ivy Mike
     public static final DeferredItem<Item> IVY_MIKE_CORE =         ITEMS.register("ivy_mike_core",         () -> new Item(new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<Item> IVY_MIKE_DEUT =         ITEMS.register("ivy_mike_deut",         () -> new Item(new Item.Properties().stacksTo(1)));
+    // The original mike_deut leaves its steel tank behind when crafted (ModItems.java:3612 at a6d198175, setContainerItem(tank_steel)).
+    public static final DeferredItem<Item> IVY_MIKE_DEUT =         ITEMS.register("ivy_mike_deut",         () -> new Item(new Item.Properties().stacksTo(1).craftRemainder(TANK_STEEL.get())));
     public static final DeferredItem<Item> IVY_MIKE_COOLING_UNIT = ITEMS.register("ivy_mike_cooling_unit", () -> new Item(new Item.Properties().stacksTo(1)));
 
     // Tsar Bomba

@@ -107,6 +107,7 @@ public class ClientProxy extends ServerProxy {
         );
         registerItemRenderer(event, new RenderAnvilItem(), NtmBlocks.ANVIL.asItem());
         registerItemRenderer(event, new RenderBatteryPackItem(), NtmItems.BATTERY_PACK.get());
+        registerItemRenderer(event, new RenderLargeGearItem(), NtmItems.GEAR_LARGE.get());
 
         ItemRenderMissileGeneric.init();
         registerItemRenderer(event, new ItemRenderMissileGeneric(RenderMissileType.TYPE_TIER0),
@@ -190,6 +191,9 @@ public class ClientProxy extends ServerProxy {
         BlockEntityRenderers.register(NtmBlockEntityTypes.MACHINE_SOLDERING_STATION.get(), new RenderSolderingStation());
         BlockEntityRenderers.register(NtmBlockEntityTypes.MACHINE_ARC_WELDER.get(), new RenderArcWelder());
         BlockEntityRenderers.register(NtmBlockEntityTypes.MACHINE_ARC_FURNACE.get(), new RenderArcFurnace());
+        BlockEntityRenderers.register(NtmBlockEntityTypes.MACHINE_ELECTROLYSER.get(), new RenderElectrolyser());
+        BlockEntityRenderers.register(NtmBlockEntityTypes.MACHINE_CYCLOTRON.get(), new RenderCyclotron());
+        BlockEntityRenderers.register(NtmBlockEntityTypes.MACHINE_DEUTERIUM_TOWER.get(), new RenderDeuteriumTower());
         BlockEntityRenderers.register(NtmBlockEntityTypes.HEAT_BOILER.get(), new RenderHeatBoiler());
         BlockEntityRenderers.register(NtmBlockEntityTypes.MACHINE_INDUSTRIAL_BOILER.get(), new RenderIndustrialBoiler());
         BlockEntityRenderers.register(NtmBlockEntityTypes.HEATER_FIREBOX.get(), new RenderHeaterFirebox());
@@ -333,6 +337,7 @@ public class ClientProxy extends ServerProxy {
         EntityRenderers.register(NtmEntityTypes.RAGING_VORTEX.get(), RenderBlackHole::new);
         EntityRenderers.register(NtmEntityTypes.DIGAMMA_QUASAR.get(), RenderQuasar::new);
         EntityRenderers.register(NtmEntityTypes.DEATH_BLAST.get(), RenderDeathBlast::new);
+        EntityRenderers.register(NtmEntityTypes.EMP_BLAST.get(), RenderEMPBlast::new);
         EntityRenderers.register(NtmEntityTypes.ORBITAL_LASER.get(), RenderOrbitalLaser::new);
         //items
         EntityRenderers.register(NtmEntityTypes.TNT_PRIMED_BASE.get(), RenderTNTPrimedBase::new);

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "subtype=0": {
+      "model": "hbmsntm:block/plant_dead_generic"
+    },
+    "subtype=1": {
+      "model": "hbmsntm:block/plant_dead_grass"
+    },
+    "subtype=2": {
+      "model": "hbmsntm:block/plant_dead_flower"
+    },
+    "subtype=3": {
+      "model": "hbmsntm:block/plant_dead_bigflower"
+    },
+    "subtype=4": {
+      "model": "hbmsntm:block/plant_dead_fern"
+    }
+  }
+}

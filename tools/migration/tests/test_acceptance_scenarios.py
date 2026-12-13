@@ -624,5 +624,46 @@ class ZirnoxMeltActTests(unittest.TestCase):
             module.act_zirnox_melt(self.ctx(), {}, self.args(fly=True))
 
 
+
+class EmptyHand(unittest.TestCase):
+    """conveyor-cranes/survival.py clears the hand with the shared _lib.empty_hand, which reads the selected slot back (it had
+    its own copy without the read-back)."""
+
+    class InvCtx(FakeCtx):
+        def __init__(self, held):
+            super().__init__()
+            self.held = held
+
+        def step(self, kind, **kw):
+            if kind == "inv":
+                self.steps.append((kind, kw))
+                return dict(selected=2, slots=[dict(slot=2, item=self.held)] if self.held else [])
+            return super().step(kind, **kw)
+
+    def setUp(self):
+        self.lib = importlib.import_module("_lib")
+        self.survival = load_scenario("conveyor-cranes/survival")
+
+    def test_survival_calls_the_shared_helper(self):
+        import ast
+        tree = ast.parse((SCENARIOS / "conveyor-cranes" / "survival.py").read_text(encoding="utf-8"))
+        self.assertFalse([n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "empty_hand"])
+        calls = [n.func for n in ast.walk(tree) if isinstance(n, ast.Call)
+                 and getattr(n.func, "attr", getattr(n.func, "id", None)) == "empty_hand"]
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(all(isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id == "_lib" for f in calls))
+        self.assertIs(self.survival._lib, self.lib)
+
+    def test_the_shared_helper_reads_the_hand_back(self):
+        from unittest import mock
+        with mock.patch.object(self.lib, "inventory", lambda ctx: {0: dict(id="minecraft:stone"), 1: dict(id="minecraft:dirt")}):
+            ctx = self.InvCtx(None)
+            self.lib.empty_hand(ctx)
+            self.assertIn(("key", dict(key="key.keyboard.3", action="tap", after=2)), ctx.steps)
+            self.assertEqual(ctx.steps[-1][0], "inv")
+            with self.assertRaises(RuntimeError):
+                self.lib.empty_hand(self.InvCtx("minecraft:stone"))
+
+
 if __name__ == "__main__":
     unittest.main()

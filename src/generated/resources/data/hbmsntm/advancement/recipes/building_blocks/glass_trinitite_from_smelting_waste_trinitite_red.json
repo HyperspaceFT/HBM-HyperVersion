@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbmsntm:glass_trinitite_from_smelting_waste_trinitite_red"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_waste_trinitite_red": {
+      "conditions": {
+        "items": [
+          {
+            "items": "hbmsntm:waste_trinitite_red"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_waste_trinitite_red"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbmsntm:glass_trinitite_from_smelting_waste_trinitite_red"
+    ]
+  }
+}

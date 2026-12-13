@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "hbmsntm:rangefinder"
+    },
+    {
+      "item": "hbmsntm:designator"
+    },
+    {
+      "tag": "ntm:ingots_plastic"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "hbmsntm:designator_range"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "hbmsntm:item/plant_dead_generic",
+      "predicate": {
+        "hbmsntm:item_meta": 0.0
+      }
+    },
+    {
+      "model": "hbmsntm:item/plant_dead_grass",
+      "predicate": {
+        "hbmsntm:item_meta": 1.0
+      }
+    },
+    {
+      "model": "hbmsntm:item/plant_dead_flower",
+      "predicate": {
+        "hbmsntm:item_meta": 2.0
+      }
+    },
+    {
+      "model": "hbmsntm:item/plant_dead_bigflower",
+      "predicate": {
+        "hbmsntm:item_meta": 3.0
+      }
+    },
+    {
+      "model": "hbmsntm:item/plant_dead_fern",
+      "predicate": {
+        "hbmsntm:item_meta": 4.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "hbmsntm:block/plant_dead_generic"
+  }
+}

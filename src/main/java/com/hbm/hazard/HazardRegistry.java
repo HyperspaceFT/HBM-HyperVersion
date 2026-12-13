@@ -24,6 +24,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.hbm.blocks.NtmBlocks.BLOCK_TRINITITE;
 import static com.hbm.blocks.NtmBlocks.BLOCK_WASTE;
 import static com.hbm.blocks.NtmBlocks.BLOCK_WASTE_PAINTED;
 import static com.hbm.blocks.NtmBlocks.BLOCK_WASTE_VITRIFIED;
@@ -299,6 +300,9 @@ public class HazardRegistry {
         HazardSystem.register(item(BILLET_NUCLEAR_WASTE), makeData(RADIATION, wst * billet));
         HazardSystem.register(item(NUCLEAR_WASTE_TINY), makeData(RADIATION, wst * nugget)); // :212
         HazardSystem.register(item(NUCLEAR_WASTE_VITRIFIED), makeData(RADIATION, wstv * ingot));
+        // Original HazardRegistry.java:207 (trn * ingot).
+        HazardSystem.register(item(TRINITITE), makeData(RADIATION, trn * ingot));
+        HazardSystem.register(block(BLOCK_TRINITITE), makeData(RADIATION, trn * block));
         HazardSystem.register(block(BLOCK_WASTE), makeData(RADIATION, wst * block));
         HazardSystem.register(block(BLOCK_WASTE_PAINTED), makeData(RADIATION, wst * block));
         HazardSystem.register(block(BLOCK_WASTE_VITRIFIED), makeData(RADIATION, wstv * block));
@@ -381,9 +385,9 @@ public class HazardRegistry {
 
     /**
      * 21D addendum (Goal22D): the remaining item-level rows of the original HazardRegistry.registerItems (:331-335, :478, :485-492) and the
-     * ASBESTOS and P_WHITE frames of OreDictManager.registerOres (:424, :460). Item-level rows have no mutex, like the original; the two frames
+     * ASBESTOS and P_WHITE frames of OreDictManager.registerOres (:424, :459). Item-level rows have no mutex, like the original; the two frames
      * go through {@link Frame} like the 21D rows. Ore blocks are never registered (Goal21 decision 13). Not registered, see migration/GOAL22D.md:
-     * block_fallout (:477), tile_lab_broken (:481) and block_white_phosphorus (OreDictManager.java:460) have no NEO identity; fallout (:476),
+     * block_fallout (:477) and tile_lab_broken (:481) have no NEO identity; fallout (:476),
      * brick_asbestos (:480) and powder_coltan_ore (:482) were registered before and stay as they are.
      */
     private static void registerMaterialAddendum() {
@@ -406,7 +410,7 @@ public class HazardRegistry {
         HazardSystem.register(item(CRYSTAL_TRIXITE), makeData(RADIATION, trx * crystal)); // :492
 
         frame().asbestos(1F).ingot(INGOT_ASBESTOS).dust(POWDER_ASBESTOS).block(NtmBlocks.BLOCK_ASBESTOS); // OreDictManager.java:424, ores not registered
-        frame().hot(5F).ingot(INGOT_PHOSPHORUS); // OreDictManager.java:460, NEO has no block_white_phosphorus
+        frame().hot(5F).ingot(INGOT_PHOSPHORUS).block(NtmBlocks.BLOCK_WHITE_PHOSPHORUS); // OreDictManager.java:459
     }
 
     /**

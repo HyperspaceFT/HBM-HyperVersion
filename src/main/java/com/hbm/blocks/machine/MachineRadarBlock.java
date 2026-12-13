@@ -8,6 +8,7 @@ import com.hbm.main.NuclearTechMod;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -63,6 +64,22 @@ public class MachineRadarBlock extends BaseEntityBlock implements IScreenProvide
     @OnlyIn(Dist.CLIENT)
     public Object provideScreen(Player player, BlockPos pos) {
         return new MachineRadarScreen((MachineRadarBlockEntity) player.level.getBlockEntity(pos));
+    }
+
+    // Original MachineRadar.java:62-76: a power source giving the radar's redstone output, weak and strong, on every face.
+    @Override
+    protected boolean isSignalSource(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return level.getBlockEntity(pos) instanceof MachineRadarBlockEntity radar ? radar.getRedPower() : 0;
+    }
+
+    @Override
+    protected int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return this.getSignal(state, level, pos, direction);
     }
 
     @Override protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) { return 1F; }

@@ -236,10 +236,12 @@ public final class MaterialEntries {
             add(Mats.MAT_COBALT, MaterialShapes.INGOT, NtmItems.INGOT_COBALT); // OreDictManager.java:400 ingot_cobalt
             add(Mats.MAT_COBALT, MaterialShapes.DUST, NtmItems.POWDER_COBALT); // OreDictManager.java:400 powder_cobalt
             add(Mats.MAT_COBALT, MaterialShapes.DUSTTINY, NtmItems.POWDER_COBALT_TINY); // OreDictManager.java:400 powder_cobalt_tiny
+            add(Mats.MAT_COBALT, MaterialShapes.BLOCK, NtmBlocks.BLOCK_COBALT); // OreDictManager.java:399 block_cobalt
             add(Mats.MAT_BORON, MaterialShapes.NUGGET, NtmItems.FRAGMENT_BORON); // OreDictManager.java:401 fragment_boron
             add(Mats.MAT_BORON, MaterialShapes.INGOT, NtmItems.INGOT_BORON); // OreDictManager.java:401 ingot_boron
             add(Mats.MAT_BORON, MaterialShapes.DUSTTINY, NtmItems.POWDER_BORON_TINY); // OreDictManager.java:401 powder_boron_tiny
             add(Mats.MAT_BORON, MaterialShapes.DUST, NtmItems.POWDER_BORON); // OreDictManager.java:401 powder_boron
+            add(Mats.MAT_BORON, MaterialShapes.BLOCK, NtmBlocks.BLOCK_BORON); // OreDictManager.java:400 block_boron
             add(Mats.MAT_SILICON, MaterialShapes.NUGGET, NtmItems.NUGGET_SILICON); // OreDictManager.java:402 nugget_silicon
             add(Mats.MAT_SILICON, MaterialShapes.BILLET, NtmItems.BILLET_SILICON); // OreDictManager.java:402 billet_silicon
             add(Mats.MAT_SILICON, MaterialShapes.INGOT, NtmItems.INGOT_SILICON); // OreDictManager.java:402 ingot_silicon
@@ -253,9 +255,12 @@ public final class MaterialEntries {
             add(Mats.MAT_DURA, MaterialShapes.BLOCK, NtmBlocks.BLOCK_DURA_STEEL); // OreDictManager.java:405 block_dura_steel
             add(Mats.MAT_POLYMER, MaterialShapes.INGOT, NtmItems.INGOT_POLYMER); // OreDictManager.java:406 ingot_polymer
             add(Mats.MAT_POLYMER, MaterialShapes.DUST, NtmItems.POWDER_POLYMER); // OreDictManager.java:406 powder_polymer
+            add(Mats.MAT_POLYMER, MaterialShapes.BLOCK, NtmBlocks.BLOCK_POLYMER); // OreDictManager.java:405 block_polymer
             add(Mats.MAT_BAKELITE, MaterialShapes.INGOT, NtmItems.INGOT_BAKELITE); // OreDictManager.java:407 ingot_bakelite
             add(Mats.MAT_BAKELITE, MaterialShapes.DUST, NtmItems.POWDER_BAKELITE); // OreDictManager.java:407 powder_bakelite
+            add(Mats.MAT_BAKELITE, MaterialShapes.BLOCK, NtmBlocks.BLOCK_BAKELITE); // OreDictManager.java:406 block_bakelite
             add(Mats.MAT_RUBBER, MaterialShapes.INGOT, NtmItems.INGOT_RUBBER); // OreDictManager.java:409 ingot_rubber
+            add(Mats.MAT_RUBBER, MaterialShapes.BLOCK, NtmBlocks.BLOCK_RUBBER); // OreDictManager.java:408 block_rubber
             add(Mats.MAT_HARDPLASTIC, MaterialShapes.INGOT, NtmItems.INGOT_PC); // OreDictManager.java:411 ingot_pc
             add(Mats.MAT_PVC, MaterialShapes.INGOT, NtmItems.INGOT_PVC); // OreDictManager.java:412 ingot_pvc
             add(Mats.MAT_MAGTUNG, MaterialShapes.INGOT, NtmItems.INGOT_MAGNETIZED_TUNGSTEN); // OreDictManager.java:413 ingot_magnetized_tungsten
@@ -270,6 +275,7 @@ public final class MaterialEntries {
             add(Mats.MAT_DESH, MaterialShapes.DUST, NtmItems.POWDER_DESH); // OreDictManager.java:415 powder_desh
             add(Mats.MAT_DESH, MaterialShapes.BLOCK, NtmBlocks.BLOCK_DESH); // OreDictManager.java:415 block_desh
             add(Mats.MAT_STAR, MaterialShapes.INGOT, NtmItems.INGOT_STARMETAL); // OreDictManager.java:416 ingot_starmetal
+            add(Mats.MAT_STAR, MaterialShapes.BLOCK, NtmBlocks.BLOCK_STARMETAL); // OreDictManager.java:415 block_starmetal
             add(Mats.MAT_GUNMETAL, MaterialShapes.INGOT, NtmItems.INGOT_GUNMETAL); // OreDictManager.java:417 ingot_gunmetal
             add(Mats.MAT_GUNMETAL, MaterialShapes.PLATE, NtmItems.PLATE_GUNMETAL); // OreDictManager.java:417 plate_gunmetal
             add(Mats.MAT_WEAPONSTEEL, MaterialShapes.INGOT, NtmItems.INGOT_WEAPON_STEEL); // OreDictManager.java:418 ingot_weaponsteel
@@ -291,6 +297,7 @@ public final class MaterialEntries {
             add(Mats.MAT_KNO, MaterialShapes.DUST, NtmItems.NITER); // OreDictManager.java:431 niter
             add(Mats.MAT_KNO, MaterialShapes.BLOCK, NtmBlocks.BLOCK_NITER); // OreDictManager.java:431 block_niter
             add(Mats.MAT_FLUORITE, MaterialShapes.DUST, NtmItems.FLUORITE); // OreDictManager.java:432 fluorite
+            add(Mats.MAT_FLUORITE, MaterialShapes.BLOCK, NtmBlocks.BLOCK_FLUORITE); // OreDictManager.java:431 block_fluorite
             add(Mats.MAT_LIGNITE, MaterialShapes.GEM, NtmItems.LIGNITE); // OreDictManager.java:433 lignite
             add(Mats.MAT_LIGNITE, MaterialShapes.DUST, NtmItems.POWDER_LIGNITE); // OreDictManager.java:433 powder_lignite
             add(Mats.MAT_COALCOKE, MaterialShapes.GEM, NtmItems.COKE_COAL); // OreDictManager.java:434 fromOne(coke, EnumCokeType.COAL)
@@ -311,6 +318,7 @@ public final class MaterialEntries {
             add(Mats.MAT_LITHIUM, MaterialShapes.BLOCK, NtmBlocks.BLOCK_LITHIUM); // OreDictManager.java:454 block_lithium
             add(Mats.MAT_SODIUM, MaterialShapes.DUST, NtmItems.POWDER_SODIUM); // OreDictManager.java:455 powder_sodium
             add(Mats.MAT_PHOSPHORUS, MaterialShapes.DUST, NtmItems.POWDER_FIRE); // OreDictManager.java:461 powder_fire
+            add(Mats.MAT_PHOSPHORUS, MaterialShapes.BLOCK, NtmBlocks.BLOCK_RED_PHOSPHORUS); // OreDictManager.java:460 block_red_phosphorus
             add(Mats.MAT_RAREEARTH, MaterialShapes.INGOT, NtmItems.RARE_EARTH_ORE_CHUNK); // OreDictManager.java:471 DictFrame.fromOne(ModItems.chunk_ore, EnumChunkType.RARE)
             add(Mats.MAT_LANTHANIUM, MaterialShapes.NUGGET, NtmItems.FRAGMENT_LANTHANIUM); // OreDictManager.java:472 fragment_lanthanium
             add(Mats.MAT_LANTHANIUM, MaterialShapes.INGOT, NtmItems.INGOT_LANTHANIUM); // OreDictManager.java:472 ingot_lanthanium
@@ -321,6 +329,7 @@ public final class MaterialEntries {
             add(Mats.MAT_ZIRCONIUM, MaterialShapes.INGOT, NtmItems.INGOT_ZIRCONIUM); // OreDictManager.java:473 ingot_zirconium
             add(Mats.MAT_ZIRCONIUM, MaterialShapes.BILLET, NtmItems.BILLET_ZIRCONIUM); // OreDictManager.java:473 billet_zirconium
             add(Mats.MAT_ZIRCONIUM, MaterialShapes.DUST, NtmItems.POWDER_ZIRCONIUM); // OreDictManager.java:473 powder_zirconium
+            add(Mats.MAT_ZIRCONIUM, MaterialShapes.BLOCK, NtmBlocks.BLOCK_ZIRCONIUM); // OreDictManager.java:472 block_zirconium
             add(Mats.MAT_NEODYMIUM, MaterialShapes.NUGGET, NtmItems.FRAGMENT_NEODYMIUM); // OreDictManager.java:474 fragment_neodymium
             add(Mats.MAT_NEODYMIUM, MaterialShapes.DUSTTINY, NtmItems.POWDER_NEODYMIUM_TINY); // OreDictManager.java:474 powder_neodymium_tiny
             add(Mats.MAT_NEODYMIUM, MaterialShapes.DUST, NtmItems.POWDER_NEODYMIUM); // OreDictManager.java:474 powder_neodymium

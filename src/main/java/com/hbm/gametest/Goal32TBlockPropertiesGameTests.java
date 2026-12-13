@@ -248,6 +248,8 @@ public class Goal32TBlockPropertiesGameTests {
             row("plushie", 0.0F, 0.0F, false, null), // ModBlocks.java:1456
             row("plant_hemp", 0.0F, 0.0F, false, null), // ModBlocks.java:1660
             row("plant_mustard_willow", 0.0F, 0.0F, false, null), // ModBlocks.java:1661
+            row("plant_tall", 0.0F, 0.0F, false, null), // ModBlocks.java:1661
+            row("plant_dead", 0.0F, 0.0F, false, null), // ModBlocks.java:1662
             row("glass_quartz", 1.0F, 24.0F, false, null), // ModBlocks.java:1651
             row("glass_boron", 0.3F, 0.3F, false, null), // ModBlocks.java:1645
             row("glass_lead", 0.3F, 0.3F, false, null), // ModBlocks.java:1646
@@ -354,6 +356,8 @@ public class Goal32TBlockPropertiesGameTests {
             row("machine_industrial_boiler", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1772
             row("heater_firebox", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1755
             row("machine_stirling", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1765
+            row("machine_stirling_steel", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1766
+            row("machine_stirling_creative", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1767
             row("machine_steam_engine", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:2246
             row("pump_electric", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1753
             row("machine_condenser", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:2250
@@ -397,6 +401,10 @@ public class Goal32TBlockPropertiesGameTests {
             row("machine_waste_drum", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:2282
             row("machine_chemical_plant", 5.0F, 18.0F, true, "pickaxe"), // ModBlocks.java:2222
             row("machine_purex", 5.0F, 18.0F, true, "pickaxe"), // ModBlocks.java:2224
+            row("machine_electrolyser", 10.0F, 12.0F, true, "pickaxe"), // ModBlocks.java:2264
+            row("machine_cyclotron", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1807
+            row("machine_deuterium_extractor", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:2255
+            row("machine_deuterium_tower", 10.0F, 12.0F, true, "pickaxe"), // ModBlocks.java:2256
             row("crate_iron", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:2183
             row("crate_tungsten", 7.5F, 180.0F, true, "pickaxe"), // ModBlocks.java:2186
             row("crate_steel", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:2184
@@ -508,7 +516,19 @@ public class Goal32TBlockPropertiesGameTests {
             row("gas_flammable", 0.0F, 0.0F, false, null), // ModBlocks.java:2310
             row("gas_explosive", 0.0F, 0.0F, false, null), // ModBlocks.java:2311
             row("oil_pipe", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:2196
-            row("taint", 15.0F, 6.0F, true, "pickaxe")  // ModBlocks.java:2295
+            row("taint", 15.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:2295
+            row("block_fluorite", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1364
+            row("block_trinitite", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1374
+            row("block_electrical_scrap", 2.5F, 3.0F, true, "pickaxe"), // ModBlocks.java:1382
+            row("block_starmetal", 5.0F, 240.0F, true, "pickaxe"), // ModBlocks.java:1397
+            row("block_polymer", 3.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1398
+            row("block_bakelite", 3.0F, 3.0F, true, "pickaxe"), // ModBlocks.java:1399
+            row("block_rubber", 3.0F, 9.0F, true, "pickaxe"), // ModBlocks.java:1400
+            row("block_cobalt", 5.0F, 30.0F, true, "pickaxe"), // ModBlocks.java:1405
+            row("block_zirconium", 5.0F, 18.0F, true, "pickaxe"), // ModBlocks.java:1407
+            row("block_white_phosphorus", 5.0F, 6.0F, true, "pickaxe"), // ModBlocks.java:1408
+            row("block_red_phosphorus", 5.0F, 6.0F, false, "shovel"), // ModBlocks.java:1409
+            row("block_boron", 5.0F, 6.0F, true, "pickaxe")  // ModBlocks.java:1422
     );
 
     // Hardness: Block.defaultDestroyTime; resistance: Block.getExplosionResistance (the value explosions read through

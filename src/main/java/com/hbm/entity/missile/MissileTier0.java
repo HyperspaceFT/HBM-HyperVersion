@@ -4,12 +4,15 @@ import com.hbm.blocks.NtmBlocks;
 import com.hbm.config.NtmConfig;
 import com.hbm.entity.NtmEntityTypes;
 import com.hbm.entity.effect.BlackHole;
-import com.hbm.entity.logic.EMP;
+import com.hbm.entity.effect.EMPBlast;
 import com.hbm.entity.logic.NukeExplosionMK3;
 import com.hbm.entity.logic.NukeExplosionMK5;
+import com.hbm.explosion.ExplosionNukeGeneric;
 import com.hbm.explosion.vanillant.ExplosionVNT;
+import com.hbm.inventory.MetaHelper;
 import com.hbm.items.NtmItems;
 import com.hbm.items.special.PolaroidItem;
+import com.hbm.items.weapon.sedna.factory.GunFactory;
 import com.hbm.network.toclient.AuxParticle;
 import com.hbm.particle.helper.CloudCreator;
 import com.hbm.registry.NtmSoundEvents;
@@ -35,10 +38,10 @@ public abstract class MissileTier0 extends MissileBase {
     @Override
     public List<ItemStack> getDebris() {
         List<ItemStack> list = new ArrayList<>();
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 4));
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 4));
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 2));
-        list.add(new ItemStack(NtmItems.NOTHING.get(), 1));
+        list.add(new ItemStack(NtmItems.WIRE_ALUMINIUM.get(), 4));
+        list.add(new ItemStack(NtmItems.PLATE_TITANIUM.get(), 4));
+        list.add(new ItemStack(NtmItems.SHELL_ALUMINIUM.get(), 2));
+        list.add(new ItemStack(NtmItems.DUCTTAPE.get(), 1));
         return list;
     }
 
@@ -64,7 +67,7 @@ public abstract class MissileTier0 extends MissileBase {
             }
 
         }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return MetaHelper.newStack(NtmItems.AMMO_STANDARD.get(), GunFactory.Ammo.NUKE_HIGH); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_MICRO.get()); }
     }
 
@@ -78,7 +81,7 @@ public abstract class MissileTier0 extends MissileBase {
                 CloudCreator.composeEffect(level,this.position.x, this.position.y, this.position.z, CloudCreator.CloudType.FLEIJA);
             }
         }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return null; }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_SCHRABIDIUM.get()); }
     }
 
@@ -91,7 +94,7 @@ public abstract class MissileTier0 extends MissileBase {
             bl.setPos(this.position);
             level.addFreshEntity(bl);
         }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.BLACK_HOLE.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_BHOLE.get()); }
     }
 
@@ -111,7 +114,7 @@ public abstract class MissileTier0 extends MissileBase {
                 }
             }
         }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.POWDER_SPARK_MIX.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_TAINT.get()); }
     }
 
@@ -119,13 +122,14 @@ public abstract class MissileTier0 extends MissileBase {
         public MissileEMP(EntityType<? extends MissileEMP> entityType, Level level) { super(entityType, level); }
         @Override
         public void onMissileImpact(BlockHitResult mop) {
-            // place holde
-            EMP emp = new EMP(NtmEntityTypes.EMP.get(), this.level);
-            emp.setPos(this.position);
-            level.addFreshEntity(emp);
+            // BlockPos.containing floors; the original's (int) truncation lands one block off at negative coordinates.
+            ExplosionNukeGeneric.empBlast(level, BlockPos.containing(this.position), 50);
+            EMPBlast wave = new EMPBlast(this.level, 50);
+            wave.setPos(this.position);
+            level.addFreshEntity(wave);
         }
         @Override public void cluster() { this.onMissileImpact(null); }
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmItems.NOTHING.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(NtmBlocks.EMP_BOMB.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(NtmItems.MISSILE_EMP.get()); }
     }
 }

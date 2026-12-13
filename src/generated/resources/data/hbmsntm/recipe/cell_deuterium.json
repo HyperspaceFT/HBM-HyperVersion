@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "hbmsntm:cell_empty"
+    },
+    "T": {
+      "item": "hbmsntm:ivy_mike_deut"
+    }
+  },
+  "pattern": [
+    "DDD",
+    "DTD",
+    "DDD"
+  ],
+  "result": {
+    "count": 8,
+    "id": "hbmsntm:cell_deuterium"
+  }
+}

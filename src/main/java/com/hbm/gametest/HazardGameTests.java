@@ -217,13 +217,15 @@ public class HazardGameTests {
                     "ore_nether_schrabidium", "ore_gneiss_schrabidium", "powder_co60_tiny", "ingot_i131")) {
                 checkExact(id, new ItemStack(registered(id, true)));
             }
-            // Goal22D registered the rows that were out of scope here (hazard_addendum_registrations). Still without a hazard: block_white_phosphorus,
-            // block_fallout and tile_lab_broken have no NEO identity (absent items are skipped). Goal23B registers the RTG pellet rows
-            // (original HazardRegistry.java:337-347), so pellet_rtg now carries its row; details in RTGPelletGameTests.
-            for(String id : List.of("block_white_phosphorus", "block_fallout", "tile_lab_broken")) {
+            // Goal22D registered the rows that were out of scope here (hazard_addendum_registrations). Still without a hazard:
+            // block_fallout and tile_lab_broken have no NEO identity (absent items are skipped). block_white_phosphorus is the P_WHITE frame's
+            // block: hot(5) times HazardRegistry.block 10 = HOT 50 (original OreDictManager.java:459, :870-872). Goal23B registers the RTG pellet
+            // rows (original HazardRegistry.java:337-347), so pellet_rtg now carries its row; details in RTGPelletGameTests.
+            for(String id : List.of("block_fallout", "tile_lab_broken")) {
                 ItemLike item = registered(id, false);
                 if(item != Items.AIR) checkExact(id, new ItemStack(item));
             }
+            checkExact("block_white_phosphorus", new ItemStack(registered("block_white_phosphorus", true)), HazardRegistry.HOT, 50F);
             checkExact("pellet_rtg", new ItemStack(registered("pellet_rtg", true)), HazardRegistry.RADIATION, HazardRegistry.pu238 * HazardRegistry.rtg, HazardRegistry.HOT, 3F);
             // The ASBESTOS frame's ore shapes are not registered either (Goal21 decision 13); absent ids are skipped.
             for(String id : List.of("ore_asbestos", "ore_asbestos_deepslate", "ore_gneiss_asbestos")) {
@@ -441,7 +443,7 @@ public class HazardGameTests {
     /**
      * The addendum rows. Item-level rows (original HazardRegistry.registerItems) carry no mutex; the ASBESTOS and P_WHITE frame data are
      * registered by OreDictManager.DictFrame with mutex 0b1, every entry multiplied by the shape constant (clone(hazMult)).
-     * Not part of this table: the RTG pellets :337-347 (registered by Goal23B's registerRTGPellets, tested in RTGPelletGameTests), block_fallout :477, tile_lab_broken :481, block_white_phosphorus (OreDictManager.java:460) and every
+     * Not part of this table: the RTG pellets :337-347 (registered by Goal23B's registerRTGPellets, tested in RTGPelletGameTests), block_fallout :477, tile_lab_broken :481, block_white_phosphorus (OreDictManager.java:459, the frame's block, in hazard_none_for_ores_and_unlisted) and every
      * ore shape; fallout :476, brick_asbestos :480 and powder_coltan_ore :482 existed before and are in hazard_existing_sample_unchanged.
      */
     private static List<AddendumRow> addendumRows() {

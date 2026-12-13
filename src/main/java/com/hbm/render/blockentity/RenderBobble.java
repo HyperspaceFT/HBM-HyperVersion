@@ -70,6 +70,7 @@ public class RenderBobble extends BlockEntityRendererNT<BobbleBlockEntity> imple
     public static final ResourceLocation BOBBLE_MELLOW_GLOW_TEX = NuclearTechMod.withDefaultNamespace("textures/models/trinkets/mellowrpg8_glow.png");
     public static final ResourceLocation BOBBLE_ABEL_TEX = NuclearTechMod.withDefaultNamespace("textures/models/trinkets/abel.png");
     public static final ResourceLocation BOBBLE_ABEL_GLOW_TEX = NuclearTechMod.withDefaultNamespace("textures/models/trinkets/abel_glow.png");
+    public static final ResourceLocation BOBBLE_WOLF_TEX = NuclearTechMod.withDefaultNamespace("textures/models/trinkets/wolfeclipses.png");
 
     private long time;
 
@@ -115,6 +116,7 @@ public class RenderBobble extends BlockEntityRendererNT<BobbleBlockEntity> imple
             case PEEP ->      bindTexture(BOBBLE_PEEP_TEX);
             case MELLOW ->    bindTexture(BOBBLE_MELLOW_TEX);
             case ABEL ->      bindTexture(BOBBLE_ABEL_TEX);
+            case WOLF ->      bindTexture(BOBBLE_WOLF_TEX);
             default ->        bindTexture(ResourceManager.EMPTY);
         }
 

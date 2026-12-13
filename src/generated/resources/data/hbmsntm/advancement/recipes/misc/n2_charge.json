@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_det_charge": {
+      "conditions": {
+        "items": [
+          {
+            "items": "hbmsntm:det_charge"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbmsntm:n2_charge"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_det_charge"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbmsntm:n2_charge"
+    ]
+  }
+}

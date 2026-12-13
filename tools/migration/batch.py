@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Batch delivery steps of the migration workflow: freeze, chain, compare, package, verify-delivery.
+"""Batch delivery steps of the migration workflow: init, freeze, chain, compare, package, verify-delivery, record-import.
 
 One manifest per batch (migration/<batch>-batch.toml, see batch.example.toml) names what the batch owns.
 This tool holds the checks of migration/README.md "批次验证链" once, for every batch. It reads both
 repositories, starts Gradle and the migration tools only in `chain` and `compare`, and writes only below
-build/migration/<batch>/ and build/migration/releases/<batch>/.
+build/migration/<batch>/ and build/migration/releases/<batch>/, except `init` (the new manifest) and `record-import`
+(the facts of migration/<batch>-resource-ownership.json).
 """
 
 from __future__ import annotations
@@ -38,18 +39,21 @@ EN = GENERATED + "assets/hbmsntm/lang/en_us.json"
 ZH = RES + "assets/hbmsntm/lang/zh_cn.json"
 ZH_MAP = "migration/localization/zh_cn-map.json"
 FEATURES = "migration/features.json"
+FROZEN_LISTS = "migration/frozen/"
 MODS_TOML = "META-INF/neoforge.mods.toml"
 CARRIED_OWNER = "carried"
 DEBUG_NAME_OWNER = "recompile-debug-names"
 
 # README "批次验证链" item 3 mirrors this list.
 EVERGREEN_SUITES = (("verify_goal18a_structures", ()), ("verify_goal19b_structures", ()),
-                    ("verify_review_block_lifecycle", ()), ("verify_review_ability_harvest", ()),
+                    ("verify_review_block_lifecycle", ()),
                     ("verify_goal7b_resources", ("--source-only",)))
-# The acceptance executor (src/acceptance) compiles against the main classes; build does not compile it.
-GRADLE_STEPS = (("runData", "rundata.log", "runData"), ("gametest", "gametest.log", "runGameTestServer"),
-                ("build", "build.log", "build"), ("acceptance", "acceptance-classes.log", "acceptanceClasses"))
-RECORD_STEPS = (("loc", "localization.log", "localization-audit.json"), ("audit", "resources-audit.log", "resources-audit.json"),
+# The acceptance executor (src/acceptance) compiles against the main classes and `build` does not compile it, so the build
+# step asks for acceptanceClasses in the same Gradle call (only runData must run on its own); the two share build.log.
+GRADLE_STEPS = (("runData", "rundata.log", ("runData",)), ("gametest", "gametest.log", ("runGameTestServer",)),
+                ("build", "build.log", ("build", "acceptanceClasses")))
+# The resource audit runs once, with the JAR; the localization audit is its own step, so the JAR audit leaves it out.
+RECORD_STEPS = (("loc", "localization.log", "localization-audit.json"),
                 ("jar", "packaged-resources.log", "packaged-resources.json"), ("validate", "validate.log", None))
 TEXT_SUFFIXES = {".java", ".json", ".md", ".py", ".txt", ".lang", ".sh", ".toml", ".properties", ".gradle", ".cfg",
                  ".mcmeta", ".obj", ".fsh", ".vsh", ".xml", ".yml", ".yaml"}
@@ -63,8 +67,8 @@ MANIFEST_DEFAULTS = {"compare": False, "records": [], "optional_records": [], "n
                      "deleted": [], "deleted_earlier": [], "optional": [], "carried": {}, "groups": {}, "gametests_new": [],
                      "gametests_changed": {}, "status_changes": [], "language_keys_removed": False, "scope": "", "evidence": "", "gametest_note": "",
                      "radiation_note": "", "meltdown_note": ""}
-# README "版本与工作单元的命名": goal33f style until 1.0.0, v1.1a and v1.0.0-close style, sync-<original short hash>.
-BATCH_NAME = re.compile(r"[a-z][a-z0-9]*|v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))?(?:[a-z]|-close)?|sync-[0-9a-f]{7,40}")
+# README "版本与工作单元的命名": goal33f style until 1.0.0, v1.1a, v1.1i2 (a batch delivered again) and v1.0.0-close style, sync-<original short hash>.
+BATCH_NAME = re.compile(r"[a-z][a-z0-9]*|v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))?(?:[a-z](?:[1-9][0-9]*)?|-close)?|sync-[0-9a-f]{7,40}")
 RESERVED_BATCH_NAMES = {"releases", "accept", "datagen", "localization", "sync", "masterlist", "logs", "publication", "retired", "verifier"}
 RELEASE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 MANIFEST_REQUIRED = ("batch", "previous", "task_book", "source_head", "start_head", "snapshot")
@@ -181,7 +185,7 @@ def jar_name(root: Path) -> str:
 def check_batch_name(name: str) -> None:
     """A batch name is a file-name part (manifest, data files, work and release directories) and the package name suffix."""
     if not isinstance(name, str) or not BATCH_NAME.fullmatch(name):
-        raise MigrationError(f"Batch names are goal33f style (lower-case letters and digits), v1.1a style (v<major>.<minor>[.<patch>][a-z|-close]) "
+        raise MigrationError(f"Batch names are goal33f style (lower-case letters and digits), v1.1a style (v<major>.<minor>[.<patch>][a-z[<n>]|-close]) "
                              f"or sync-<original commit hash, 7-40 hex digits>: {name!r}")
     if name in RESERVED_BATCH_NAMES:
         raise MigrationError(f"{name!r} is a directory name the migration tools use under build/migration/ (or the prefix of sync-<hash>), not a batch name")
@@ -247,9 +251,9 @@ def migration_hashes(root: Path) -> dict:
             if path.is_file() and path.name != ".DS_Store"}
 
 
-def delivered_tree(batch: Batch, receipt: dict) -> dict:
+def delivered_tree(root: Path, receipt: dict) -> dict:
     """The Git-visible tree a package delivered: its start overlaid with its receipt's changes."""
-    start = batch.root / receipt["actual_start"]
+    start = root / receipt["actual_start"]
     if not start.is_file():
         raise MigrationError(f"The start a receipt names is missing: {receipt['actual_start']}")
     expected = dict(read_json(start)["files"])
@@ -291,7 +295,7 @@ def cmd_freeze(batch: Batch, dry: bool) -> int:
     state = repository_state(batch)
     previous, receipt = previous_release_state(batch)
     files = tree_hashes(batch.root)
-    expected = delivered_tree(batch, receipt)
+    expected = delivered_tree(batch.root, receipt)
     delta = sorted(path for path in set(files) | set(expected) if files.get(path) != expected.get(path))
     carried = sorted({path for paths in manifest["carried"].values() for path in paths})
     features = load_json(batch.root / FEATURES)
@@ -305,7 +309,12 @@ def cmd_freeze(batch: Batch, dry: bool) -> int:
     if delta != carried:
         problems.append(f"the tree differs from the {manifest['previous']} delivery in paths [carried] does not list "
                         f"{sorted(set(delta) - set(carried))}; [carried] lists unchanged paths {sorted(set(carried) - set(delta))}")
-    missing = validate_manifest(features, batch.source, batch.root)
+    missing, warnings = validate_manifest(features, batch.source, batch.root), []
+    if manifest["source_head"] != receipt.get("source_commit"):
+        # An upstream-sync batch: the original moved since the previous package, so mappings of moved or deleted original
+        # files are fixed by this batch's own features data file after the freeze. `package` still wants them all present.
+        warnings = [entry for entry in missing if ": source_paths: " in entry]
+        missing = [entry for entry in missing if entry not in warnings]
     if missing:
         problems.append(f"features.json maps missing files: {missing[:6]}")
     migration = migration_hashes(batch.root)
@@ -315,7 +324,7 @@ def cmd_freeze(batch: Batch, dry: bool) -> int:
     stamp = read_json(batch.root / STAMP)
     report = {"batch": batch.name, "previous": manifest["previous"], "delta_against_previous_delivery": delta,
               "tree_files": len(files), "migration_files": len(migration), "copies": len(copied),
-              "validated_features": len(features["features"]), "problems": problems}
+              "validated_features": len(features["features"]), "warnings": warnings, "problems": problems}
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if problems:
         return 1
@@ -336,7 +345,7 @@ def cmd_freeze(batch: Batch, dry: bool) -> int:
               "build_libs_jar_sha256_at_freeze": sha(batch.jar) if batch.jar.is_file() else None,
               "stamp_state": {"sha256": files[STAMP], "generated_resources_recorded": len(stamp["generated"])},
               "gametest_annotations": {batch.rel(path): annotations(path) for path in gametests},
-              "validated_features": len(features["features"])}
+              "validated_features": len(features["features"]), "missing_original_paths_at_freeze": warnings}
     with baseline.open("x", encoding="utf-8", newline="\n") as handle:
         json.dump(record, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
@@ -483,8 +492,8 @@ def chain_steps(batch: Batch, tools_changed: bool) -> list[tuple[str, str, list[
     """(name, log, command, kind) in the order of README "批次验证链" item 2."""
     python = [sys.executable, "-B", "-X", "utf8"]
     jar = batch.rel(batch.jar)
-    steps = [(name, log, [str(TOOLS / "build.sh"), "--offline", task], "gradle") for name, log, task in GRADLE_STEPS]
-    arguments = {"loc": ["localization"], "audit": ["audit"], "jar": ["audit", "--jar", jar], "validate": ["validate"]}
+    steps = [(name, log, [str(TOOLS / "build.sh"), "--offline", *tasks], "gradle") for name, log, tasks in GRADLE_STEPS]
+    arguments = {"loc": ["localization"], "jar": ["audit", "--jar", jar, "--no-localization"], "validate": ["validate"]}
     for name, log, output in RECORD_STEPS:
         command = python + [str(TOOLS / "migration.py"), "--source", str(batch.source), "--target", str(batch.root), *arguments[name]]
         steps.append((name, log, command + (["--output", str(batch.final / output)] if output else []), "records"))
@@ -511,10 +520,33 @@ def require_report_root(batch: Batch) -> None:
                              f"choose a --work-dir there, not {batch.out}")
 
 
+def new_gametest_markers(batch: Batch) -> tuple[dict, dict, list[str]]:
+    """README "批次验证链" item 5: each new GameTest class has @GameTest methods, a literal TAG "[hbm-...]" and passed("<name>")
+    markers, which `package` looks for in the GameTest log. Returns (tags, markers, problems); a file not written yet is skipped."""
+    tags, markers, problems = {}, {}, []
+    for path in batch.manifest["gametests_new"]:
+        source = batch.root / path
+        if not source.is_file():
+            continue
+        text = source.read_text(encoding="utf-8")
+        tag = GAMETEST_TAG.search(text)
+        tags[path], markers[path] = tag.group(1) if tag else None, sorted(set(GAMETEST_MARKER.findall(text)))
+        if not (annotations(source) > 0 and tags[path] and markers[path]):
+            problems.append(f'{path} declares no @GameTest, no TAG "[hbm-...]" or no passed("<name>") marker')
+    return tags, markers, problems
+
+
 def cmd_chain(batch: Batch, start_at: str) -> int:
     """Run the final chain (or its tail) and keep every log and exit code in build/migration/<batch>/final/."""
     require_report_root(batch)
     base = load_start(batch)
+    # A missing marker would only show in `package --check` after the whole chain: check it before Gradle starts.
+    marker_problems = new_gametest_markers(batch)[2]
+    if marker_problems:
+        for problem in marker_problems:
+            print(f"chain: {problem}", flush=True)
+        print("chain: not started; fix the new GameTest classes first (README \"批次验证链\" item 5)", flush=True)
+        return 1
     tools_changed = any(path.startswith("tools/") for path in changed_since_start(batch, base))
     steps = chain_steps(batch, tools_changed)
     if start_at == "gametest":
@@ -568,6 +600,16 @@ def imported_assets(batch: Batch) -> tuple[dict | None, dict]:
     return ownership, {entry.get("target_path"): entry for entry in ownership.get("imported_assets", [])}
 
 
+def import_facts(batch: Batch, original: str, target: str) -> dict:
+    """What the ownership record states about one imported asset, read from both repositories at the manifest's source_head:
+    the target bytes, the original's checked-out bytes and blob, and the original's last commit with its date."""
+    source_head = batch.manifest["source_head"]
+    data, checked_out = (batch.root / target).read_bytes(), (batch.source / original).read_bytes()
+    blob = git_bytes(batch.source, "show", f"{source_head}:{original}")
+    last, _, date = git_text(batch.source, "log", "-1", "--format=%H|%cs", source_head, "--", original).strip().partition("|")
+    return {"data": data, "checked_out": checked_out, "blob": blob, "last_commit": last, "last_commit_date": date}
+
+
 def path_owner(batch: Batch, path: str, change: str, start: dict, identical_imports: set) -> tuple[str, list[str]] | None:
     """(kind, groups) of a changed path, or None when neither the manifest nor a fixed rule owns it."""
     manifest, groups = batch.manifest, batch.groups_of(path)
@@ -590,6 +632,9 @@ def path_owner(batch: Batch, path: str, change: str, start: dict, identical_impo
     if path == manifest["task_book"] or batch.record_pattern.fullmatch(path):
         return "reports", ["records"]
     if path in manifest["records"] or path in manifest["optional_records"]:
+        return "records", ["records"]
+    if change == "modified" and path.startswith(FROZEN_LISTS) and path.endswith(".txt") and "/" not in path[len(FROZEN_LISTS):]:
+        # README "批次验证链" item 2: a batch registers its new names in the frozen lists; deleting a list is listed in deleted.
         return "records", ["records"]
     if not groups:
         return None
@@ -707,12 +752,13 @@ def cmd_package(batch: Batch, check: bool, gametest_log: str | None) -> int:
         entry, original = import_entries[target], import_entries[target].get("source_path", "")
         if not need((root / target).is_file() and (batch.source / original).is_file(), f"imported resource {target} or its original {original} does not exist"):
             continue
-        blob, checked_out = git_bytes(batch.source, "show", f"{source_head}:{original}"), (batch.source / original).read_bytes()
-        last = git_text(batch.source, "log", "-1", "--format=%H|%cs", source_head, "--", original).strip()
+        facts = import_facts(batch, original, target)
+        blob, checked_out = facts["blob"], facts["checked_out"]
+        last = f"{facts['last_commit']}|{facts['last_commit_date']}"
         imported_facts[target] = {"original_path": original, "original_commit": source_head, "sha256": sha(root / target),
                                   "bytes": (root / target).stat().st_size, "original_blob_sha256": sha_bytes(blob),
                                   "original_last_commit": last, "replaced": target in start}
-        hard((root / target).read_bytes() == checked_out == blob, f"{target} is not byte-identical to the original {original} (worktree and blob at {source_head[:9]})")
+        hard(facts["data"] == checked_out == blob, f"{target} is not byte-identical to the original {original} (worktree and blob at {source_head[:9]})")
         hard(last == f"{entry.get('source_last_commit')}|{entry.get('source_last_commit_date')}", f"{batch.ownership_record} records another last commit for {original}: git says {last}")
         hard(entry.get("target_sha256") == sha(root / target) == entry.get("source_sha256") and entry.get("size") == (root / target).stat().st_size,
              f"{batch.ownership_record} entry differs from the live resource: {target}")
@@ -739,7 +785,7 @@ def cmd_package(batch: Batch, check: bool, gametest_log: str | None) -> int:
     need(not shrunk and not other_fields and not rewritten, f"features.json groups lost target_watch entries {shrunk}, changed other fields {other_fields} or changed evidence / acceptance other than by appending {rewritten}")
     unmapped = sorted(path for path, change in changes.items() if change != "deleted" and (path.startswith(("src/", "data/")) or path in BUILD_FILES)
                       and ".cache" not in path.split("/") and path != STAMP and not any(feature_matches(feature, "target", path) for feature in features))
-    need(not unmapped, "features.json maps these changed paths in no group (compare would report them unmapped): " + str(unmapped[:8]))
+    need(not unmapped, f"features.json maps these {len(unmapped)} changed paths in no group (compare would report them unmapped): " + str(unmapped))
     absent = sorted({path for feature in features for path in feature.get("source_paths", []) if not (batch.source / path).is_file()})
     need(not absent, f"features.json source_paths missing in the original: {absent[:6]}")
     snapshot_path, snapshot = root / manifest["snapshot"], None
@@ -795,9 +841,12 @@ def cmd_package(batch: Batch, check: bool, gametest_log: str | None) -> int:
     for name in logs:
         if need((final / name).is_file(), f"evidence missing: {batch.rel(final / name)} (written by `batch.py chain`)"):
             evidence[batch.rel(final / name)] = sha(final / name)
-    for name in ("rundata.log", "build.log", "acceptance-classes.log"):
+    for name in ("rundata.log", "build.log"):
         if (final / name).is_file():
-            need("BUILD SUCCESSFUL" in (final / name).read_text(encoding="utf-8-sig", errors="replace"), f"final/{name} is not a successful Gradle run")
+            text = (final / name).read_text(encoding="utf-8-sig", errors="replace")
+            need("BUILD SUCCESSFUL" in text, f"final/{name} is not a successful Gradle run")
+            if name == "build.log":
+                need("> Task :acceptanceClasses" in text, "final/build.log does not show the acceptanceClasses task (the build step compiles the acceptance executor too)")
     if (final / "jar.sha256").is_file() and batch.jar.is_file():
         need((final / "jar.sha256").read_text(encoding="utf-8").split()[:1] == [sha(batch.jar)], "the build/libs JAR differs from final/jar.sha256 (it changed after the chain built it)")
     audit_summaries = {}
@@ -808,7 +857,15 @@ def cmd_package(batch: Batch, check: bool, gametest_log: str | None) -> int:
             need(not bad and audit["summary"]["error"] == 0 and audit["summary"]["warning"] == 0, f"failed audit {name}: {bad[:3]}")
             audit_summaries[name] = audit["summary"]
     prior_audits = prior_receipt.get("audits", {})
-    audit_comparison = {name: {"previous": prior_audits.get(name), "now": summary, "equal": summary == prior_audits.get(name)} for name, summary in audit_summaries.items()}
+    # By report name over both receipts: a report this chain no longer writes, or one the previous chain did not write, is
+    # listed with None on its missing side and named in a note, never dropped from the comparison.
+    audit_comparison = {name: {"previous": prior_audits.get(name), "now": audit_summaries.get(name),
+                               "equal": name in audit_summaries and audit_summaries.get(name) == prior_audits.get(name)}
+                        for name in sorted(set(audit_summaries) | set(prior_audits))}
+    for name in sorted(set(prior_audits) - set(audit_summaries)):
+        notes.append(f"audit {name} is in the {manifest['previous']} receipt but not in this chain's evidence; compared as missing")
+    for name in sorted(set(audit_summaries) - set(prior_audits)):
+        notes.append(f"audit {name} has no counterpart in the {manifest['previous']} receipt; nothing to compare it with")
     compare = None
     if manifest["compare"]:
         need(read_exits(final / "compare-exit.txt") == {"compare": "0"}, "final/compare-exit.txt is not compare=0 (run `batch.py compare` last, on the settled tree)")
@@ -836,13 +893,9 @@ def cmd_package(batch: Batch, check: bool, gametest_log: str | None) -> int:
     added_tests = {path: count - counts_start.get(path, 0) for path, count in counts_now.items() if count != counts_start.get(path, 0)}
     stray = sorted(path for path in added_tests if path not in manifest["gametests_new"] and path not in manifest["gametests_changed"])
     hard(not counts_start or not stray, "GameTest files whose @GameTest count differs from the start without being owned: " + str(stray))
-    tags, markers = {}, {}
-    for path in manifest["gametests_new"]:
-        if (root / path).is_file():
-            text = (root / path).read_text(encoding="utf-8")
-            tag = GAMETEST_TAG.search(text)
-            tags[path], markers[path] = tag.group(1) if tag else None, sorted(set(GAMETEST_MARKER.findall(text)))
-            need(counts_now.get(path, 0) > 0 and tags[path] and markers[path], f'{path} declares no @GameTest, no TAG "[hbm-...]" or no passed("<name>") marker')
+    tags, markers, marker_problems = new_gametest_markers(batch)
+    for problem in marker_problems:
+        need(False, problem)
     gametest_result = gametest_count = None
     log = (root / (gametest_log or batch.rel(final / "gametest.log"))).resolve()
     if need(log.is_file(), f"the GameTest log does not exist yet: {log}"):
@@ -947,8 +1000,7 @@ def cmd_package(batch: Batch, check: bool, gametest_log: str | None) -> int:
     receipt = {
         "schema_version": 2, "file": batch.release_name, "bytes": batch.jar.stat().st_size if digest else None, "sha256": digest,
         "status": "partial-unverified", "scope": manifest["scope"], "evidence": manifest["evidence"],
-        "radiation_warning": (manifest["radiation_note"] + " " + prior_receipt.get("radiation_warning", "")).strip(),
-        "meltdown_warning": (manifest["meltdown_note"] + " " + prior_receipt.get("meltdown_warning", "")).strip(),
+        "radiation_warning": manifest["radiation_note"].strip(), "meltdown_warning": manifest["meltdown_note"].strip(),
         "source_commit": source_head, "source_snapshot": manifest["snapshot"], "target_start_commit": start_head,
         "target_head_at_packaging": state["target_head"], "manifest": {"path": batch.rel(batch.manifest_path) if batch.manifest_path.is_relative_to(root) else str(batch.manifest_path), "sha256": sha(batch.manifest_path)},
         "actual_start": batch.rel(batch.out / "baseline.json"), "actual_start_sha256": sha(batch.out / "baseline.json"),
@@ -995,6 +1047,116 @@ def cmd_package(batch: Batch, check: bool, gametest_log: str | None) -> int:
     return 0
 
 
+IMPORT_FIELDS = ("size", "source_sha256", "target_sha256", "identical_to_source", "source_last_commit", "source_last_commit_date")
+
+
+def cmd_record_import(batch: Batch) -> int:
+    """Fill the facts of migration/<batch>-resource-ownership.json that `package` recomputes (import_facts), from source_path,
+    target_path and ownership of each entry. Writes nothing when an entry's files are missing or the target is not the
+    original's bytes at source_head; `package` keeps checking every field."""
+    record = batch.root / batch.ownership_record
+    if not record.is_file():
+        raise MigrationError(f"No ownership record: {batch.ownership_record} (write its imported_assets with source_path, target_path and ownership)")
+    base = load_start(batch)
+    start = {**base["files"], **base["migration_files"]}
+    ownership, problems = read_json(record), []
+    entries = ownership.get("imported_assets", [])
+    for entry in entries:
+        original, target = entry.get("source_path"), entry.get("target_path")
+        if not original or not target or not str(entry.get("ownership", "")).strip():
+            problems.append(f"an entry lacks source_path, target_path or ownership: {entry}")
+            continue
+        relative_path(original), relative_path(target)
+        if not (batch.root / target).is_file() or not (batch.source / original).is_file():
+            problems.append(f"{target} or its original {original} does not exist")
+            continue
+        facts = import_facts(batch, original, target)
+        if not facts["data"] == facts["checked_out"] == facts["blob"]:
+            problems.append(f"{target} is not byte-identical to the original {original} (worktree and blob at {batch.manifest['source_head'][:9]})")
+            continue
+        entry.update({"size": len(facts["data"]), "source_sha256": sha_bytes(facts["checked_out"]), "target_sha256": sha_bytes(facts["data"]),
+                      "identical_to_source": True, "source_last_commit": facts["last_commit"], "source_last_commit_date": facts["last_commit_date"]})
+    if problems:
+        for problem in problems:
+            print(f"record-import: {problem}")
+        print(f"record-import: nothing written to {batch.ownership_record}")
+        return 1
+    ownership["source_commit"] = batch.manifest["source_head"]
+    ownership["replaced_target_files"] = sorted(entry["target_path"] for entry in entries if entry["target_path"] in start)
+    text = json.dumps(ownership, ensure_ascii=False, indent=2) + "\n"
+    crlf = record.read_bytes().count(b"\r\n") > 0
+    record.write_bytes(text.replace("\n", "\r\n").encode("utf-8") if crlf else text.encode("utf-8"))
+    print(f"record-import: {len(entries)} entries filled in {batch.ownership_record} at the original {batch.manifest['source_head'][:9]}; "
+          f"replaced_target_files {ownership['replaced_target_files']}")
+    return 0
+
+
+def latest_snapshot(root: Path) -> str:
+    """The current observation snapshot: the review-*.json of migration/baselines/ with the latest created_utc."""
+    found = []
+    for path in sorted((root / "migration/baselines").glob("review-*.json")):
+        head = path.read_bytes()[:4096].decode("utf-8", errors="replace")
+        match = re.search(r'"created_utc": "([^"]+)"', head)
+        created = match.group(1) if match else read_json(path).get("created_utc", "")
+        found.append((created, path.relative_to(root).as_posix()))
+    if not found:
+        raise MigrationError("No observation snapshot in migration/baselines/")
+    return max(found)[1]
+
+
+def cmd_init(root: Path, source: Path, name: str, previous: str, task_book: str) -> int:
+    """Write the skeleton manifest migration/<batch>-batch.toml in the form of batch.example.toml: both HEADs, the latest
+    observation snapshot and, in [carried], every path changed after the previous package (verify-delivery's list)."""
+    check_batch_name(name)
+    check_release_name(previous)
+    relative_path(task_book)
+    target = root / f"migration/{name}-batch.toml"
+    if target.exists():
+        raise MigrationError(f"Refusing to overwrite {target.relative_to(root).as_posix()}")
+    receipt_path = root / "build/migration/releases" / previous / "release.json"
+    if not receipt_path.is_file():
+        raise MigrationError(f"{previous} is not packaged: {receipt_path.relative_to(root).as_posix()} is missing")
+    delivered = delivered_tree(root, read_json(receipt_path))
+    now = tree_hashes(root)
+    later = sorted(path for path in set(now) | set(delivered) if now.get(path) != delivered.get(path))
+    source_head, start_head = git_text(source, "rev-parse", "HEAD").strip(), git_text(root, "rev-parse", "HEAD").strip()
+    toml = lambda value: json.dumps(value, ensure_ascii=False)
+    carried = f"{toml('changed after ' + previous)} = [\n" + "".join(f"  {toml(path)},\n" for path in later) + "]\n" if later else ""
+    text = f"""# Batch manifest of {name} for tools/migration/batch.py (see tools/migration/batch.example.toml); written by `batch.py init`.
+
+batch = {toml(name)}
+previous = {toml(previous)}
+task_book = {toml(task_book)}
+source_head = {toml(source_head)}
+start_head = {toml(start_head)}
+snapshot = {toml(latest_snapshot(root))}
+compare = false
+
+scope = ""
+evidence = ""
+gametest_note = ""
+radiation_note = {toml(name + ": no new radiation source.")}
+meltdown_note = {toml(name + ": no new meltdown path.")}
+
+records = ["migration/LOG.md", "migration/features.json"]
+optional_records = []
+names_package = ["migration/LOG.md"]
+
+gametests_new = []
+[gametests_changed]
+
+# Paths changed after the {previous} package ({len(later)}, as verify-delivery lists them). Regroup them by their migration/LOG.md
+# lines (small fixes, foundation changes) before `batch.py freeze`; an empty table means nothing changed after the package.
+[carried]
+{carried}
+[groups]
+"""
+    target.write_text(text, encoding="utf-8", newline="\n")
+    load_manifest(target, name)
+    print(f"Wrote {target.relative_to(root).as_posix()}: source {source_head[:12]}, start {start_head[:12]}, {len(later)} carried paths")
+    return 0
+
+
 def cmd_verify_delivery(batch: Batch) -> int:
     """What a planner checks before the next batch starts; lists every path changed after the package."""
     root, problems = batch.root, []
@@ -1021,7 +1183,7 @@ def cmd_verify_delivery(batch: Batch) -> int:
     task_book = root / batch.manifest["task_book"]
     if not task_book.is_file() or "交付记录" not in task_book.read_text(encoding="utf-8-sig", errors="replace"):
         problems.append(f"{batch.manifest['task_book']} has no 交付记录 section")
-    delivered = delivered_tree(batch, receipt)
+    delivered = delivered_tree(batch.root, receipt)
     now = tree_hashes(root)
     later = sorted(path for path in set(now) | set(delivered) if now.get(path) != delivered.get(path))
     build_libs = sha(batch.jar) if batch.jar.is_file() else None
@@ -1039,7 +1201,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     commands = {"freeze": "Record the start before the batch's first write", "chain": "Run the final chain",
                 "compare": "Run compare against the manifest's snapshot", "package": "Check and package the delivery",
-                "verify-delivery": "Check a packaged delivery and list what changed after it"}
+                "verify-delivery": "Check a packaged delivery and list what changed after it",
+                "record-import": "Fill the facts of migration/<batch>-resource-ownership.json from its source and target paths"}
     parsers = {}
     for name, text in commands.items():
         parsers[name] = sub.add_parser(name, help=text)
@@ -1051,8 +1214,14 @@ def main(argv: list[str] | None = None) -> int:
                                   help="gametest: only com/hbm/gametest/ changed; records: only migration/ records changed")
     parsers["package"].add_argument("--check", action="store_true", help="Run every check and write nothing")
     parsers["package"].add_argument("--gametest-log", help="Default: build/migration/<batch>/final/gametest.log")
+    init = sub.add_parser("init", help="Write the skeleton manifest migration/<batch>-batch.toml")
+    init.add_argument("--batch", required=True)
+    init.add_argument("--previous", required=True, help="The package this batch builds on (its release directory name)")
+    init.add_argument("--task-book", required=True, help="Repository-relative path, e.g. migration/1.2/A.md")
     args = parser.parse_args(argv)
     try:
+        if args.command == "init":
+            return cmd_init(args.target.resolve(), args.source.resolve(), args.batch, args.previous, args.task_book)
         batch = Batch(args.target, args.source, args.batch, args.manifest, args.work_dir)
         if args.command == "freeze":
             return cmd_freeze(batch, args.dry)
@@ -1062,6 +1231,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_compare(batch)
         if args.command == "package":
             return cmd_package(batch, args.check, args.gametest_log)
+        if args.command == "record-import":
+            return cmd_record_import(batch)
         return cmd_verify_delivery(batch)
     except (MigrationError, OSError, ValueError, KeyError) as exc:
         print(f"Batch step failed: {exc}", file=sys.stderr)

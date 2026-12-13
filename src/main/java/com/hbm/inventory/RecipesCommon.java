@@ -1,5 +1,6 @@
 package com.hbm.inventory;
 
+import com.hbm.inventory.fluid.FluidType;
 import com.hbm.items.NtmItems;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -266,6 +267,84 @@ public class RecipesCommon {
         @Override
         public String toString() {
             return this.stacksize + "x" + this.tag.location();
+        }
+    }
+
+    /**
+     * Any registered container that holds exactly {@code amount} mB of one fluid, the counterpart of the original's
+     * {@code OreDictStack(fluid.getDict(amount))}: the original registers every full container under that dictionary name
+     * (FluidContainerRegistry.java:98). The containers are read when asked, not when the recipe is built, because recipe tables
+     * fill in static initialisers and the containers register in common setup.
+     */
+    public static class FluidContainerStack extends AStack {
+
+        public final FluidType type;
+        public final int amount;
+
+        public FluidContainerStack(FluidType type, int amount, int stacksize) {
+            this.type = type;
+            this.amount = amount;
+            this.stacksize = stacksize;
+        }
+
+        @Override
+        public boolean matchesRecipe(ItemStack stack, boolean ignoreSize) {
+            if(stack == null || stack.isEmpty()) return false;
+            if(!ignoreSize && stack.getCount() < this.stacksize) return false;
+            return FluidContainerRegistry.getFluidContent(stack, this.type) == this.amount;
+        }
+
+        @Override
+        public FluidContainerStack copy() {
+            return new FluidContainerStack(this.type, this.amount, this.stacksize);
+        }
+
+        @Override
+        public FluidContainerStack copy(int stacksize) {
+            return new FluidContainerStack(this.type, this.amount, stacksize);
+        }
+
+        /** Every registered full container of the fluid and amount, in registration order. */
+        @Override
+        public List<ItemStack> extractForJEI() {
+            List<ItemStack> stacks = new ArrayList<>();
+            for(FluidContainer container : FluidContainerRegistry.allContainers) {
+                if(container.type == this.type && container.content == this.amount) stacks.add(container.fullContainer.copyWithCount(this.stacksize));
+            }
+            return stacks;
+        }
+
+        @Override
+        public int compareTo(AStack stack) {
+            if(stack instanceof FluidContainerStack other) {
+                if(this.type.getID() != other.type.getID()) return Integer.compare(this.type.getID(), other.type.getID());
+                if(this.amount != other.amount) return Integer.compare(this.amount, other.amount);
+                return Integer.compare(this.stacksize, other.stacksize);
+            }
+            return 0;
+        }
+
+        @Override
+        public int hashCode() {
+            final int prime = 31;
+            int result = 1;
+            result = prime * result + this.type.getUnlocalizedName().hashCode();
+            result = prime * result + this.amount;
+            result = prime * result + this.stacksize;
+            return result;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if(this == obj) return true;
+            if(obj == null || getClass() != obj.getClass()) return false;
+            FluidContainerStack other = (FluidContainerStack) obj;
+            return this.type == other.type && this.amount == other.amount && this.stacksize == other.stacksize;
+        }
+
+        @Override
+        public String toString() {
+            return this.stacksize + "x" + this.type.getUnlocalizedName() + "@" + this.amount;
         }
     }
 

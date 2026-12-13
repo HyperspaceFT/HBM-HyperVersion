@@ -80,6 +80,41 @@ public class CrucibleUtil {
     }
 
     /**
+     * {@link #pourFullStack(Level, double, double, double, double, List, int)} that also reports where the stream lands: when a stack is
+     * accepted, the first cell of impactHolder receives the hit position (upstream's Vec3 impactPosHolder). The return value is the same.
+     */
+    public static Mats.MaterialStack pourFullStack(Level level, double x, double y, double z, double range, List<Mats.MaterialStack> stacks, int quanta, Vec3[] impactHolder) {
+
+        if(stacks.isEmpty()) return null;
+
+        BlockHitResult[] holder = new BlockHitResult[1];
+        ICrucibleAcceptor acc = getPouringTarget(level, new Vec3(x, y, z), new Vec3(x, y - range, z), holder);
+
+        if(acc == null) return null;
+
+        BlockHitResult hit = holder[0];
+
+        for(Mats.MaterialStack stack : stacks) {
+            if(stack.material == null || stack.amount <= 0) continue;
+            if(stack.material.smeltable != NTMMaterial.SmeltingBehavior.SMELTABLE) continue;
+
+            Mats.MaterialStack toPour = new Mats.MaterialStack(stack.material, Math.min(stack.amount, quanta));
+
+            if(acc.canAcceptPartialPour(level, hit.getBlockPos(), hit.getLocation(), hit.getDirection(), toPour)) {
+                // pour may modify and return the offered stack, so remember the amount first
+                int offered = toPour.amount;
+                Mats.MaterialStack left = acc.pour(level, hit.getBlockPos(), hit.getLocation(), hit.getDirection(), toPour);
+                int taken = offered - (left == null ? 0 : left.amount);
+                stack.amount -= taken;
+                if(impactHolder != null) impactHolder[0] = hit.getLocation();
+                return new Mats.MaterialStack(stack.material, taken);
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Uses hitscan to find the target of the pour, from start (the top) to end (the bottom). Pass a single cell array to get the hit for later use.
      * Returns null unless a block implementing ICrucibleAcceptor was hit.
      * <p>

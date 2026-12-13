@@ -71,6 +71,23 @@ class FrozenCheckTests(unittest.TestCase):
         self.tag('c', 'ores/iron', [])
         self.assertTrue(any('no longer holds' in p for p in self.problems()))
 
+    def test_append_of_item_tags_adds_a_new_member_under_members_and_refuses_a_lost_one(self):
+        self.tag('c', 'ores/iron', ['hbmsntm:ore_gneiss_iron', 'hbmsntm:ore_other'])
+        self.tag('c', 'dusts/iron', ['hbmsntm:powder_iron'])
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(frozen_check.main(['--root', str(self.root), '--diff', 'item-tags']), 0)
+        self.assertEqual(out.getvalue(), '[names]\nc:dusts/iron\n\n[members]\nc:ores/iron hbmsntm:ore_other\n')
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(frozen_check.main(['--root', str(self.root), '--append', 'item-tags']), 0)
+        text = (self.root / 'migration/frozen/item-tags.txt').read_text(encoding='utf-8')
+        self.assertIn('ntm:ingots_copper\nc:dusts/iron\n\n[members]', text)
+        self.assertTrue(text.endswith('c:ores/iron hbmsntm:ore_gneiss_iron\nc:ores/iron hbmsntm:ore_other\n'), text)
+        self.assertEqual(self.problems(), [])
+        self.tag('c', 'ores/iron', ['hbmsntm:ore_other'])
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(frozen_check.main(['--root', str(self.root), '--append', 'item-tags']), 1)
+        self.assertIn('[members] c:ores/iron hbmsntm:ore_gneiss_iron is gone or changed', out.getvalue())
+
     def test_a_list_without_a_checker_or_no_list_fails(self):
         (self.root / 'migration/frozen/mystery-names.txt').write_text('[ids]\nhbmsntm:x\n', encoding='utf-8')
         self.assertTrue(any('mystery-names.txt: no checker' in p for p in self.problems()))
@@ -625,6 +642,101 @@ class FrozenCheckKindTests(unittest.TestCase):
         code, out, err = self.current('nope')
         self.assertEqual((code, out), (2, ''))
         self.assertIn('no such kind', err)
+
+    def run_main(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = frozen_check.main(['--root', str(self.root), *args])
+        return code, out.getvalue(), err.getvalue()
+
+    def test_diff_prints_only_the_names_the_list_lacks_in_list_format(self):
+        for kind in ('enum-ordinals', 'commands', 'data-ids', 'block-state-properties', 'item-tags'):
+            with self.subTest(kind):
+                self.assertEqual(self.run_main('--diff', kind), (0, '', ''))
+        self.edit(self.exp('commands'), '[commands]\n', '[commands]\nzz new\n')
+        self.put(frozen_check.EXPORT + '/registry-ids.txt', self.exp('registry-ids').read_text(encoding='utf-8') + '\n[hbmsntm:brand_new]\nhbmsntm:one\n')
+        self.assertEqual(self.run_main('--diff', 'commands'), (0, '[commands]\nzz new\n', ''))
+        self.assertTrue(self.run_main('--diff', 'registry-ids')[1].endswith('[hbmsntm:brand_new]\nhbmsntm:one\n'))
+        self.edit(self.exp('enum-ordinals'), '2 MOSS\n', '2 MOSS\n3 VINE\n')
+        self.assertEqual(self.run_main('--diff', 'enum-ordinals'), (0, '[com.hbm.items.ItemEnums$EnumPlantType]\n3 VINE\n', ''))
+        self.put('src/generated/resources/data/c/tags/item/dusts/iron.json', '{"values": ["hbmsntm:powder_iron"]}')
+        self.assertEqual(self.run_main('--diff', 'item-tags'), (0, '[names]\nc:dusts/iron\n', ''))
+        # A listed name that is gone is the check's to report; --diff only prints what is new.
+        self.edit(self.exp('commands'), 'zz new\n', '')
+        self.assertNotIn('zz', self.run_main('--diff', 'commands')[1])
+        for kind in ('save-format-names', 'nope'):
+            self.assertEqual(self.run_main('--diff', kind)[0], 2)
+
+    def test_diff_of_block_state_properties_prints_new_and_grown_lines(self):
+        listed = self.lst('block-state-properties').read_text(encoding='utf-8')
+        self.edit(self.exp('block-state-properties'), 'facing=north,east,south,west', 'facing=north,east,south,west,up')
+        self.edit(self.exp('block-state-properties'), 'powered=false,true', 'powered=false,true\nlit=false,true')
+        code, out, _ = self.run_main('--diff', 'block-state-properties')
+        self.assertEqual((code, out), (0, '[hbmsntm:machine]\nfacing=north,east,south,west,up\nlit=false,true\n'))
+        self.assertEqual(self.run_main('--append', 'block-state-properties')[0], 2)
+        self.assertEqual(listed, self.lst('block-state-properties').read_text(encoding='utf-8'))
+
+    def test_append_writes_new_names_at_the_end_of_their_sections_and_the_list_passes(self):
+        self.edit(self.exp('commands'), '[commands]\n', '[commands]\nzz new\n')
+        before = self.lst('commands').read_text(encoding='utf-8')
+        code, out, _ = self.run_main('--append', 'commands')
+        self.assertEqual(code, 0, out)
+        after = self.lst('commands').read_text(encoding='utf-8')
+        self.assertTrue(after.startswith(before.rstrip('\n')), after)
+        self.assertIn('zz new\n', after)
+        self.assertEqual(self.only('commands', self.problems()), [])
+        self.assertEqual(self.run_main('--diff', 'commands'), (0, '', ''))
+        # A new section goes to the end of the file.
+        self.put(frozen_check.EXPORT + '/registry-ids.txt', self.exp('registry-ids').read_text(encoding='utf-8') + '\n[hbmsntm:brand_new]\nhbmsntm:one\n')
+        self.assertEqual(self.run_main('--append', 'registry-ids')[0], 0)
+        self.assertTrue(self.lst('registry-ids').read_text(encoding='utf-8').endswith('\n\n[hbmsntm:brand_new]\nhbmsntm:one\n'))
+        self.assertEqual(self.only('registry-ids', self.problems()), [])
+
+    def test_append_refuses_a_list_whose_listed_name_is_gone_or_changed(self):
+        self.edit(self.exp('commands'), '[commands]\n', '[commands]\nzz new\n')
+        listed = self.lst('commands').read_text(encoding='utf-8')
+        gone = next(line for line in listed.splitlines() if line and not line.startswith(('#', '[')))
+        self.edit(self.exp('commands'), gone + '\n', '')
+        code, out, _ = self.run_main('--append', 'commands')
+        self.assertEqual(code, 1)
+        self.assertIn(f'[commands] {gone} is gone or changed', out)
+        self.assertEqual(listed, self.lst('commands').read_text(encoding='utf-8'))
+        # Ordered kinds: a renamed number refuses; so does a new number inside the listed range.
+        ordinals = self.lst('enum-ordinals').read_text(encoding='utf-8')
+        self.edit(self.exp('enum-ordinals'), '1 FERN', '1 RENAMED')
+        self.assertEqual(self.run_main('--append', 'enum-ordinals')[0], 1)
+        self.edit(self.exp('enum-ordinals'), '1 RENAMED', '1 FERN')
+        self.edit(self.lst('enum-ordinals'), '1 FERN\n', '')
+        self.edit(self.exp('enum-ordinals'), '2 MOSS\n', '2 MOSS\n3 VINE\n')
+        code, out, _ = self.run_main('--append', 'enum-ordinals')
+        self.assertEqual(code, 1)
+        self.assertIn('1 FERN is new inside the listed range', out)
+        self.assertNotIn('3 VINE', self.lst('enum-ordinals').read_text(encoding='utf-8'))
+        self.lst('enum-ordinals').write_text(ordinals, encoding='utf-8')
+        code, out, _ = self.run_main('--append', 'enum-ordinals')
+        self.assertEqual(code, 0, out)
+        self.assertIn('2 MOSS\n3 VINE\n', self.lst('enum-ordinals').read_text(encoding='utf-8'))
+        for kind in ('save-format-names', 'item-data-keys'):
+            self.assertEqual(self.run_main('--append', kind)[0], 2)
+
+    def test_append_of_item_tags_adds_names_and_members_and_keeps_crlf(self):
+        self.put('src/generated/resources/data/c/tags/item/dusts/iron.json', '{"values": ["hbmsntm:powder_iron"]}')
+        lines = self.lst('item-tags').read_text(encoding='utf-8')
+        self.lst('item-tags').write_bytes(lines.replace('\n', '\r\n').encode('utf-8'))
+        member_line = next((line for line in lines.splitlines() if ' ' in line and not line.startswith('#')), None)
+        if member_line:
+            tag = member_line.split()[0]
+            path = self.root / 'src/generated/resources/data' / tag.split(':')[0] / 'tags/item' / (tag.split(':')[1] + '.json')
+            values = json.loads(path.read_text(encoding='utf-8'))['values'] + ['hbmsntm:added_member']
+            path.write_text(json.dumps({'values': values}), encoding='utf-8')
+        code, out, _ = self.run_main('--append', 'item-tags')
+        self.assertEqual(code, 0, out)
+        data = self.lst('item-tags').read_bytes()
+        self.assertEqual(data.count(b'\n'), data.count(b'\r\n'))
+        self.assertIn(b'c:dusts/iron\r\n', data)
+        if member_line:
+            self.assertIn(f'{tag} hbmsntm:added_member'.encode('utf-8'), data)
+        self.assertEqual(self.only('item-tags', self.problems()), [])
 
     def stamp_exports(self, when):
         for path in (self.root / frozen_check.EXPORT).glob('*.txt'):

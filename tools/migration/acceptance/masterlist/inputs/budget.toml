@@ -9,12 +9,12 @@ mp_session_overhead_s = 55   # 32F final runs: wall minus scenario time 45.7 (mp
 mp_final_walls = [146, 183, 183, 170, 186, 490, 182, 608, 385]
 mp_scenario_only_s = 1700
 stations_count = 12
-stations_measured = "{count} 站（站 S1–S12）加出生点前的 S0 牌子（单人超平坦世界）。Goal 32 的数：搭建、存档、重开与探针一次 144.4 s（g32u-stations，13 站探针与复位都过；站 S13 在补修里砍掉）。人走一遍：各站 {per_station} 分钟，合计 {sum_min} 分钟，加沿站点世界走路约 {walk_min} 分钟，约 {total_min} 分钟；Goal 33 统一验收用户实测 15 分钟（2026-11-28 22:00–22:15，在 Windows 上自己的实例里用被验的 JAR 走，一次走完）。Goal 33 没有净增站点内容：粉碎机站（S3）只是文字改成每轮两声、吊车站（S12）的模板挪到 256 格之外、JEI 拖放高亮并进 S6，都是替换。两人清单（migration/goal33g-two-person.md）用户一侧约 {two_min} 分钟（开关声 2、拥堵爆炸声 3、AZ-5 警报 2、ZIRNOX 碎片 4），Goal 33 统一验收用户实测约 9 分钟（2026-11-28 22:27–22:36）；用户一侧合计约 {all_min} 分钟"
+stations_measured = "{count} 站（站 S1–S12）加出生点前的 S0 牌子（单人超平坦世界）。Goal 32 的数：搭建、存档、重开与探针一次 144.4 s（g32u-stations，13 站探针与复位都过；站 S13 在补修里砍掉）。人走一遍：各站 {per_station} 分钟，合计 {sum_min} 分钟，加沿站点世界走路约 {walk_min} 分钟，约 {total_min} 分钟；Goal 33 统一验收用户实测 15 分钟（2026-11-28 22:00–22:15，在 Windows 上自己的实例里用被验的 JAR 走，一次走完）。Goal 33 没有净增站点内容：粉碎机站（S3）只是文字改成每轮两声、吊车站（S12）的模板挪到 256 格之外、JEI 拖放高亮并进 S6，都是替换。两人清单（migration/v1.1i-two-person.md，与 Goal 33 的 goal33g-two-person.md 同样四行）用户一侧约 {two_min} 分钟（开关声 2、拥堵爆炸声 3、AZ-5 警报 2、ZIRNOX 碎片 4），Goal 33 统一验收用户实测约 9 分钟（2026-11-28 22:27–22:36）；用户一侧合计约 {all_min} 分钟；另加 1.1 的看图单（1.1I 续修，build/migration/v1.1i2/picture-sheet/index.html，4 行，逐行答通过、不通过或跳过）约 5 分钟"
 stations_measured_note = "站数排得进 25 站；{count} 站约 {total_min} 分钟，对 {limit_min} 分钟：{fit}（补修清单的取舍表，用户 2026-11-26 定：本 Goal 走 12 站，砍掉站 S13，JEI 拖放高亮并进 S6）。Goal 32 用户 2026-11-18 定（缺口账 G-49）、Goal 33 决定 12 沿用：两人清单另坐一次，不计进站点的 30 分钟；这次请统一验收会话记下起止时间。用户在自己的实例里走站点世界：把世界解压进 `saves`，模组只放被验的 JAR 与 JEI，语言选简体中文，主音量与“方块”音量不为 0（声音站 S1、S3、S5、S7、S10、S11 听不到时先查这两项），`config/hbmsntm-common.toml` 里把 `enableMeteorStrikes` 关掉（开发客户端是工具替它关的，自己的实例默认开着，站被砸了就按复位按钮）；备选是开发客户端：`client.py start <名字> --world <世界名> --lang zh_cn --option soundCategory_master:1.0`"
 station_walk_min = 1         # walking along the station world
 station_extra_min = 0        # no station has an extra step: the plushie squeak volume is read by bobbleheads-plushies.plushie-squeak-volume (0.25)
 stations_limit_min = 30
-two_person_min = 11          # migration/goal33g-two-person.md: switch 2, cram 3, AZ-5 2, ZIRNOX debris 4
+two_person_min = 11          # migration/v1.1i-two-person.md (the same four rows as goal33g-two-person.md): switch 2, cram 3, AZ-5 2, ZIRNOX debris 4
 opening_min = 10
 review_min = 45               # unmeasured reserve; Goal 32's unified acceptance spent 8.1 min on review and about 10 min on write-back (planning session, 2026-11-26)
 main_run_limit_min = 150     # the agent side of the unified acceptance, 2.5 hours
@@ -25,7 +25,7 @@ mp_compat = [
   "**核能非熔毁五个文件**（`rbmk-crane/mp_players`、`rbmk-autoloader/mp_autoloader`、`rtg-power/mp_rtg`、`purex-reprocessing/mp_purex`、`rbmk-console/mp_console`）可以同一次启停：`g32f-mpn-21`、`-25`、`-26`、`-27` 都是五个一起跑完的（541、482、541、541 s）；`g32g-mpfix-group` 把控制台、吊车、RTG、PUREX 四个放在一次会话里跑（413 s）；`g32u-console-crane` 把控制台、吊车放在一次会话里跑（263 s，`rbmk-crane.mp-crane-drive` 通过）。",
   "**其他五个文件**（`radio-torch/mp_selfdestruct`、`radar/mp_first_scan`、`goal30-fixes/mp_item_nbt_string`、`machine-item-capability/mp_automation`、`power-control/mp_sounds`）可以同一次启停：`g32f-mpm-5` 五个一起跑（608 s），`g32f-mpm-7` 跑了前三个（385 s）。`mp_item_nbt_string` 会写 `run/config/hbmRecipes` 并重启服务端，由 `server.py` 备份与还原，放在会话最后。`mp_sounds` 两条归用户站点，在脚本会话里只占 0.4 s。",
   "**熔毁类五个文件各要自己的一次性世界**（32F 的做法，GOAL32F.md:171）：熔毁改地形、留辐射与残骸，跟别的文件同世界会互相干扰，所以不并。`zirnox-reactor/mp_meltdown` 与 `mp_debris`、`rbmk-reactor/mp_meltdown` 与 `mp_meltdown_chunk` 各用同一种熔毁布置（GOAL32T.md:241-245），把每对改写成一个世界里一次熔毁、两组读数，可以各省一次启停与一次熔毁的搭建（每对约 100–150 s）；这是改场景，fixes-mp 道本批没有做（熔毁类文件里它只改了 `mp_meltdown_chunk` 的等待时间与 `mp_meltdown` 的一行文字），本表没有算进去。`zirnox-reactor/mp_contamination` 用的是另一种布置。",
-  "**稳定性短版**（stability 道，12 格矩阵）：`power-transmission/mp_stability_unload` 与 `mp_stability_restart` 两个文件一次会话跑完 12 格（`g32g-matrix2` 实测墙钟 393 s；本表按两个文件的现用运行 180＋306 s 加 55 s 估 541 s）。32U 的停服重启文件里每次要停服重启两次，场景约 298–306 s，整次约 340–348 s（`g32u-stab-restart1` 至 `restart6`）；走开卸载文件 180 s、整次 225 s（`g32u-stab-unload`）。它要等区块卸载与停服重启，不宜并进别的会话（stability short-version.md）。区块辐射改正之后重启文件连跑六次，`restart4`、`5`、`6` 三次连续全部通过；改成停服后、开服前读区域文件并按衰减下限判之后，`g32u-stab-restart-b1`、`b2`、`b3` 三次连续全部通过（整次 336–343 s）。`rbmk-reactor/mp_overpressure` 要改配置、长时间运行按 G-25，都只在批次里跑，不在本表。",
+  "**稳定性短版**（stability 道，12 格矩阵）：`power-transmission/mp_stability_unload` 与 `mp_stability_restart` 两个文件一次会话跑完 12 格（`g32g-matrix2` 实测墙钟 393 s；本表按两个文件的现用运行 180＋306 s 加 55 s 估 541 s）。32U 的停服重启文件里每次要停服重启两次，场景约 298–306 s，整次约 340–348 s（`g32u-stab-restart1` 至 `restart6`）；走开卸载文件 180 s、整次 225 s（`g32u-stab-unload`）。它要等区块卸载与停服重启，不宜并进别的会话（stability short-version.md）。区块辐射改正之后重启文件连跑六次，`restart4`、`5`、`6` 三次连续全部通过；改成停服后、开服前读区域文件并按衰减下限判之后，`g32u-stab-restart-b1`、`b2`、`b3` 三次连续全部通过（整次 336–343 s）。`rbmk-reactor/mp_overpressure` 要改配置，归统一验收开场（经用户当时同意临时打开开关后单独一次专服会话，见下表“统一验收开场”一行）；长时间运行按 G-25 只在批次里跑，不在本表。",
 ]
 
 mp_suggest_note = "用户 2026-11-18 定（缺口账 G-49，对规划会话的推荐答复“照推荐办”）：上表六项（自动化、坏 NBT 配方、ZIRNOX 碎片与污染、RBMK 熔毁、无线电火把自毁）与停服重启文件只在批次里跑，走开卸载文件留在统一验收里；它们在表里的组写“只在批次里跑（预算，用户 2026-11-18；G-49）”，证据是各自的批次运行。舍前专服组按现用运行估计 2,491 s（41.5 分钟，Goal 32 的数）；舍后按留下的会话重算约 {mp_wall_s} s（{mp_wall_min} 分钟，本表上面的“专服组”一行；`conveyor-cranes/multiplayer` 本批已在 `g33g-mp` 里跑过，放回“只在批次里跑”，不在这个数里），{mp_fit}；用户接受的是规划时估的约 24.0 分钟、超出约 4 分钟，那个数按上表最后一行“只留停服重启、舍走开卸载”的估法算，取的是留走开卸载（场景 180 s）、舍停服重启（约 306 s）这一种，所以实际更短。没有舍的：吊车、装料机、RTG、PUREX、控制台与雷达的各行（Goal 23–25 欠了很久的多人项与 32T 修过的两处缺陷，风险最高）、两个熔毁世界里各留的一个文件、走开卸载文件。专服组的上限由 20 分钟改成 25 分钟（规划会话 2026-11-26 定，不用问用户）：补修为守住 20 分钟曾把 `rbmk-autoloader/mp_autoloader`、`rtg-power/mp_rtg`、`rbmk-console/mp_console` 挪去只在批次里跑，现在放回统一验收的核能共用会话。"
@@ -102,24 +102,29 @@ saves = "约 300 s（场景；它每次要停服重启两次，整次约 340–3
 risk = "停服重启后电力、流体、皮带、RBMK、长线与区块辐射的读数一致只剩批次证据；区块辐射在区块卸载时的存盘仍由留下的走开卸载文件在统一验收里看。"
 
 [[authorizations]]
-what = "下载 NeoForge 安装器（联网）"
-rows = "`release-form.real-server`（开场的发布形态检查）"
-if_not = "真实安装的专服做不出来，这一行记“未执行”；静态部分 `release-form.static-jar` 照旧成立；发布 JAR 离开开发环境能否加载没有实测，算不算 1.0.0 的阻断由用户定。"
+what = "复制 Goal 33 收口时装好的真实专服（build/migration/goal33close/realserver/server，NeoForge 21.1.228），换上被验的 JAR 启动（不联网、不重新安装）"
+rows = "`release-form.real-server`（开场的发布形态检查，含补充清单 P2）"
+if_not = "真实专服做不出来，这一行记“未执行”；静态部分 `release-form.static-jar` 照旧成立；发布 JAR 离开开发环境能否加载没有实测，算不算 1.1.0 的阻断由用户定。用户 2026-12-10 同意（“按推荐开吧”），1.1 统一验收开场做了，见那一行。"
 
 [[authorizations]]
-what = "为安装出来的真实专服接受 EULA"
+what = "沿用 2026-11-26 为那份真实专服接受的 EULA（eula.txt 随复制带过来）"
 rows = "`release-form.real-server`"
-if_not = "同上：服务端起不来，这一行记“未执行”。"
+if_not = "同上：服务端起不来，这一行记“未执行”。用户 2026-12-10 与上一项一起同意。"
 
 [[authorizations]]
 what = "专服组运行中写 `run/config/hbmRecipes` 下的配方文件（`server.py` 备份并还原）"
 rows = "`goal30-fixes.mp-item-nbt-*` 5 条"
-if_not = "这 5 条记“未执行”，或按上面的建议改为只在批次里跑（证据 `g32f-mpm-7`）。"
+if_not = "这 5 条记“未执行”，或按上面的建议改为只在批次里跑；现在的证据是 1.1I 续修重跑的 `v11i2-mp`（在最后的代码上，build/migration/v1.1i2/carry-rerun.md“只在批次里跑的 16 个文件”），统一验收不重跑。"
 
 [[authorizations]]
 what = "临时把 `run/config/hbmsntm-common.toml` 的 `dialEnableMeltdownOverpressure` 改成 true 并还原"
-rows = "`rbmk-reactor/mp_overpressure` 的 6 行（只在批次里跑；g33g2-overpressure 在用户 2026-11-26 的同意下跑过，stability 道 g32g-overpressure4 在用户 2026-11-17 的同意下跑过）；原 `rbmk-reactor.mp-overpressure-observe` 行已退掉，它问的三件事由 `mp-overpressure-unloaded`、`-errors`、`-lag` 在判"
-if_not = "用户 2026-11-26 同意（“过压试验：同意。补修时临时打开 dialEnableMeltdownOverpressure 跑一次，跑完恢复”）：g33g2-overpressure 5 行通过、lag 判通过，配置文件前后 SHA-256 相同，dial 为 false；原 `mp-overpressure-observe` 行在 mp_meltdown 里是无条件的 not_run（`mp_meltdown.py:349`），没有观察，已退掉并记成由那三行替代。每次再跑都要用户当时同意。"
+rows = "`rbmk-reactor/mp_overpressure` 的 6 行（统一验收开场跑，UV-09；1.1 统一验收开场在用户 2026-12-10 的同意下跑了 `v11acc-overpressure`，现用这一次；此前的 g33g2-overpressure 早于 2026-11-28 的浓氡小修与 1.1B 的辐射尘放置；g33g2-overpressure 在用户 2026-11-26 的同意下跑过，stability 道 g32g-overpressure4 在用户 2026-11-17 的同意下跑过）；原 `rbmk-reactor.mp-overpressure-observe` 行已退掉，它问的三件事由 `mp-overpressure-unloaded`、`-errors`、`-lag` 在判"
+if_not = "用户 2026-12-10 同意（对规划会话的推荐答“按推荐开吧”，开场两项都同意）：`v11acc-overpressure` 5 行通过、lag 判通过，`run/config/hbmsntm-common.toml` 跑后 SHA-256 与跑前相同、dial 为 false。此前：用户 2026-11-26 同意（“过压试验：同意。补修时临时打开 dialEnableMeltdownOverpressure 跑一次，跑完恢复”）：g33g2-overpressure 5 行通过、lag 判通过，配置文件前后 SHA-256 相同，dial 为 false；原 `mp-overpressure-observe` 行在 mp_meltdown 里是无条件的 not_run（`mp_meltdown.py:349`），没有观察，已退掉并记成由那三行替代。每次再跑都要用户当时同意；不同意时这 6 行记“未执行”，证据只剩 1.0.0 代码上的 g33g2-overpressure。"
+
+[[authorizations]]
+what = "专服会话中把 `run/config/hbmsntm-server.toml` 的 `radarLargeRange` 改成场景要的值、`server.py restart`，会话结束由 `server.py stop` 还原"
+rows = "`radar/mp_large_range` 的各行（大型雷达范围这一项服务器配置在登录时同步到客户端、雷达图按新范围画点；场景自己改配置，`tools/migration/acceptance/README.md:36`）"
+if_not = "这几行只剩 1.1I 的 `v11i-mp` 运行（已在最后的代码上跑过，代码之后没有动雷达），不必在统一验收重跑；需要重跑而不授权时记“未执行”。"
 
 [[authorizations]]
 what = "把站点世界放进用户自己的游戏实例（写用户的存档目录）"
@@ -128,8 +133,8 @@ if_not = "站点改在开发客户端里走（命令 `client.py start <名字> -
 
 [[authorizations]]
 what = "专服站点：用户的客户端连开发专服（回环），与执行器的一个客户端同在；两个客户端同在一台机器上时，只有一方该听到的行要先把另一方的客户端静音，再听"
-rows = "专服人工站点（两人清单，migration/goal33g-two-person.md）：`power-control.mp-switch-sound`、`conveyors.mp-cram-explosion-sound`、`station.az5-alarm-heard`、`zirnox-reactor.mp-debris-smooth`"
-if_not = "这 4 行记“未执行”，G-38 留在账上；Goal 32 的世界与清单（`build/migration/acceptance-runs/g32u-two-person/accept-g32u2p.zip`）要用当前构建重搭；两人清单另坐一次，不计进站点的 30 分钟（用户 2026-11-18 定，Goal 33 沿用）。"
+rows = "专服人工站点（两人清单，migration/v1.1i-two-person.md）：`power-control.mp-switch-sound`、`conveyors.mp-cram-explosion-sound`、`station.az5-alarm-heard`、`zirnox-reactor.mp-debris-smooth`"
+if_not = "这 4 行记“未执行”，G-38 留在账上；1.1I 续修用当前构建重搭的两人世界在 `build/migration/acceptance-runs/v11i-two-person/accept-v11i2p.zip`，清单 migration/v1.1i-two-person.md；两人清单另坐一次，不计进站点的 30 分钟（用户 2026-11-18 定，Goal 33 沿用）。"
 
 [[gaps]]
 id = "G-49（已记）"
@@ -181,35 +186,307 @@ S12 = 2.5
 [text]
 # Wording that belongs to one Goal's list and that gen_masterlist.py does not own; every key is optional and has a
 # Goal-free default in the generator. A Goal that reuses these inputs rewrites the keys.
-final_run_prefixes = ["g33g2-", "g33acc-", "g33fix-", "g33g-s9", "g33g-s11", "g33g-automation"]   # runs on the final code: the second-round small fixes (LOG.md 2026-11-26), the unified acceptance and the fix-and-rerun round after it, and three g33g runs holding only files the user's no-rerun rule of 2026-11-27 exempts (README 实机验收的准入与分道 第 8 条); passes from older runs wait for the unified acceptance to rerun them
+final_run_prefixes = ["v11i-", "v11i2-", "v11acc-", "v11fix-"]   # runs on the final code: the fix-and-rerun round after the 1.1 unified acceptance (v11fix-*, 2026-12-11, dev client and loopback dev server on the working tree that the close-out package packs: the blast furnace's four points, the new GameTests, the record verdict of drive.py); the 1.1 unified acceptance's runs (v11acc-*, 2026-12-10, dev client and loopback dev server on the same code as the tested JAR hbmsntm-1.1.0-v1.1i2.jar: verify-delivery --batch v1.1i2 lists only the three master-list inputs as changed after the package); 1.1I's final runs (v11i-*, on the build after the 1.1I final chain) and the 1.1I follow-up's (v11i2-*, on the v1.1i2 build: the v1.1i code plus the four 1.1 small fixes, which no v11i-* scenario reaches, build/migration/v1.1i2/carry-rerun.md); the Goal 33 runs below ran on 1.0.0's code, and whether a Goal 33 row is carried over or rerun is decided by the final 沿用与重跑 table (build/migration/v1.1i2/carry-rerun.md). For Goal 33 this was: the second-round small fixes (LOG.md 2026-11-26), the unified acceptance and the fix-and-rerun round after it, and three g33g runs holding only files the user's no-rerun rule of 2026-11-27 exempts (README 实机验收的准入与分道 第 8 条); passes from older runs wait for the unified acceptance to rerun them
+# 1.1 unified acceptance (2026-12-10), supplement S0.4: the rows of the 30 Goal 33 files the final carry-rerun table
+# (build/migration/v1.1i2/carry-rerun.md) carries over by README 实机验收的准入与分道 rule 8 (验过的不重跑). Their runs are the
+# Goal 33 ones on 1.0.0's code; listing them here makes their passes count as carried, not as waiting for the unified
+# acceptance. Each file, its run and its reason: migration/acceptance-runs/2026-12-10-1.1-unified.md "沿用的 30 个文件";
+# the ids come from build/migration/v11acc/scripts/carried_ids.py (build/migration/v11acc/carried-ids.json).
 final_ids = [
-  # rtg-power/mp_rtg (run g33g-mp) and localization-zh-cn/death_message (run g33g-solo-focus): files the no-rerun rule of 2026-11-27 exempts; their runs also hold batch-only files, so the run name cannot separate them
+  # the two-person list (migration/v1.1i-two-person.md), redone by the user in a separate sitting on the tested JAR: these
+  # rows are pending until their new judgments are written; then they count as run on the final code (supplement S0.4).
+  # zirnox-reactor.mp-debris-smooth, its fourth row, is already among the carried rows below.
+  "power-control.mp-switch-sound",
+  "conveyors.mp-cram-explosion-sound",
+  "station.az5-alarm-heard",
+  # the 13 station rows of the 1.1 station world v11i-stations: their run name stays the Goal 33 world g33g2-stations2,
+  # but their verdicts are 1.1's (Claude through Computer Use on the working tree, 2026-12-12, with the user's decision on
+  # S6 and S8 that day; the user on the dev client v11user, the working tree, 2026-12-13), migration/acceptance-runs/
+  # 2026-12-10-1.1-unified.md, last sections.
+  "basic-assembly.station-assembler-loop",
+  "basic-assembly.station-recipe-search",
+  "shredder.station-loops",
+  "concrete.station-ducrete-look",
+  "conveyors.station-cram-sound",
+  "crane-filter-upgrades.station-tag-filter",
+  "foundry-casting.station-mold-sound",
+  "hazard-system.station-chunk-fog",
+  "oil-refining.station-refinery-look",
+  "power-control.station-switch-sound",
+  "rbmk-console.station-az5-console",
+  "rbmk-crane.station-crane",
+  "localization-zh-cn.station-zh-ui-look",
+  # the 251 carried rows
+  "bobbleheads-plushies.plushie-squeak-volume",
+  "conveyor-cranes.screwdriver-wear-splitter",
+  "conveyor-cranes.screwdriver-desh-no-wear",
+  "crane-filter-upgrades.extractor-put",
+  "crane-filter-upgrades.extractor-cycle",
+  "crane-filter-upgrades.extractor-no-take",
+  "crane-filter-upgrades.extractor-jei",
+  "crane-filter-upgrades.grabber-put",
+  "crane-filter-upgrades.grabber-cycle",
+  "crane-filter-upgrades.grabber-no-take",
+  "crane-filter-upgrades.grabber-jei",
+  "crane-filter-upgrades.jei-sorter",
+  "crane-filter-upgrades.jei-highlight",
+  "crane-filter-upgrades.extractor-shift-in",
+  "crane-filter-upgrades.extractor-break-drops",
+  "crane-filter-upgrades.extractor-upgrades",
+  "crane-filter-upgrades.grabber-upgrades",
+  "crane-filter-upgrades.unboxer-upgrades",
+  "crane-filter-upgrades.grabber-shift",
+  "crane-filter-upgrades.upgrade-items",
+  "gas-centrifuge.start-items",
+  "gas-centrifuge.smelt",
+  "gas-centrifuge.billets",
+  "gas-centrifuge.build",
+  "gas-centrifuge.uf6-transfer",
+  "gas-centrifuge.align",
+  "gas-centrifuge.fuel",
+  "gas-centrifuge.power",
+  "gas-centrifuge.fuel-billet",
+  "gas-centrifuge.tier4-anvil",
+  "gas-centrifuge.tier4-wire",
+  "gas-centrifuge.upgrade-craft",
+  "gas-centrifuge.high-speed",
+  "gas-centrifuge.reload",
+  "chemical-plant.peroxide@mainline_stage7",
+  "chemical-plant.yellowcake",
+  "chemical-plant.uf6",
+  "chemical-plant.reload@mainline_stage7",
+  "crucible-alloying.ferro",
+  "crucible-alloying.reload",
+  "hazard-system.display-radfog",
+  "hazard-system.display-schrab",
+  "hazard-system.display-none-uranium",
+  "hazard-system.display-hot-water",
+  "hazard-system.display-hot-rain",
+  "hazard-system.start-items",
+  "hazard-system.survival",
+  "hazard-system.dose-unprotected",
+  "hazard-system.coal-dust-pair",
+  "hazard-system.asbestos-dust-pair",
+  "hazard-system.hot-pair",
+  "hazard-system.sickness-pair",
+  "hazard-system.reload",
+  "radiation-detection.craft",
+  "radiation-detection.geiger-unprotected",
+  "radiation-detection.geiger-suits",
+  "radiation-detection.dosimeter",
+  "radiation-detection.decontaminator",
+  "radiation-detection.reload",
+  "gas-masks.craft",
+  "gas-masks.radon-pair",
+  "gas-masks.asbestos-gas-pair",
+  "gas-masks.monoxide-pair",
+  "gas-masks.filter-used-up",
+  "gas-masks.reload",
+  "hazmat-suits.craft",
+  "hazmat-suits.yellow",
+  "hazmat-suits.red",
+  "hazmat-suits.grey",
+  "hazmat-suits.partial",
+  "hazmat-suits.reload",
+  "radiation-medicine.craft",
+  "radiation-medicine.radx",
+  "radiation-medicine.radaway",
+  "radiation-medicine.reload",
+  "hazard-system.meltdown-gas-dense-radon",
+  "hazard-system.molten-meteor-fizz",
+  "hazard-system.molten-meteor-particles-look",
+  "hazard-system.placed-polonium-radiates",
+  "hazard-system.placed-waste-dense-radon",
+  "hazard-system.placed-yellowcake-falls",
+  "hazard-system.placed-yellowcake-radiates",
+  "hemp-plant.rope-jei-creative",
+  "localization-zh-cn.death-message-weapon",
+  "localization-zh-cn.zh-message-jetpack",
+  "localization-zh-cn.zh-message-magnet",
+  "localization-zh-cn.zh-message-hud",
+  "localization-zh-cn.zh-message-detonator",
+  "localization-zh-cn.zh-tooltip-charm",
+  "localization-zh-cn.zh-tooltip-key",
+  "localization-zh-cn.zh-message-inscription",
+  "localization-zh-cn.zh-damage-categories",
+  "materials.edible-explosives-eat-wolf",
+  "world-generation.hand-mining",
+  "world-generation.pickaxe-time",
+  "world-generation.drop-metal-ores",
+  "world-generation.drop-fluorite-sulfur",
+  "world-generation.drop-niter",
+  "world-generation.drop-asbestos",
+  "world-generation.drop-lignite-cinnabar-rare",
+  "world-generation.drop-cobalt",
+  "materials.smelt-titanium-time",
+  "materials.smelt-ingots",
+  "materials.smelt-aluminium",
+  "materials.lignite-fuel",
+  "materials.line",
+  "materials.reopen",
+  "fireclay.recipe-aluminium-ore",
+  "fireclay.recipe-limestone",
+  "fireclay.smelt-300",
+  "fireclay.reopen",
+  "fireclay.line",
+  "materials.no-plate-fuel-in-creative-jei",
+  "materials.silk-touch-no-gas",
+  "materials.asbestos-blocks-gas",
+  "materials.no-smelting-nonmetal-ores",
+  "shredder.no-cinnabar-ore",
+  "power-transmission.mp-unload-power",
+  "fluid-pipelines.mp-unload-fluid",
+  "conveyors.mp-unload-belts",
+  "rbmk-reactor.mp-unload-rbmk",
+  "power-transmission.mp-unload-line",
+  "hazard-system.mp-unload-radiation-saved",
+  "hazard-system.mp-unload-radiation",
+  "hazard-system.mp-unload-radiation-source",
+  "network-architecture.mp-unload-unloaded",
+  "network-architecture.mp-unload-resume",
+  "network-architecture.mp-unload-line-delivers",
+  "power-transmission.mp-unload-gauge-zero",
+  "power-transmission.mp-unload-break-pylon",
+  "fluid-pipelines.mp-unload-break-anchor",
+  "power-transmission.mp-unload-log",
+  "press.return-stroke-below-zero",
+  "press.bar-never-negative",
+  "press.bar-look",
+  "radio-torch.sneak-sender",
+  "radio-torch.sneak-receiver",
+  "radio-torch.plain-sender",
+  "radio-torch.plain-receiver",
+  "radio-torch.sneak-place-block",
+  "rbmk-autoloader.mp-autoloader-swap",
+  "rbmk-outgasser.mp-outgasser-tritium",
+  "rbmk-outgasser.mp-outgasser-clients",
+  "rbmk-autoloader.mp-autoloader-piston",
+  "rbmk-autoloader.mp-autoloader-restart",
+  "rbmk-crane.mp-crane-drive",
+  "rbmk-crane.mp-crane-b-sync",
+  "rbmk-crane.mp-crane-visual",
+  "rbmk-crane.mp-crane-out-of-range",
+  "rbmk-crane.mp-crane-two-in-range",
+  "rbmk-crane.mp-crane-restart",
+  "rbmk-core.assemble",
+  "rbmk-core.craft-columns",
+  "rbmk-core.heat-field",
+  "rbmk-fuel.craft-rods",
+  "rbmk-fuel.burnup",
+  "rbmk-reactor.warmup",
+  "rbmk-reactor.flux",
+  "rbmk-control.raise",
+  "rbmk-steam.rig",
+  "rbmk-steam.loop",
+  "rbmk-steam.power",
+  "rbmk-console.az5",
+  "rbmk-crane.link",
+  "rbmk-crane.load-f",
+  "rbmk-crane.unload-f",
+  "rbmk-storage.shift",
+  "rbmk-autoloader.assemble",
+  "rbmk-autoloader.swap",
+  "rbmk-autoloader.refill",
+  "rbmk-outgasser.irradiate",
+  "rbmk-recycling.drum",
+  "rbmk-recycling.pellets",
+  "rbmk-core.reload",
+  "rbmk-fuel.reload",
+  "rbmk-reactor.reload",
+  "rbmk-control.reload",
+  "rbmk-steam.reload",
+  "rbmk-console.reload",
+  "rbmk-storage.reload",
+  "rbmk-recycling.reload",
+  "rbmk-outgasser.reload",
+  "rbmk-autoloader.reload",
+  "rbmk-crane.reload",
+  "recipe-completion.bomb-caller-jei-creative",
   "rtg-power.mp-rtg-both-open",
   "rtg-power.mp-rtg-sync",
   "rtg-power.mp-rtg-simultaneous-take",
   "rtg-power.mp-rtg-break",
   "rtg-power.mp-rtg-restart",
-  "localization-zh-cn.death-message-weapon",
-  # power-control/mp_sounds (run g32f-mpm-5, which also holds the batch-only mp_automation): the two sound rows were judged by the user on 2026-11-28 in the unified acceptance's two-person list, on the final code
-  "power-control.mp-switch-sound",
-  "conveyors.mp-cram-explosion-sound",
+  "satellite-registry.save-roundtrip-restart",
+  "settings-tool.adventure-copy-once",
+  "settings-tool.adventure-paste-no-screen",
+  "settings-tool.adventure-empty-hand-opens",
+  "settings-tool.recipe",
+  "settings-tool.stack",
+  "settings-tool.tooltip-empty",
+  "settings-tool.copy-message",
+  "settings-tool.copy-stone",
+  "settings-tool.paste-reload",
+  "settings-tool.family-inserter",
+  "settings-tool.family-boxer",
+  "settings-tool.family-extractor",
+  "settings-tool.family-grabber",
+  "settings-tool.family-router",
+  "settings-tool.family-fluid_duct",
+  "settings-tool.family-duct_paintable",
+  "settings-tool.family-cable_paintable",
+  "settings-tool.family-rbmk_auto",
+  "settings-tool.family-compressor",
+  "settings-tool.family-combustion_engine",
+  "settings-tool.family-fraction_tower",
+  "settings-tool.family-fluid_tank",
+  "spent-fuel.start-items",
+  "spent-fuel.burnup",
+  "spent-fuel.rod-to-waste",
+  "spent-fuel.pool-insert",
+  "spent-fuel.cooling",
+  "spent-fuel.reload",
+  "rtg-power.craft",
+  "rtg-power.output",
+  "rtg-power.decay",
+  "rtg-power.reload",
+  "purex-reprocessing.cold-only",
+  "purex-reprocessing.process",
+  "purex-reprocessing.reload",
+  "rbmk-recycling.fresh-rod",
+  "rbmk-recycling.cold-rod",
+  "rbmk-recycling.reload-stage10",
+  "rbmk-fuel.schrabidium",
+  "rbmk-fuel.reload-stage10",
+  "zirnox-reactor.assemble",
+  "zirnox-reactor.craft-rods",
+  "zirnox-reactor.place-load",
+  "zirnox-reactor.turbine-levers",
+  "zirnox-reactor.water-loop",
+  "zirnox-reactor.switch-on",
+  "zirnox-reactor.equilibrium",
+  "zirnox-reactor.turbine-power",
+  "zirnox-reactor.loop-conservation",
+  "zirnox-reactor.center-rods",
+  "zirnox-reactor.burnout",
+  "zirnox-reactor.static-end",
+  "zirnox-reactor.reload",
+  "zirnox-reactor.les-rod",
+  "zirnox-reactor.mp-start-isolation",
+  "zirnox-reactor.mp-meltdown-sync",
+  "zirnox-reactor.mp-debris-smooth",
+  "zirnox-reactor.mp-debris-pickup",
+  "zirnox-reactor.mp-schrab-ore",
+  "zirnox-reactor.mp-meltdown-restart",
 ]
 group_solo_extra = "单人·32U 补的脚本行"
-total_note = "补修新写的 12 个场景（单人 11 个、专服 1 个）已在 g33g2-new 等运行里跑过，用时已算进去（单人一组各加一次启动，专服一次会话加一次启停）。本表是规划用的估计；Goal 33 统一验收（按验过的不重跑缩了范围）实测脚本 3,428 s（57.1 分钟）、独立审阅约 15.5 分钟、最后的写回约 4 分钟，合计约 77 分钟；统一验收之后 2026-11-28 的补修与补跑七次运行（`g33fix-*`）合计 1,335 s（22.3 分钟）（migration/acceptance-runs/2026-11-27-goal33-unified.md）"
-opening_cell = "实测约 3.2 分钟（Goal 33 统一验收 2026-11-27 12:14:06–12:17:18，不计入主运行）"
+total_note = "1.1 统一验收实测（2026-12-10）：主运行脚本 19:35:42–20:03:28 共 1,666 s，加单独重跑阶段 3（`v11acc-s3b`）269 s，脚本合计 1,935 s（32.3 分钟）；开场（发布形态检查、过压试验）约 7.5 分钟不计入；审阅与写回见上一行。以下是规划时的口径。1.1 的口径（1.1I 续修，2026-12-09）：上面的数沿用 Goal 33 的算法，把所有不以“只在批次里跑”开头的组都算成要跑，所以超出；1.1 的各组（单人·1.1 新场景、专服·1.1 共用会话等，运行 `v11i-*`、`v11i2-*`）已在最后的代码上跑过，Goal 33 的文件按沿用与重跑的定稿（沿用 30、重跑 14，`localization-zh-cn/screens` 已在续修里重跑，build/migration/v1.1i2/carry-rerun.md）只重跑 13 个。统一验收代理一侧实际要跑的是：单人 10 个文件（阶段 2、3、5、6，`localization-zh-cn/items`、`recipe-completion/jei_pages`、`materials/survival_hand`、`goal33-looks/looks`、`mod-version/login_message`、`rangefinder/screen_text`），场景用时合计 1,051 s，加两次起客户端约 120 s；专服 `rbmk-reactor/mp_meltdown_chunk` 单独一次会话、`purex-reprocessing/mp_purex` 在核能共用会话，场景 199 s 加两次启停约 110 s；`power-control/mp_sounds` 在两人清单里；开场的 `rbmk-reactor/mp_overpressure`（经用户当时同意临时打开 dialEnableMeltdownOverpressure，跑完恢复）115 s 加一次启停约 55 s；合计约 1,650 s（27.5 分钟），开场与发布形态检查按 10 分钟、审阅按 20 分钟计，共约 58 分钟，在 150 分钟之内。以下是 Goal 33 时的说明：补修新写的 12 个场景（单人 11 个、专服 1 个）已在 g33g2-new 等运行里跑过，用时已算进去（单人一组各加一次启动，专服一次会话加一次启停）。本表是规划用的估计；Goal 33 统一验收（按验过的不重跑缩了范围）实测脚本 3,428 s（57.1 分钟）、独立审阅约 15.5 分钟、最后的写回约 4 分钟，合计约 77 分钟；统一验收之后 2026-11-28 的补修与补跑七次运行（`g33fix-*`）合计 1,335 s（22.3 分钟）（migration/acceptance-runs/2026-11-27-goal33-unified.md）"
+opening_cell = "实测约 7.5 分钟（1.1 统一验收 2026-12-10 19:26–19:34:13：发布形态检查连同补充项 P2、过压试验，不计入主运行）"
 btab_opening = "起点核对与发布形态检查（真实专服）都在这段里"
-review_cell = "实测：独立审阅约 15.5 分钟，最后的写回约 4 分钟（Goal 33 统一验收，约 19.5 分钟）"
+review_cell = "实测（1.1 统一验收 2026-12-10）：独立审阅约 11.2 分钟（20:11:24–20:22:33），主代理判看图与记录行、改输入在脚本运行期间做，按审阅改与最后的写回约 7 分钟（20:22:33–20:29）；主运行合计约 54 分钟（19:35:42–20:29）；此前 Goal 33：独立审阅约 15.5 分钟，最后的写回约 4 分钟"
 budget_label = "（预算数）"
-intro = "2026-11-25 生成，2026-11-26 按补修与续修更新，2026-11-27 至 28 按 Goal 33 统一验收（运行 `g33acc-*`）更新，2026-11-28 按统一验收之后的补修与补跑（运行 `g33fix-*`）更新。按 Goal33G（[GOAL33G](GOAL33G.md)）第三、四、六节把 Goal 32 主清单的输入改成 Goal 33 的：Goal 32 的统一验收主清单（[GOAL32G-ACCEPTANCE](GOAL32G-ACCEPTANCE.md)）里没结的 27 行逐行处置，33A–33F 各批“主清单候选”进表，每行归到功能名下。试跑与重跑的运行是 33F 的 `g33f-*` 与 33G 的 `g33g-*`（`g33g-s2`、`-s7`、`-s9`、`-s11`、`-terrain`、`-solo-focus`、`-screens2`、`-looks2`、`-automation`、`-mp`），补修轮在最后的代码上又跑了一批 `g33g2-*`（`g33g2-looks`、`-screens-b`、`-s8`、`-late`、`-outgas-b`、`-smoke-muted`、`-new` 至 `-new-e`、`-mp`、`-overpressure`、`-s2`、`-s3`、`-s5`、`-s6`、`-s7`、`-radio`、`-new2`、`-new3`、`-new4`、`-stations2`、`-export`、`-two-person`），统一验收在被验的 JAR 的同一份代码上重跑了没有被“验过的不重跑”免掉的文件（`g33acc-s1`、`-s10`、`-filters`、`-paste`、`-u8`、`-supp`、`-lang-zh`、`-lang-en`、`-mp-core`、`-mp-radar`、`-mp-stab`、`-mp-chunk`、`-mp-chunk2`、`-mp-zmelt`、`-mp-autoload2`、`-mp-purex3`），之后的补修与补跑是 `g33fix-*`（`g33fix-mp-core`、`-mp-chunk`、`-mp-rmelt`、`-mp-zcont`、`-mp-zdeb`、`-mp-zmelt`、`-supp`），33G 没有重跑的文件仍引 Goal 32 的运行。每条期望一行、一条道；规则见 [README](README.md)“实机验收的准入与分道”，预算沿用 [GOAL32](GOAL32.md) 的预算表并按 [GOAL33](GOAL33.md) 决定 12：用户一侧站点不超过 25 站、30 分钟，代理不超过 2.5 小时，新增的站点内容只替换、不净增。"
-gametest_extra = "打包时 `package` 用同一份 `build/migration/goal33close/final/gametest.log` 复核；`gametest.33g-*` 各行是 Goal33G 新写或登记的测试，`gametest.33g2-*` 五行是补修第二轮小修的 `Goal33G2GameTests`。"
+intro = "1.1 的主清单（2026-12-11 按统一验收之后的补修与补跑更新：运行 `v11fix-*`，在工作树上跑，高炉照原版补齐四处之后重跑阶段 2，新写钢制斯特林超速警报与专服死人开关两个场景，沿用行里压机条柱与核融玻璃粒子两张图改引 1.1I 较新的 `v11i-tg27`、`v11i-tg27b` 并由代理判，结果见用时记录末节与补充清单“补修记录”；2026-12-10 按 1.1 统一验收更新：运行 `v11acc-*`，结果与用时见 [用时记录](../acceptance-runs/2026-12-10-1.1-unified.md)、补充项见 [补充清单](ACCEPTANCE-SUPPLEMENT.md)；2026-12-08 由 1.1I 生成，[1.1/I](I.md) 第六节；2026-12-09 由 1.1I 续修按规划会话的“续修清单”更新，见 I.md“续修记录”：续修在 `v1.1i2` 的构建上（1.1I 的代码加 1.1 小修四项）跑了 `v11i2-*`，它们与 `v11i-*` 都算在最后的代码上；沿用与重跑定稿为沿用 30、重跑 14，其中 `localization-zh-cn/screens` 已在续修里重跑，统一验收还剩 13 个文件，`rbmk-reactor/mp_overpressure` 归统一验收开场；各批“没有验证的”逐条成记录行（组“只在批次里跑（记录：…）”）；只在批次里跑的 16 个文件逐个判过，`default_terrain_smoke` 与 `mp_item_nbt_string` 重跑）：输入沿用 Goal 33 的三份（`inputs/mapping.toml`、`candidates.toml`、`budget.toml`），1.1A–1.1H 各批“主清单候选”的 GameTest 行逐条进 `candidates.toml`（`gametest.11a-*` 至 `gametest.11h-*`，每行写功能），1.1 写的场景文件（1.1D、E、F 的专服整条线与 1.1I 写的整条线、补行）进 `mapping.toml`，最终运行是 1.1I 在最终链之后的构建上跑的 `v11i-*`；1.1I 重跑的 Goal 33 文件（`materials/beacon_base`、`materials/outgas_visible`、`machine-item-capability/automation`、`rbmk-console/mp_console`、`radar/mp_first_scan`、`conveyor-cranes/survival`）改引新的运行，其余 Goal 33 的行照旧引各自的运行（它们在 1.0.0 的代码上跑，哪些要在统一验收里重跑见沿用与重跑的定稿 `build/migration/v1.1i2/carry-rerun.md`）。以下是 Goal 33 时的说明，照旧保留：2026-11-25 生成，2026-11-26 按补修与续修更新，2026-11-27 至 28 按 Goal 33 统一验收（运行 `g33acc-*`）更新，2026-11-28 按统一验收之后的补修与补跑（运行 `g33fix-*`）更新。按 Goal33G（[GOAL33G](GOAL33G.md)）第三、四、六节把 Goal 32 主清单的输入改成 Goal 33 的：Goal 32 的统一验收主清单（[GOAL32G-ACCEPTANCE](GOAL32G-ACCEPTANCE.md)）里没结的 27 行逐行处置，33A–33F 各批“主清单候选”进表，每行归到功能名下。试跑与重跑的运行是 33F 的 `g33f-*` 与 33G 的 `g33g-*`（`g33g-s2`、`-s7`、`-s9`、`-s11`、`-terrain`、`-solo-focus`、`-screens2`、`-looks2`、`-automation`、`-mp`），补修轮在最后的代码上又跑了一批 `g33g2-*`（`g33g2-looks`、`-screens-b`、`-s8`、`-late`、`-outgas-b`、`-smoke-muted`、`-new` 至 `-new-e`、`-mp`、`-overpressure`、`-s2`、`-s3`、`-s5`、`-s6`、`-s7`、`-radio`、`-new2`、`-new3`、`-new4`、`-stations2`、`-export`、`-two-person`），统一验收在被验的 JAR 的同一份代码上重跑了没有被“验过的不重跑”免掉的文件（`g33acc-s1`、`-s10`、`-filters`、`-paste`、`-u8`、`-supp`、`-lang-zh`、`-lang-en`、`-mp-core`、`-mp-radar`、`-mp-stab`、`-mp-chunk`、`-mp-chunk2`、`-mp-zmelt`、`-mp-autoload2`、`-mp-purex3`），之后的补修与补跑是 `g33fix-*`（`g33fix-mp-core`、`-mp-chunk`、`-mp-rmelt`、`-mp-zcont`、`-mp-zdeb`、`-mp-zmelt`、`-supp`），33G 没有重跑的文件仍引 Goal 32 的运行。每条期望一行、一条道；规则见 [README](README.md)“实机验收的准入与分道”，预算沿用 [GOAL32](GOAL32.md) 的预算表并按 [GOAL33](GOAL33.md) 决定 12：用户一侧站点不超过 25 站、30 分钟，代理不超过 2.5 小时，新增的站点内容只替换、不净增。"
+gametest_extra = "打包时 `package` 用同一份 `build/migration/v1.1i2/final/gametest.log` 复核；`gametest.11a-*` 至 `gametest.11h-*` 是 1.1A–1.1H 各批候选的测试（测试名有重名的写类名）；`gametest.33g-*` 各行是 Goal33G 新写或登记的测试，`gametest.33g2-*` 五行是补修第二轮小修的 `Goal33G2GameTests`。"
 header_notes = [
+  "- **1.1 统一验收（2026-12-10，运行 `v11acc-*`）**：在被验的 JAR `hbmsntm-1.1.0-v1.1i2.jar` 的同一份代码上（开发客户端与回环开发专服；`batch.py verify-delivery --batch v1.1i2` 列出的包后改动只有主清单的三份输入）重跑了定稿判“重跑”的 11 个文件（阶段 2、3、5、6，`localization-zh-cn/items`、`materials/survival_hand`、`goal33-looks/looks`、`mod-version/login_message`、`rangefinder/screen_text`，专服 `rbmk-reactor/mp_meltdown_chunk`、`purex-reprocessing/mp_purex`），开场跑了 `rbmk-reactor/mp_overpressure`（`v11acc-overpressure`）与发布形态检查；运行名以 `v11acc-` 开头，算在最后的代码上。阶段 3 主运行的 `v11acc-s3` 有 5 行偶发未执行，单独重跑 `v11acc-s3b`，两次都记、采用后一次。`recipe-completion/jei_pages` 照补充清单 S0.5 不重跑，改引 1.1I 的 `v11i-tg27`，5 行看图由代理判。定稿判“沿用”的 30 个文件的 251 行照第 8 条沿用（补充清单 S0.4）：它们的运行在 1.0.0 的代码上，按期望编号列进 `budget.toml` 的 `final_ids`，算进“已在最后的代码上跑过”一类；逐个文件的运行与依据见 [用时记录](../acceptance-runs/2026-12-10-1.1-unified.md)“沿用的 30 个文件”。站点世界的 13 行、S6 的 `crane-filter-upgrades.jei-highlight` 与两人清单的 4 行（共 18 行）等用户回报，标“待重跑／待定”，显示的通过是 Goal 33 的；两人清单的另外 3 行（`power-control.mp-switch-sound`、`conveyors.mp-cram-explosion-sound`、`station.az5-alarm-heard`）也按编号列进 `final_ids`，用户在被验的 JAR 上重做、写进新的判定之后算在最后的代码上。",
+  "- **1.1 的范围**：这一份是 1.1 的主清单。1.1 的行写在 1.1A–1.1H 新立或改到的功能下；Goal 33 的行照旧列出、照旧引 1.0.0 代码上的运行，统一验收按 [README](../README.md)“实机验收的准入与分道”第 8 条（验过的不重跑）决定沿用还是重跑，依据见沿用与重跑的定稿 `build/migration/v1.1i2/carry-rerun.md`。`rbmk-reactor/mp_overpressure` 要临时改配置，只在统一验收开场经用户同意才跑。1.1I 的运行（`v11i-*`）在开发客户端与回环开发专服、一次性世界里跑，截图的“待人看”行由代理看过的写进各运行的 `judgments.json`。",
   "- **验过的不重跑**（用户 2026-11-27，[README](README.md)“实机验收的准入与分道”第 8 条）：Goal 33 统一验收没有重跑引 `g33g2-*` 运行的文件，也没有重跑引 `g33g-*` 运行的五个文件（`rbmk-reactor/mainline_stage9`、`hazard-system/mainline_stage11`、`rtg-power/mp_rtg`、`machine-item-capability/automation`、`localization-zh-cn/death_message`，82 行）；这五个文件的运行早于补修第二轮，按这条规则与在最后的代码上跑过的一样计：`g33g-s9`、`g33g-s11`、`g33g-automation` 的运行名列进“已在最后的代码上跑过”；`mp_rtg`（`g33g-mp`）的 5 行与 `death_message`（`g33g-solo-focus`）的 1 行所在的运行里还有只在批次里跑的文件，所以这 6 行按期望编号列进去。两人清单的开关声与拥堵爆炸声 2 行（`power-control/mp_sounds`，`g32f-mpm-5`）的判定是 2026-11-28 统一验收的两人清单在最后的代码上做的（写进 `g32f-mpm-5` 的 `judgments.json`），所在的运行里同样有只在批次里跑的 `mp_automation`，也按期望编号列进去。统一验收的运行以 `g33acc-` 开头，之后 2026-11-28 的补修与补跑以 `g33fix-` 开头，结果与用时见 [2026-11-27-goal33-unified](acceptance-runs/2026-11-27-goal33-unified.md)。",
   "- **D6**（传走、卸载、传回后立即停服时专服卡住）不列行：开发环境里做不到复现（缺口账 G-27），用户 2026-11-15 答复不阻断 1.0.0，留在已知问题里。",
   "- **证据**：`build/migration/acceptance-runs/<运行名>/` 与 `build/migration/goal32t/scenarios/<运行名>/`；Goal 33 的运行名以 `g33f-`（33F 试跑）、`g33g-`（33G 试跑）、`g33g2-`（补修重跑）、`g33acc-`（统一验收，在被验的 JAR 的同一份代码上）与 `g33fix-`（统一验收之后的补修与补跑，在工作树上）开头，没有被 Goal 33 重跑的文件仍引 Goal 32 的运行（`g32acc-`、`g32g-`、`g32u-` 等，出处与“此前”里写明）；所有运行都是开发客户端（854×480，界面缩放 2）与回环开发专服、一次性世界，没有覆盖真实网络与两人以上；安装版服务端只由发布形态检查 `release-form.real-server` 覆盖（真实专服、被验的 JAR、电炉短线），场景都没有在它上面跑；旧存档行是 oldworld 道的比对（Goal 32 的在一次性超平坦世界上，`v0.32` 夹具是 `build/migration/goal33g/oldworld/open-v0.32-goal32close-oldworld.json`），不是玩家的真实存档；站点行的“站点试跑”只说明站点建得起来、探针通过、复位与模板一致，人的那一半在统一验收里做。",
   "- **判定写在哪里**：场景行的判定只能来自运行目录里的 `results.json` 与 `judgments.json`（`inputs/` 里的覆盖改不了判定）；用户的答复、代理看图的判定与“记录”项都要写进对应运行的 `judgments.json` 才显示成“（判定）”，没写之前这些行仍显示运行当时的“待人看”，说明在行的批次结果里。",
 ]
-source_family = "(32C、32D 候选|32[A-Z] (?:阶段 \\d+|冒烟|专服组|候选|第[^节]*节)|32[A-Z]|33[A-G] (?:候选|第[^节]*节)|33[A-G]|Goal 31 场景|GOAL32[^ ；（]*|GOAL29C[^ ；]*|用户 2026-11-21[^；]*)"
-fills_intro = "按各场景文件最终的运行重新生成（Goal 33 的重跑标 `33F`、`33G`，统一验收的 `g33acc-*`，之后的补修与补跑 `g33fix-*`；没有重跑的仍引 Goal 32 的运行）；判定取自各运行的 `results.json` 与 `judgments.json`，旧存档行取自 `build/migration/goal32u/oldworld/compare-*.json`（Goal 32）与 `build/migration/goal33g/oldworld/open-v0.32-goal32close-oldworld.json`（`v0.32` 夹具），站点行取自 `build/migration/acceptance-runs/g33g2-stations2/stations.json`（站点试跑，不是人的判定）。"
+source_family = "(1\\.1[A-I] (?:候选|第[^节]*节|GameTest)|1\\.1[A-I]|32C、32D 候选|32[A-Z] (?:阶段 \\d+|冒烟|专服组|候选|第[^节]*节)|32[A-Z]|33[A-G] (?:候选|第[^节]*节)|33[A-G]|Goal 31 场景|GOAL32[^ ；（]*|GOAL29C[^ ；]*|用户 2026-11-21[^；]*)"
+fills_intro = "按各场景文件最终的运行重新生成（1.1 的行引 1.1I 的 `v11i-*`；Goal 33 的重跑标 `33F`、`33G`，统一验收的 `g33acc-*`，之后的补修与补跑 `g33fix-*`；没有重跑的仍引 Goal 32 的运行）；判定取自各运行的 `results.json` 与 `judgments.json`，旧存档行取自 `build/migration/goal32u/oldworld/compare-*.json`（Goal 32）、`build/migration/goal33g/oldworld/open-v0.32-goal32close-oldworld.json`（`v0.32` 夹具）与 1.1I 打开 `v1.0.0` 夹具的报告，站点行取自 1.1I 重搭的站点世界的 `stations.json`（站点试跑，不是人的判定）。"
 budget_intro = "任务书给定的数是 32E、32F 各阶段最终试跑的墙钟（含启动客户端）；“现用运行”是本表采用的那次运行（Goal 33 里阶段 1、10 是统一验收的 `g33acc-s1`、`g33acc-s10`，阶段 2、3、5、6、7、8 是补修轮的 `g33g2-*`，阶段 4 是 33F 的 `g33f-s4b`，阶段 9、11 是 33G 的 `g33g-s9`、`g33g-s11`，这两个文件按“验过的不重跑”没有重跑）。"
 stage_total_note = "（任务书写 2,971：32F 五个阶段取整后之和 1,201，任务书写 1,200；Goal 33 沿用这一栏）"
 lang_row = "中文一遍整次 {lang_wall} s（现用运行），`items` 一个文件里已有中、英两种语言的键名检查（`items-zh-keys`、`items-en-keys`），英文界面一遍（`screens`）没有实测，按中文 {scr_s} s 加一次启动估计，合计约 {total_s} s（{total_min} 分钟）"

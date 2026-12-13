@@ -1,10 +1,10 @@
 """A beacon over a steel block base lights up and opens its effect menu; over a non-base block (graphite) it does not.
 
 Expected (original 1.7.10 / NEO): BlockBeaconable marks the storage blocks the original lists as beacon bases (original ModBlocks.java:1341-1432,
-BlockBeaconable.java:15-17); NEO puts 54 of them in the beacon_base_blocks tag (Goal33DGameTests.beacon_base_blocks) and leaves graphite, scrap, foam
+BlockBeaconable.java:15-17); NEO puts 65 of them in the beacon_base_blocks tag (Goal33DGameTests.beacon_base_blocks) and leaves graphite, scrap, foam
 and the others out. Three one-layer pyramids (3 x 3 blocks, the beacon on top, nothing above it) stand in a flat world: steel (a base), iron (the vanilla
-control, a base) and graphite (not a base). A beacon's Levels is read on the server after its base check (the check runs every tick, a layer at a time):
-steel 1, iron 1, graphite 0. Right-clicking the steel beacon opens BeaconScreen, the choice of powers; the beam itself is for the eyes (a picture of it
+control, a base) and graphite (not a base). A beacon's Levels is read on the server after its base check (the 1.21.1 beacon scans its beam every tick
+and checks its base every 80 ticks, BeaconBlockEntity.tick), so the read waits 100 ticks: steel 1, iron 1, graphite 0. Right-clicking the steel beacon opens BeaconScreen, the choice of powers; the beam itself is for the eyes (a picture of it
 is taken from afar).
 """
 import sys

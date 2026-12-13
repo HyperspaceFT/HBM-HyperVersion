@@ -119,6 +119,13 @@ public class NtmSoundDefinitionsProvider extends SoundDefinitionsProvider {
         this.add(NtmSoundEvents.MISSILE_TAKEOFF, SoundDefinition.definition()
                 .with(sound("hbmsntm:weapon/missile_takeoff"))
         );
+        this.add(NtmSoundEvents.SPARK_SHOOT, SoundDefinition.definition()
+                .with(
+                        sound("hbmsntm:weapon/spark_shoot1"),
+                        sound("hbmsntm:weapon/spark_shoot2"),
+                        sound("hbmsntm:weapon/spark_shoot3")
+                )
+        );
         this.add(NtmSoundEvents.MUKE_EXPLOSION, SoundDefinition.definition()
                 .with(sound("hbmsntm:weapon/muke_explosion"))
         );

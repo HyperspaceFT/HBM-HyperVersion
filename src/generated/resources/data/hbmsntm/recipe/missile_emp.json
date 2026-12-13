@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbmsntm:missile_assembly"
+    },
+    {
+      "item": "hbmsntm:ducttape"
+    },
+    {
+      "item": "hbmsntm:emp_bomb"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "hbmsntm:missile_emp"
+  }
+}

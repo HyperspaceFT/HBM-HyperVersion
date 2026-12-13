@@ -1,6 +1,8 @@
 package com.hbm.world.feature;
 
 import com.hbm.blocks.NtmBlocks;
+import com.hbm.blocks.generic.DeadPlantBlock;
+import com.hbm.blocks.generic.DeadPlantBlock.DeadPlantType;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -198,8 +200,10 @@ public class SandOilBubbleFeature extends Feature<NoneFeatureConfiguration> {
             int absZ = originZ + rz;
             int distSq = offX * offX + offZ * offZ;
             boolean inner = distSq < (spotWidth / 2) * (spotWidth / 2);
-            // The original draws this only above grass or dirt (MapGenBubble.java:122); drawn for every spot in the chunk, as above
+            // The original draws this only above grass or dirt (MapGenBubble.java:122); drawn for every spot in the chunk, as above,
+            // and the subtype right after a hit (:123-125)
             boolean deadPlant = random.nextInt(20) == 0;
+            int deadType = deadPlant ? random.nextInt(DeadPlantType.values().length) : 0;
 
             // Ground level: the first full block from the top
             for(int y = level.getMaxBuildHeight() - 1; y >= level.getMinBuildHeight(); y--) {
@@ -212,12 +216,12 @@ public class SandOilBubbleFeature extends Feature<NoneFeatureConfiguration> {
 
                     if(state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT)) {
                         level.setBlock(target, inner ? NtmBlocks.DIRT_OILY.get().defaultBlockState() : NtmBlocks.DIRT_DEAD.get().defaultBlockState(), 2);
-                        // The original's dead plant (MapGenBubble.java:118-125); NEO's oil bubble uses the dead bush for it
+                        // The original's dead plant of a random subtype (MapGenBubble.java:118-125)
                         if(!inner && oy == 0 && deadPlant) {
                             BlockPos above = target.above();
                             BlockState aboveState = level.getBlockState(above);
                             if(aboveState.canBeReplaced() && !aboveState.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
-                                level.setBlock(above, Blocks.DEAD_BUSH.defaultBlockState(), 2);
+                                level.setBlock(above, DeadPlantBlock.stateOf(deadType), 2);
                             }
                         }
                         break;

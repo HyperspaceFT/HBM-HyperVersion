@@ -182,6 +182,71 @@ class MigrationTests(unittest.TestCase):
                 migration.compare(baseline, self.source, self.target, self.manifest)
         self.assertEqual(first_state, migration.checkout_state(self.source))
 
+    def test_fingerprint_hashes_once_when_normalizing_changes_nothing(self):
+        import hashlib
+        cases = {'a.png': b'\x89PNG\r\n\x00', 'b.json': b'{"a": 1}\n', 'c.json': b'{"a": 1}\r\n', 'd.json': b'\xef\xbb\xbf{}\n'}
+        for name, data in cases.items():
+            path = self.root / name
+            path.write_bytes(data)
+            canonical = data
+            if name.endswith('.json'):
+                canonical = data.decode('utf-8-sig').replace('\r\n', '\n').encode('utf-8')
+            self.assertEqual({'sha256': hashlib.sha256(canonical).hexdigest(), 'raw_sha256': hashlib.sha256(data).hexdigest(), 'size': len(data)},
+                             migration.fingerprint(path), name)
+
+    def test_stat_based_stability_check_gives_the_same_reports_as_a_second_full_scan(self):
+        (self.target / 'src/B.json').write_bytes(b'{}\r\n')
+        (self.target / 'src/C.bin').write_bytes(b'\x00\x01')
+        (self.source / 'src/A.java').write_bytes(b'class A { int dirty; }\n')
+        baseline = migration.snapshot(self.source, self.target, self.manifest, allow_dirty=True)
+        current = migration.compare(baseline, self.source, self.target, self.manifest)
+        full_scan = migration.ensure_stable
+
+        def without_stats(repo, before, files, *, target=False, stats=None):
+            return full_scan(repo, before, files, target=target)
+
+        with patch.object(migration, 'ensure_stable', side_effect=without_stats):
+            baseline_full = migration.snapshot(self.source, self.target, self.manifest, allow_dirty=True)
+            current_full = migration.compare(baseline_full, self.source, self.target, self.manifest)
+        baseline['created_utc'] = baseline_full['created_utc'] = 'x'
+        encode = lambda value: json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True).encode('utf-8')
+        self.assertEqual(encode(baseline_full), encode(baseline))
+        self.assertEqual(encode(current_full), encode(current))
+
+    def test_an_untracked_file_rewritten_with_the_same_size_and_time_is_still_caught(self):
+        import os
+        untracked = self.source / 'src/new.txt'
+        untracked.write_bytes(b'first')
+        baseline = migration.snapshot(self.source, self.target, self.manifest, allow_dirty=True)
+        original_inventory = migration.inventory
+
+        def rewrite_after_scan(repo, **kwargs):
+            result = original_inventory(repo, **kwargs)
+            if repo == self.source:
+                times = untracked.stat()
+                untracked.write_bytes(b'other')
+                os.utime(untracked, ns=(times.st_atime_ns, times.st_mtime_ns))
+            return result
+
+        with patch.object(migration, 'inventory', side_effect=rewrite_after_scan):
+            with self.assertRaisesRegex(migration.MigrationError, 'contents changed during scan'):
+                migration.compare(baseline, self.source, self.target, self.manifest)
+
+    def test_a_clean_file_touched_during_the_scan_is_caught_by_its_stat(self):
+        import os
+        baseline = migration.snapshot(self.source, self.target, self.manifest)
+        original_inventory = migration.inventory
+
+        def touch_after_scan(repo, **kwargs):
+            result = original_inventory(repo, **kwargs)
+            if repo == self.target:
+                os.utime(self.target / 'src/A.java', ns=(1, 1))
+            return result
+
+        with patch.object(migration, 'inventory', side_effect=touch_after_scan):
+            with self.assertRaisesRegex(migration.MigrationError, 'changed during scan'):
+                migration.compare(baseline, self.source, self.target, self.manifest)
+
     def test_feature_query_by_id_by_path_and_as_a_list(self):
         self.assertEqual([self.manifest['features'][0]], migration.feature_query(self.manifest, ['press'], None))
         self.assertEqual([{'id': 'press', 'status': 'partial-unverified', 'sides': ['source', 'target']}],

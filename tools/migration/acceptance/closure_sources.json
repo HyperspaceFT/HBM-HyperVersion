@@ -819,6 +819,24 @@
    "note": "pressure or heat over 100000"
   },
   {
+   "name": "a ZIRNOX meltdown turns sand and red sand within 35 blocks into trinitite ore (1 in 20)",
+   "products": [
+    "hbmsntm:waste_trinitite",
+    "hbmsntm:waste_trinitite_red",
+    "hbmsntm:trinitite"
+   ],
+   "inputs": [
+    [
+     "minecraft:sand",
+     "minecraft:red_sand"
+    ]
+   ],
+   "machine": "hbmsntm:machine_zirnox",
+   "neo": "src/main/java/com/hbm/blockentity/machine/ReactorZirnoxBlockEntity.java:415; src/main/java/com/hbm/explosion/ExplosionNukeGeneric.java:176-199,214,236-245; src/main/java/com/hbm/datagen/NtmBlockLootTableProvider.java:268-269",
+   "original": "TileEntityReactorZirnox.java:417; ExplosionNukeGeneric.java:216-235,238,254-262; BlockOre.java:63-64",
+   "note": "the jittered radius is about 25 blocks and the 12-strength blast clears nearby sand first, so the reactor stands within about 25 blocks of surface sand; mined, the ores drop trinitite (themselves with silk touch); a detonated nuclear or salted crashed bomb's fallout also makes them (FalloutConfigJSON.java:140-141, 0.05), not listed here"
+  },
+  {
    "name": "a ZIRNOX meltdown scorches ore_uranium within 35 blocks (1 in 250 becomes schrabidium ore)",
    "products": [
     "hbmsntm:ore_uranium_scorched",
@@ -831,7 +849,7 @@
     ]
    ],
    "machine": "hbmsntm:machine_zirnox",
-   "neo": "src/main/java/com/hbm/blockentity/machine/ReactorZirnoxBlockEntity.java:415; src/main/java/com/hbm/explosion/ExplosionNukeGeneric.java:114-158,151,248-254",
+   "neo": "src/main/java/com/hbm/blockentity/machine/ReactorZirnoxBlockEntity.java:415; src/main/java/com/hbm/explosion/ExplosionNukeGeneric.java:176-199,203,214,301-308",
    "original": "TileEntityReactorZirnox.java:417; ExplosionNukeGeneric.java:216-238,306-330; VersatileConfig.java:12-15 (1 in 250 without LBSM)",
    "note": "the scorched and schrabidium ore blocks drop themselves (loot tables); any nuclear explosion does the same"
   },
@@ -847,7 +865,7 @@
     ]
    ],
    "machine": "hbmsntm:machine_zirnox",
-   "neo": "src/main/java/com/hbm/blockentity/machine/ReactorZirnoxBlockEntity.java:415; src/main/java/com/hbm/explosion/ExplosionNukeGeneric.java:114-158,151,257-263",
+   "neo": "src/main/java/com/hbm/blockentity/machine/ReactorZirnoxBlockEntity.java:415; src/main/java/com/hbm/explosion/ExplosionNukeGeneric.java:176-199,203,214,310-317",
    "original": "TileEntityReactorZirnox.java:417; ExplosionNukeGeneric.java:216-238,306-330; VersatileConfig.java:12-15 (1 in 250 without LBSM)",
    "note": "the scorched and schrabidium ore blocks drop themselves (loot tables); any nuclear explosion does the same"
   },
@@ -863,7 +881,7 @@
     ]
    ],
    "machine": "hbmsntm:machine_zirnox",
-   "neo": "src/main/java/com/hbm/blockentity/machine/ReactorZirnoxBlockEntity.java:415; src/main/java/com/hbm/explosion/ExplosionNukeGeneric.java:114-158,151,266-272",
+   "neo": "src/main/java/com/hbm/blockentity/machine/ReactorZirnoxBlockEntity.java:415; src/main/java/com/hbm/explosion/ExplosionNukeGeneric.java:176-199,203,214,319-326",
    "original": "TileEntityReactorZirnox.java:417; ExplosionNukeGeneric.java:216-238,306-330; VersatileConfig.java:12-15 (1 in 250 without LBSM)",
    "note": "the scorched and schrabidium ore blocks drop themselves (loot tables); any nuclear explosion does the same"
   },
@@ -958,6 +976,35 @@
    "neo": "src/main/java/com/hbm/items/tools/ConveyorWandItem.java:82-84,188-202",
    "original": "ItemConveyorWand.java:59-67,106-126",
    "note": "only the regular wand (hasSnakesAndLadders)"
+  },
+  {
+   "name": "deuterium extractor and tower: WATER to HEAVYWATER",
+   "products": [
+    "fluid:HEAVYWATER"
+   ],
+   "inputs": [
+    [
+     "fluid:WATER"
+    ]
+   ],
+   "machine": [
+    "hbmsntm:machine_deuterium_extractor",
+    "hbmsntm:machine_deuterium_tower"
+   ],
+   "neo": "src/main/java/com/hbm/blockentity/machine/MachineDeuteriumExtractorBlockEntity.java:59-68",
+   "original": "TileEntityDeuteriumExtractor.java:42-50",
+   "note": "50 mB of water per mB of heavy water; no GUI, the machines take water and power through their ports"
+  },
+  {
+   "name": "wild hemp: the overworld hemp patch, broken by hand",
+   "products": [
+    "hbmsntm:plant_hemp"
+   ],
+   "inputs": [],
+   "machine": null,
+   "neo": "src/main/java/com/hbm/world/gen/NtmConfiguredFeatures.java:183-185 (random_patch of plant_hemp), NtmPlacedFeatures.java:139 (1 in 64 chunks), NtmBiomeModifiers.java:77 (#minecraft:is_overworld); the block drops itself (HempBlock, loot table blocks/plant_hemp)",
+   "original": "lib/HbmWorldGen.java:83-85 (1 in 64 chunks, DungeonToolbox.generateFlowers of plant_flower WEED), world/generator/DungeonToolbox.java:90-96",
+   "note": "no Tom impact gate and overworld only in NEO; closure.py also reads the generated worldgen JSON, this entry states the source for the hemp item itself"
   }
  ]
 }

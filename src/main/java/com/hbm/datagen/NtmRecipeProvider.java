@@ -17,6 +17,7 @@ import com.hbm.items.RawIngotItem;
 import com.hbm.items.WireDenseItem;
 import com.hbm.items.component.NtmDataComponents;
 import com.hbm.items.machine.BatteryPackItem;
+import com.hbm.items.machine.BatterySCItem;
 import com.hbm.items.machine.RTGPelletDepletedItem.DepletedRTGMaterial;
 import com.hbm.items.machine.ZirnoxRodItem.ZirnoxType;
 import com.hbm.items.weapon.sedna.factory.GunFactory;
@@ -468,6 +469,15 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('D', Items.GLASS_PANE)
                 .unlockedBy("has_crafting_table", has(Items.CRAFTING_TABLE))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "cell_empty"));
+        // Original CraftingManager.java:129 (:130 at a6d198175): the deuterium tank leaves its steel tank in the grid (IVY_MIKE_DEUT's crafting remainder).
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.CELL_DEUTERIUM.get(), 8)
+                .pattern("DDD")
+                .pattern("DTD")
+                .pattern("DDD")
+                .define('D', NtmItems.CELL_EMPTY.get())
+                .define('T', NtmItems.IVY_MIKE_DEUT.get())
+                .unlockedBy("has_ivy_mike_deut", has(NtmItems.IVY_MIKE_DEUT.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "cell_deuterium"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.MACHINE_WOOD_BURNER.get(), 1)
                 .pattern("AAA")
                 .pattern("BDB")
@@ -486,6 +496,14 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('C', Ingredient.of(NtmItems.INGOT_COPPER.get(), Items.COPPER_INGOT))
                 .unlockedBy("has_iron_plate", has(NtmItems.PLATE_IRON.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "gear_large"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.GEAR_LARGE.get(), 1, 1))
+                .pattern("III")
+                .pattern("ICI")
+                .pattern("III")
+                .define('I', NtmTags.Items.PLATES_STEEL)
+                .define('C', NtmItems.INGOT_TITANIUM.get())
+                .unlockedBy("has_steel_plate", has(NtmTags.Items.PLATES_STEEL))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "gear_large_steel"));
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, NtmBlocks.REINFORCED_STONE.get(), 4)
                 .pattern("FBF")
                 .pattern("BFB")
@@ -570,7 +588,8 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .requires(NtmItems.GEIGER_COUNTER.get())
                 .unlockedBy("has_geiger_counter", has(NtmItems.GEIGER_COUNTER.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "geiger"));
-        // Original ToolRecipes.java:116. PO210.billet() is NEO's billet_polonium; it has no survival source yet (GOAL26 decision 4).
+        // Original ToolRecipes.java:116. PO210.billet() is NEO's billet_polonium; its survival source is the cyclotron's polonium dust
+        // (CyclotronRecipes, original :69 and :84), smelted to an ingot and made into billets.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, NtmItems.DIGAMMA_DIAGNOSTIC.get(), 1)
                 .requires(NtmItems.GEIGER_COUNTER.get())
                 .requires(NtmItems.BILLET_POLONIUM.get())
@@ -756,6 +775,13 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('F', NtmItems.FLUORITE.get())
                 .unlockedBy("has_powder_poison", has(NtmItems.POWDER_POISON.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "plan_c"));
+        // Original CraftingManager.java:504 (a6d198175): REDSTONE.dust() is vanilla redstone and NETHERQUARTZ.gem() the quartz gem tag.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.POWDER_POISON.get(), 4)
+                .requires(Items.SPIDER_EYE)
+                .requires(Items.REDSTONE)
+                .requires(Tags.Items.GEMS_QUARTZ)
+                .unlockedBy("has_spider_eye", has(Items.SPIDER_EYE))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "powder_poison"));
         // CraftingManager.java:214,215,220: the RoR torches, 4 each from glowstone dust over a redstone torch over quartz, an iron ingot
         // or (EnumCircuitType.BASIC) the integrated circuit board
         this.radioTorch(recipeOutput, NtmBlocks.RADIO_TORCH_SENDER.get(), Ingredient.of(Tags.Items.GEMS_QUARTZ), "has_quartz", has(Tags.Items.GEMS_QUARTZ));
@@ -908,6 +934,25 @@ public class NtmRecipeProvider extends RecipeProvider {
                         NtmBlocks.GLASS_LEAD.get(), 0.25F, 200)
                 .unlockedBy("has_sand_lead", has(NtmBlocks.SAND_LEAD.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "glass_lead_from_smelting_sand_lead"));
+        // Original CraftingManager.java:678-679 (a6d198175; the sand meta 0 and 1 are Blocks.SAND and Blocks.RED_SAND) and SmeltingRecipes.java:129-130.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, NtmBlocks.WASTE_TRINITITE.get(), 1)
+                .requires(Blocks.SAND)
+                .requires(NtmItems.TRINITITE.get())
+                .unlockedBy("has_trinitite", has(NtmItems.TRINITITE.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "waste_trinitite"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, NtmBlocks.WASTE_TRINITITE_RED.get(), 1)
+                .requires(Blocks.RED_SAND)
+                .requires(NtmItems.TRINITITE.get())
+                .unlockedBy("has_trinitite", has(NtmItems.TRINITITE.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "waste_trinitite_red"));
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(NtmBlocks.WASTE_TRINITITE.get()), RecipeCategory.BUILDING_BLOCKS,
+                        NtmBlocks.GLASS_TRINITITE.get(), 0.25F, 200)
+                .unlockedBy("has_waste_trinitite", has(NtmBlocks.WASTE_TRINITITE.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "glass_trinitite_from_smelting_waste_trinitite"));
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(NtmBlocks.WASTE_TRINITITE_RED.get()), RecipeCategory.BUILDING_BLOCKS,
+                        NtmBlocks.GLASS_TRINITITE.get(), 0.25F, 200)
+                .unlockedBy("has_waste_trinitite_red", has(NtmBlocks.WASTE_TRINITITE_RED.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "glass_trinitite_from_smelting_waste_trinitite_red"));
 
         // RBMK: original CraftingManager.java:752-758 (lids and passive columns) and :788-791 (deco blocks). The two rbmk_lid_glass
         // rows (:753-754) and the rbmk_moderator row (:756) are registered since Goal 26A, now that NEO has the lead and boron glass
@@ -990,7 +1035,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "rbmk_blank_from_deco_rbmk_smooth"));
         // RBMK fuel channel (Goal24C): original CraftingManager.java:991 (the !enable528 branch); STEEL.shell() is NEO's shell_steel
         // item (no shell tag). rbmk_rod_mod (:992, GRAPHITE.block()) is registered since Goal 26A, now that NEO has the graphite block.
-        // Their two tier-4 anvil recycling rows (AnvilRecipes.java:929-939) are registered in NEO's AnvilRecipes since Goal 27B.
+        // Their two tier-4 anvil recycling rows (AnvilRecipes.java:940-950) are registered in NEO's AnvilRecipes since Goal 27B.
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.RBMK_ROD.get(), 1)
                 .pattern("C")
                 .pattern("R")
@@ -1012,7 +1057,7 @@ public class NtmRecipeProvider extends RecipeProvider {
         // RBMK control rods (Goal24D): original CraftingManager.java:760 and :762 (the !enable528 branch); the ADVANCED circuit is NEO's
         // circuit_military_grade_board. rbmk_control_mod (:761, GRAPHITE.block()) is registered since Goal 26A, now that NEO has the
         // graphite block. Not registered: the ReaSim rows (:764-765, Goal 26). The tier-4 anvil recycling rows
-        // (AnvilRecipes.java:884-901) are registered in NEO's AnvilRecipes since Goal 27B.
+        // (AnvilRecipes.java:895-912) are registered in NEO's AnvilRecipes since Goal 27B.
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.RBMK_CONTROL.get(), 1)
                 .pattern(" B ")
                 .pattern("GRG")
@@ -1045,7 +1090,7 @@ public class NtmRecipeProvider extends RecipeProvider {
         // branch) and :993-995 (the !enable528 branch). CU.ingot() is either copper ingot (as for gear_large), CU.pipe(), CU.shell()
         // and STEEL.shell() are NEO's pipe_copper, shell_copper and shell_steel items (no tags), ANY_PLASTIC.ingot() is the
         // ntm:ingots_plastic tag (as for screwdriver_desh). Not registered: the ReaSim steam inlet/outlet rows (Goal 26). The tier-4
-        // anvil recycling rows of the steam channel and cooler (AnvilRecipes.java:940-951) are registered in NEO's AnvilRecipes since
+        // anvil recycling rows of the steam channel and cooler (AnvilRecipes.java:951-962) are registered in NEO's AnvilRecipes since
         // Goal 27B; the original has none for the steam connector and the fluid heater.
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.RBMK_LOADER.get(), 1)
                 .pattern("SCS")
@@ -1085,7 +1130,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_rbmk_blank", has(NtmBlocks.RBMK_BLANK.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "rbmk_cooler"));
         // RBMK storage column (Goal25A): original CraftingManager.java:770 (outside the 528 branch). Its tier-4 anvil recycling row
-        // (AnvilRecipes.java:921-925) is registered in NEO's AnvilRecipes since Goal 27B.
+        // (AnvilRecipes.java:932-936) is registered in NEO's AnvilRecipes since Goal 27B.
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.RBMK_STORAGE.get(), 1)
                 .pattern("C")
                 .pattern("R")
@@ -1095,7 +1140,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_rbmk_blank", has(NtmBlocks.RBMK_BLANK.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "rbmk_storage"));
         // RBMK irradiation channel (Goal25B): original CraftingManager.java:769. Its tier-4 anvil recycling row
-        // (AnvilRecipes.java:914-920) is registered in NEO's AnvilRecipes since Goal 27B.
+        // (AnvilRecipes.java:925-931) is registered in NEO's AnvilRecipes since Goal 27B.
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.RBMK_OUTGASSER.get(), 1)
                 .pattern("GHG")
                 .pattern("GRG")
@@ -1182,12 +1227,12 @@ public class NtmRecipeProvider extends RecipeProvider {
         addRBMKRod(recipeOutput, NtmItems.BILLET_ZFB_BISMUTH.get(), NtmItems.RBMK_FUEL_ZFB_BISMUTH.get());
         addRBMKRod(recipeOutput, NtmItems.BILLET_ZFB_PU241.get(), NtmItems.RBMK_FUEL_ZFB_PU241.get());
         addRBMKRod(recipeOutput, NtmItems.BILLET_ZFB_AM_MIX.get(), NtmItems.RBMK_FUEL_ZFB_AM_MIX.get());
-        // Beryllium neutron source billets, original MineralRecipes.java:183-191: three Po-210/Pu-238/Ra-226 and three beryllium
+        // Beryllium neutron source billets, original MineralRecipes.java:182-190: three Po-210/Pu-238/Ra-226 and three beryllium
         // nuggets make one billet, one billet each make two, three each make six.
         addBerylliumSource(recipeOutput, "po210be", NtmItems.NUGGET_POLONIUM.get(), NtmItems.BILLET_POLONIUM.get(), NtmItems.BILLET_PO210BE.get());
         addBerylliumSource(recipeOutput, "pu238be", NtmItems.NUGGET_PU238.get(), NtmItems.BILLET_PU238.get(), NtmItems.BILLET_PU238BE.get());
         addBerylliumSource(recipeOutput, "ra226be", NtmItems.NUGGET_RA226.get(), NtmItems.BILLET_RA226.get(), NtmItems.BILLET_RA226BE.get());
-        // Zirconium fast breeder billets, original MineralRecipes.java:193-198: six nuggets make one billet, six billets make six.
+        // Zirconium fast breeder billets, original MineralRecipes.java:192-197: six nuggets make one billet, six billets make six.
         // The original's U.nugget()/U.billet() is natural uranium.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.BILLET_ZFB_BISMUTH.get(), 1)
                 .requires(NtmItems.NUGGET_ZIRCONIUM.get(), 3)
@@ -1313,7 +1358,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_rod_zirnox_empty", has(NtmItems.ROD_ZIRNOX_EMPTY.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "rod_zirnox_zfb_mox"));
         // Original RodRecipes.java:35 (addZIRNOXRod(billet_les, LES_FUEL)): an empty rod and two LES billets make the LES rod; no
-        // "life" data. The LES ingot comes from schrabidium, neptunium and beryllium nuggets (MineralRecipes.java:418).
+        // "life" data. The LES ingot comes from schrabidium, neptunium and beryllium nuggets (MineralRecipes.java:417).
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.ROD_ZIRNOX.get(), 1, ZirnoxType.LES_FUEL.ordinal()))
                 .requires(NtmItems.ROD_ZIRNOX_EMPTY.get())
                 .requires(NtmItems.BILLET_LES.get(), 2)
@@ -1821,6 +1866,48 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('P', NtmItems.PLATE_POLYMER.get())
                 .unlockedBy("has_insulator", has(NtmItems.PLATE_POLYMER.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "battery_pack_capacitor_copper"));
+        // Original CraftingManager.java:264-271 (a6d198175): the empty superconducting battery (ANY_PLASTIC.ingot() is the ntm:ingots_plastic tag, GOLD.wireFine()
+        // the gold wire, PB.plate() plate_lead) and the filled variants, an empty one plus two billets each. The META 0 of the empty one is the item's
+        // default component, so the partial component ingredient also matches empty ones that carry none explicitly.
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BATTERY_SC.get(), 1, BatterySCItem.BatterySCType.EMPTY.ordinal()))
+                .pattern("PGP")
+                .pattern("L L")
+                .pattern("PGP")
+                .define('P', ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "ingots_plastic")))
+                .define('G', NtmItems.WIRE_GOLD.get())
+                .define('L', NtmItems.PLATE_LEAD.get())
+                .unlockedBy("has_plate_lead", has(NtmItems.PLATE_LEAD.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "battery_sc_empty"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BATTERY_SC.get(), 1, BatterySCItem.BatterySCType.WASTE.ordinal()))
+                .requires(DataComponentIngredient.of(false, NtmDataComponents.META, BatterySCItem.BatterySCType.EMPTY.ordinal(), NtmItems.BATTERY_SC.get()))
+                .requires(NtmItems.BILLET_NUCLEAR_WASTE.get(), 2)
+                .unlockedBy("has_billet_nuclear_waste", has(NtmItems.BILLET_NUCLEAR_WASTE.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "battery_sc_waste"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BATTERY_SC.get(), 1, BatterySCItem.BatterySCType.RA226.ordinal()))
+                .requires(DataComponentIngredient.of(false, NtmDataComponents.META, BatterySCItem.BatterySCType.EMPTY.ordinal(), NtmItems.BATTERY_SC.get()))
+                .requires(NtmItems.BILLET_RA226.get(), 2)
+                .unlockedBy("has_billet_ra226", has(NtmItems.BILLET_RA226.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "battery_sc_ra226"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BATTERY_SC.get(), 1, BatterySCItem.BatterySCType.TC99.ordinal()))
+                .requires(DataComponentIngredient.of(false, NtmDataComponents.META, BatterySCItem.BatterySCType.EMPTY.ordinal(), NtmItems.BATTERY_SC.get()))
+                .requires(NtmItems.BILLET_TECHNETIUM.get(), 2)
+                .unlockedBy("has_billet_technetium", has(NtmItems.BILLET_TECHNETIUM.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "battery_sc_tc99"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BATTERY_SC.get(), 1, BatterySCItem.BatterySCType.PU238.ordinal()))
+                .requires(DataComponentIngredient.of(false, NtmDataComponents.META, BatterySCItem.BatterySCType.EMPTY.ordinal(), NtmItems.BATTERY_SC.get()))
+                .requires(NtmItems.BILLET_PU238.get(), 2)
+                .unlockedBy("has_billet_pu238", has(NtmItems.BILLET_PU238.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "battery_sc_pu238"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BATTERY_SC.get(), 1, BatterySCItem.BatterySCType.PO210.ordinal()))
+                .requires(DataComponentIngredient.of(false, NtmDataComponents.META, BatterySCItem.BatterySCType.EMPTY.ordinal(), NtmItems.BATTERY_SC.get()))
+                .requires(NtmItems.BILLET_POLONIUM.get(), 2)
+                .unlockedBy("has_billet_polonium", has(NtmItems.BILLET_POLONIUM.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "battery_sc_po210"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, MetaHelper.newStack(NtmItems.BATTERY_SC.get(), 1, BatterySCItem.BatterySCType.AU198.ordinal()))
+                .requires(DataComponentIngredient.of(false, NtmDataComponents.META, BatterySCItem.BatterySCType.EMPTY.ordinal(), NtmItems.BATTERY_SC.get()))
+                .requires(NtmItems.BILLET_AU198.get(), 2)
+                .unlockedBy("has_billet_au198", has(NtmItems.BILLET_AU198.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "battery_sc_au198"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.RING_STARMETAL.get(), 1)
                 .pattern(" A ")
                 .pattern("A A")
@@ -2631,6 +2718,40 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('B', Items.CLAY_BALL)
                 .unlockedBy("has_concrete", has(NtmBlocks.CONCRETE))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "brick_concrete_from_concrete"));
+        // Original CraftingManager.java:367-370 (a6d198175): the ducrete chain, with the plain plate_lead and plate_steel items as in the original and U238.billet() as billet_u238.
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, NtmBlocks.DUCRETE.get(), 4)
+                .pattern("DD")
+                .pattern("DD")
+                .define('D', NtmBlocks.DUCRETE_SMOOTH.get())
+                .unlockedBy("has_ducrete_smooth", has(NtmBlocks.DUCRETE_SMOOTH.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "ducrete"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, NtmBlocks.BRICK_DUCRETE.get(), 4)
+                .pattern("CDC")
+                .pattern("DLD")
+                .pattern("CDC")
+                .define('D', NtmBlocks.DUCRETE_SMOOTH.get())
+                .define('C', Items.CLAY_BALL)
+                .define('L', NtmItems.PLATE_LEAD.get())
+                .unlockedBy("has_ducrete_smooth", has(NtmBlocks.DUCRETE_SMOOTH.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "brick_ducrete_from_ducrete_smooth"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, NtmBlocks.BRICK_DUCRETE.get(), 4)
+                .pattern("CDC")
+                .pattern("DLD")
+                .pattern("CDC")
+                .define('D', NtmBlocks.DUCRETE.get())
+                .define('C', Items.CLAY_BALL)
+                .define('L', NtmItems.PLATE_LEAD.get())
+                .unlockedBy("has_ducrete", has(NtmBlocks.DUCRETE.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "brick_ducrete_from_ducrete"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, NtmBlocks.REINFORCED_DUCRETE.get(), 4)
+                .pattern("DSD")
+                .pattern("SUS")
+                .pattern("DSD")
+                .define('D', NtmBlocks.BRICK_DUCRETE.get())
+                .define('S', NtmItems.PLATE_STEEL.get())
+                .define('U', NtmItems.BILLET_U238.get())
+                .unlockedBy("has_brick_ducrete", has(NtmBlocks.BRICK_DUCRETE.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "reinforced_ducrete"));
 
         //
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, NtmBlocks.BRICK_CONCRETE_MOSSY.get(), 8)
@@ -2931,7 +3052,44 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('T', ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "ingots_plastic_explosive")))
                 .unlockedBy("has_det_cord", has(NtmBlocks.DET_CORD.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "det_charge"));
-        // det_nuke (CraftingManager.java:522) is not registered: deferred with the nuclear bombs (GOAL28 decision 5).
+        // Original CraftingManager.java:523: PB.plate() is c:plates/lead, the circuit is EnumCircuitType.ADVANCED.
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.EMP_BOMB.get(), 1)
+                .pattern("LML")
+                .pattern("LCL")
+                .pattern("LML")
+                .define('L', ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "plates/lead")))
+                .define('M', NtmItems.MAGNETRON.get())
+                .define('C', NtmItems.CIRCUIT_MILITARY_GRADE_BOARD.get())
+                .unlockedBy("has_magnetron", has(NtmItems.MAGNETRON.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "emp_bomb"));
+        // Original WeaponRecipes.java:177.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, NtmItems.MISSILE_EMP.get(), 1)
+                .requires(NtmItems.MISSILE_ASSEMBLY.get())
+                .requires(NtmItems.DUCTTAPE.get())
+                .requires(NtmBlocks.EMP_BOMB.get())
+                .unlockedBy("has_emp_bomb", has(NtmBlocks.EMP_BOMB.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "missile_emp"));
+        // Original CraftingManager.java:520 (a6d198175): CONTROLLER is the control unit.
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.DET_NUKE.get(), 1)
+                .pattern("PFP")
+                .pattern("DCD")
+                .pattern("PFP")
+                .define('P', NtmItems.NEUTRON_REFLECTOR.get())
+                .define('D', NtmBlocks.DET_CHARGE.get())
+                .define('C', NtmItems.FAT_MAN_CORE.get())
+                .define('F', NtmItems.CIRCUIT_CONTROL_UNIT.get())
+                .unlockedBy("has_fat_man_core", has(NtmItems.FAT_MAN_CORE.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "det_nuke"));
+        // Original WeaponRecipes.java:304 (a6d198175): REDSTONE.block() is the redstone storage block tag.
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmItems.N2_CHARGE.get(), 1)
+                .pattern(" D ")
+                .pattern("ERE")
+                .pattern(" D ")
+                .define('D', NtmItems.DUCTTAPE.get())
+                .define('E', NtmBlocks.DET_CHARGE.get())
+                .define('R', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+                .unlockedBy("has_det_charge", has(NtmBlocks.DET_CHARGE.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "n2_charge"));
         // Original CraftingManager.java:523: NEO has no iron plate tag, so the plain plate_iron stands in for IRON.plate().
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.DET_MINER.get(), 4)
                 .pattern("FFF")
@@ -2962,7 +3120,14 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('S', NtmItems.INGOT_STEEL.get())
                 .unlockedBy("has_cordite", has(NtmItems.CORDITE.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "mine_ap"));
-        // mine_shrap (WeaponRecipes.java:298) is not registered: it needs pellet_buckshot, which NEO does not have.
+        // Original WeaponRecipes.java:299 (a6d198175).
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, NtmBlocks.MINE_SHRAP.get(), 1)
+                .pattern("L")
+                .pattern("M")
+                .define('L', NtmItems.PELLET_BUCKSHOT.get())
+                .define('M', NtmBlocks.MINE_AP.get())
+                .unlockedBy("has_pellet_buckshot", has(NtmItems.PELLET_BUCKSHOT.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "mine_shrap"));
         // Original WeaponRecipes.java:299: ANY_HIGHEXPLOSIVE.ingot() is the ntm:balls_he tag (TNT ball, TATB ball).
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, NtmBlocks.MINE_HE.get(), 1)
                 .pattern(" C ")
@@ -2972,7 +3137,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('T', ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "balls_he")))
                 .unlockedBy("has_integrated_board", has(NtmItems.CIRCUIT_INTEGRATED_BOARD.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "mine_he"));
-        // mine_fat (WeaponRecipes.java:300) is not registered: deferred with the nuclear bombs (GOAL28 decision 5).
+        // mine_fat (WeaponRecipes.java:300) is not registered: nothing in NEO makes the mini nuke it needs (ammo_standard NUKE_DEMO).
         // Original ToolRecipes.java:104: KEY_ANYPANE is the glass pane tag.
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, NtmItems.RANGEFINDER.get(), 1)
                 .pattern("GRC")
@@ -2983,6 +3148,22 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('S', NtmTags.Items.PLATES_STEEL)
                 .unlockedBy("has_integrated_board", has(NtmItems.CIRCUIT_INTEGRATED_BOARD.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "rangefinder"));
+        // Original ToolRecipes.java:105-106 (a6d198175): ANY_PLASTIC.ingot() is the ntm:ingots_plastic tag and BASIC the integrated circuit board.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, NtmItems.DESIGNATOR.get(), 1)
+                .pattern("  A")
+                .pattern("#B#")
+                .pattern("#B#")
+                .define('#', ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "ingots_plastic")))
+                .define('A', NtmTags.Items.PLATES_STEEL)
+                .define('B', NtmItems.CIRCUIT_INTEGRATED_BOARD.get())
+                .unlockedBy("has_integrated_board", has(NtmItems.CIRCUIT_INTEGRATED_BOARD.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "designator"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, NtmItems.DESIGNATOR_RANGE.get(), 1)
+                .requires(NtmItems.RANGEFINDER.get())
+                .requires(NtmItems.DESIGNATOR.get())
+                .requires(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "ingots_plastic")))
+                .unlockedBy("has_designator", has(NtmItems.DESIGNATOR.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "designator_range"));
         // Original ConsumableRecipes.java:33-36. Meta 4 is the atomic bomb (BombCallerItem, Bomber.statFacABomb);
         // the napalm (grenade_filling INC) and poison gas (pellet_gas) rows are not registered: neither input exists in NEO.
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, MetaHelper.newStack(NtmItems.BOMB_CALLER.get(), 1, 0))
@@ -3001,7 +3182,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .define('C', NtmItems.CIRCUIT_CONTROL_UNIT.get())
                 .unlockedBy("has_rangefinder", has(NtmItems.RANGEFINDER.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", "bomb_caller_atomic"));
-        // Original MineralRecipes.java:58 (add1To9Pair): the slag block and nine slag raw ingots.
+        // Original MineralRecipes.java:57 (add1To9Pair): the slag block and nine slag raw ingots.
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, NtmBlocks.BLOCK_SLAG.get(), 1)
                 .pattern("###")
                 .pattern("###")
@@ -3039,7 +3220,7 @@ public class NtmRecipeProvider extends RecipeProvider {
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("hbmsntm", BuiltInRegistries.ITEM.getKey(rod).getPath()));
     }
 
-    /** Original MineralRecipes.java:183-191, the three rows of one beryllium neutron source billet. */
+    /** Original MineralRecipes.java:182-190, the three rows of one beryllium neutron source billet. */
     private void addBerylliumSource(RecipeOutput recipeOutput, String name, Item nugget, Item billet, Item result) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result, 1)
                 .requires(nugget, 3)
@@ -3201,11 +3382,14 @@ public class NtmRecipeProvider extends RecipeProvider {
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_ALUMINIUM.get(), NtmItems.INGOT_ALUMINIUM.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_ASBESTOS.get(), NtmItems.INGOT_ASBESTOS.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_AUSTRALIUM.get(), NtmItems.INGOT_AUSTRALIUM.get());
+        addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_BAKELITE.get(), NtmItems.INGOT_BAKELITE.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_BERYLLIUM.get(), NtmItems.INGOT_BERYLLIUM.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_BISMUTH.get(), NtmItems.INGOT_BISMUTH.get());
+        addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_BORON.get(), NtmItems.INGOT_BORON.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_CADMIUM.get(), NtmItems.INGOT_CADMIUM.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_CDALLOY.get(), NtmItems.INGOT_CDALLOY.get());
-        // Original MineralRecipes.java:47: the coltan block pairs with the ore fragment, not purified tantalite
+        addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_COBALT.get(), NtmItems.INGOT_COBALT.get());
+        // Original MineralRecipes.java:46: the coltan block pairs with the ore fragment, not purified tantalite
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_COLTAN.get(), NtmItems.FRAGMENT_COLTAN.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_COMBINE_STEEL.get(), NtmItems.INGOT_COMBINE_STEEL.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_COPPER.get(), NtmItems.INGOT_COPPER.get());
@@ -3214,7 +3398,8 @@ public class NtmRecipeProvider extends RecipeProvider {
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_DURA_STEEL.get(), NtmItems.INGOT_DURA_STEEL.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_EUPHEMIUM.get(), NtmItems.INGOT_EUPHEMIUM.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_FIBERGLASS.get(), NtmItems.INGOT_FIBERGLASS.get());
-        // Original MineralRecipes.java:40 (add1To9Pair)
+        addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_FLUORITE.get(), NtmItems.FLUORITE.get());
+        // Original MineralRecipes.java:39 (add1To9Pair)
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_GRAPHITE.get(), NtmItems.INGOT_GRAPHITE.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_INSULATOR.get(), NtmItems.PLATE_POLYMER.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_LANTHANIUM.get(), NtmItems.INGOT_LANTHANIUM.get());
@@ -3228,12 +3413,15 @@ public class NtmRecipeProvider extends RecipeProvider {
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_PLUTONIUM.get(), NtmItems.INGOT_PLUTONIUM.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_PLUTONIUM_FUEL.get(), NtmItems.INGOT_PLUTONIUM_FUEL.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_POLONIUM.get(), NtmItems.INGOT_POLONIUM.get());
+        addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_POLYMER.get(), NtmItems.INGOT_POLYMER.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_PU238.get(), NtmItems.INGOT_PU238.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_PU239.get(), NtmItems.INGOT_PU239.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_PU240.get(), NtmItems.INGOT_PU240.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_PU_MIX.get(), NtmItems.INGOT_PU_MIX.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_RA226.get(), NtmItems.INGOT_RA226.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_RED_COPPER.get(), NtmItems.INGOT_RED_COPPER.get());
+        addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_RED_PHOSPHORUS.get(), NtmItems.POWDER_FIRE.get());
+        addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_RUBBER.get(), NtmItems.INGOT_RUBBER.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_SATURNITE.get(), NtmItems.INGOT_SATURNITE.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_SCHRABIDATE.get(), NtmItems.INGOT_SCHRABIDATE.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_SCHRABIDIUM.get(), NtmItems.INGOT_SCHRABIDIUM.get());
@@ -3241,12 +3429,14 @@ public class NtmRecipeProvider extends RecipeProvider {
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_SCHRARANIUM.get(), NtmItems.INGOT_SCHRARANIUM.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_SMORE.get(), NtmItems.INGOT_SMORE.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_SOLINIUM.get(), NtmItems.INGOT_SOLINIUM.get());
+        addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_STARMETAL.get(), NtmItems.INGOT_STARMETAL.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_SULFUR.get(), NtmItems.SULFUR.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_TANTALIUM.get(), NtmItems.INGOT_TANTALIUM.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_TCALLOY.get(), NtmItems.INGOT_TCALLOY.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_THORIUM.get(), NtmItems.INGOT_TH232.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_THORIUM_FUEL.get(), NtmItems.INGOT_THORIUM_FUEL.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_TITANIUM.get(), NtmItems.INGOT_TITANIUM.get());
+        addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_TRINITITE.get(), NtmItems.TRINITITE.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_TUNGSTEN.get(), NtmItems.INGOT_TUNGSTEN.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_U233.get(), NtmItems.INGOT_U233.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_U235.get(), NtmItems.INGOT_U235.get());
@@ -3255,7 +3445,9 @@ public class NtmRecipeProvider extends RecipeProvider {
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_URANIUM_FUEL.get(), NtmItems.INGOT_URANIUM_FUEL.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_WASTE.get(), NtmItems.NUCLEAR_WASTE.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_WASTE_VITRIFIED.get(), NtmItems.NUCLEAR_WASTE_VITRIFIED.get());
+        addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_WHITE_PHOSPHORUS.get(), NtmItems.INGOT_PHOSPHORUS.get());
         addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_YELLOWCAKE.get(), NtmItems.POWDER_YELLOWCAKE.get());
+        addMaterialBlockRecipe(recipeOutput, NtmBlocks.BLOCK_ZIRCONIUM.get(), NtmItems.INGOT_ZIRCONIUM.get());
     }
 
     private void registerBilletRecipes(RecipeOutput recipeOutput) {
@@ -3303,30 +3495,30 @@ public class NtmRecipeProvider extends RecipeProvider {
         addBilletRecipe(recipeOutput, NtmItems.BILLET_SILICON.get(), NtmItems.NUGGET_SILICON.get(), NtmItems.INGOT_SILICON.get());
     }
 
-    // RTG pellets (original MineralRecipes.java:205-226; Goal 23B), all shapeless. Each pellet is three billets and an iron plate
+    // RTG pellets (original MineralRecipes.java:204-225; Goal 23B), all shapeless. Each pellet is three billets and an iron plate
     // (the original's IRON.plate() ore name, NEO's plate_iron); the recipe id is the pellet's id.
     private void registerRTGPelletRecipes(RecipeOutput recipeOutput) {
-        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG.get(), NtmItems.BILLET_PU238.get(), NtmItems.BILLET_PU238.get(), NtmItems.BILLET_PU238.get()); // :205
-        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_RADIUM.get(), NtmItems.BILLET_RA226.get(), NtmItems.BILLET_RA226.get(), NtmItems.BILLET_RA226.get()); // :206
-        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_WEAK.get(), NtmItems.BILLET_U238.get(), NtmItems.BILLET_U238.get(), NtmItems.BILLET_PU238.get()); // :207
-        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_STRONTIUM.get(), NtmItems.BILLET_SR90.get(), NtmItems.BILLET_SR90.get(), NtmItems.BILLET_SR90.get()); // :208
-        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_COBALT.get(), NtmItems.BILLET_CO60.get(), NtmItems.BILLET_CO60.get(), NtmItems.BILLET_CO60.get()); // :209
-        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_ACTINIUM.get(), NtmItems.BILLET_ACTINIUM.get(), NtmItems.BILLET_ACTINIUM.get(), NtmItems.BILLET_ACTINIUM.get()); // :210
-        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_POLONIUM.get(), NtmItems.BILLET_POLONIUM.get(), NtmItems.BILLET_POLONIUM.get(), NtmItems.BILLET_POLONIUM.get()); // :211
-        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_LEAD.get(), NtmItems.BILLET_PB209.get(), NtmItems.BILLET_PB209.get(), NtmItems.BILLET_PB209.get()); // :212
-        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_GOLD.get(), NtmItems.BILLET_AU198.get(), NtmItems.BILLET_AU198.get(), NtmItems.BILLET_AU198.get()); // :213
-        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_AMERICIUM.get(), NtmItems.BILLET_AM241.get(), NtmItems.BILLET_AM241.get(), NtmItems.BILLET_AM241.get()); // :214
+        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG.get(), NtmItems.BILLET_PU238.get(), NtmItems.BILLET_PU238.get(), NtmItems.BILLET_PU238.get()); // :204
+        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_RADIUM.get(), NtmItems.BILLET_RA226.get(), NtmItems.BILLET_RA226.get(), NtmItems.BILLET_RA226.get()); // :205
+        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_WEAK.get(), NtmItems.BILLET_U238.get(), NtmItems.BILLET_U238.get(), NtmItems.BILLET_PU238.get()); // :206
+        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_STRONTIUM.get(), NtmItems.BILLET_SR90.get(), NtmItems.BILLET_SR90.get(), NtmItems.BILLET_SR90.get()); // :207
+        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_COBALT.get(), NtmItems.BILLET_CO60.get(), NtmItems.BILLET_CO60.get(), NtmItems.BILLET_CO60.get()); // :208
+        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_ACTINIUM.get(), NtmItems.BILLET_ACTINIUM.get(), NtmItems.BILLET_ACTINIUM.get(), NtmItems.BILLET_ACTINIUM.get()); // :209
+        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_POLONIUM.get(), NtmItems.BILLET_POLONIUM.get(), NtmItems.BILLET_POLONIUM.get(), NtmItems.BILLET_POLONIUM.get()); // :210
+        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_LEAD.get(), NtmItems.BILLET_PB209.get(), NtmItems.BILLET_PB209.get(), NtmItems.BILLET_PB209.get()); // :211
+        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_GOLD.get(), NtmItems.BILLET_AU198.get(), NtmItems.BILLET_AU198.get(), NtmItems.BILLET_AU198.get()); // :212
+        addRTGPelletRecipe(recipeOutput, NtmItems.PELLET_RTG_AMERICIUM.get(), NtmItems.BILLET_AM241.get(), NtmItems.BILLET_AM241.get(), NtmItems.BILLET_AM241.get()); // :213
 
-        // :216-226, recycling a decayed pellet. The input matches pellet_rtg_depleted by its hbmsntm:meta only (not strict, like the
+        // :216-225, recycling a decayed pellet. The input matches pellet_rtg_depleted by its hbmsntm:meta only (not strict, like the
         // original's meta stack); the depleted pellet's craftRemainder (ModItems.java:2645) returns the iron plate.
-        addRTGRecyclingRecipe(recipeOutput, DepletedRTGMaterial.BISMUTH, NtmItems.BILLET_BISMUTH.get(), 3); // :217
-        addRTGRecyclingRecipe(recipeOutput, DepletedRTGMaterial.LEAD, NtmItems.INGOT_LEAD.get(), 2); // :218
-        // :219; the original's ingot_mercury is registered as nugget_mercury ("Drop of Mercury", ModItems.java:2281-2282), NEO's
+        addRTGRecyclingRecipe(recipeOutput, DepletedRTGMaterial.BISMUTH, NtmItems.BILLET_BISMUTH.get(), 3); // :216
+        addRTGRecyclingRecipe(recipeOutput, DepletedRTGMaterial.LEAD, NtmItems.INGOT_LEAD.get(), 2); // :217
+        // :218; the original's ingot_mercury is registered as nugget_mercury ("Drop of Mercury", ModItems.java:2281-2282), NEO's
         // NUGGET_MERCURY (Goal 23 decision 9 revision, ported in 23C)
         addRTGRecyclingRecipe(recipeOutput, DepletedRTGMaterial.MERCURY, NtmItems.NUGGET_MERCURY.get(), 2);
-        addRTGRecyclingRecipe(recipeOutput, DepletedRTGMaterial.NEPTUNIUM, NtmItems.BILLET_NEPTUNIUM.get(), 3); // :220
-        addRTGRecyclingRecipe(recipeOutput, DepletedRTGMaterial.ZIRCONIUM, NtmItems.BILLET_ZIRCONIUM.get(), 3); // :221
-        // :222-226, nickel -> 2 of the first "ingotNickel" ore, only if another mod adds one: NEO has no nickel (Goal 23 decision 9).
+        addRTGRecyclingRecipe(recipeOutput, DepletedRTGMaterial.NEPTUNIUM, NtmItems.BILLET_NEPTUNIUM.get(), 3); // :219
+        addRTGRecyclingRecipe(recipeOutput, DepletedRTGMaterial.ZIRCONIUM, NtmItems.BILLET_ZIRCONIUM.get(), 3); // :220
+        // :221-225, nickel -> 2 of the first "ingotNickel" ore, only if another mod adds one: NEO has no nickel (Goal 23 decision 9).
     }
 
     private void addRTGPelletRecipe(RecipeOutput recipeOutput, Item pellet, Item first, Item second, Item third) {

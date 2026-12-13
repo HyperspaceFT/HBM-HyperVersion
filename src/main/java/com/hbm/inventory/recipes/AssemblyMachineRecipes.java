@@ -39,7 +39,7 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
     @Override
     public void registerDefaults() {
         this.register(new GenericRecipe("ass.boytarget").setup(200, 100).outputItems(new ItemStack(NtmItems.LITTLE_BOY_TARGET.get(), 1))
-                        .inputItems(new ComparableStack(NtmItems.INGOT_URANIUM.get(), 18)));
+                        .inputItems(new ComparableStack(NtmItems.NUGGET_U235.get(), 18)));
 
         this.register(new GenericRecipe("ass.machine_refinery").setup(200, 100).outputItems(new ItemStack(NtmBlocks.MACHINE_REFINERY, 1))
                 .inputItems(
@@ -388,7 +388,7 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
         // any plastic ingot is ntm:ingots_plastic.
         if(!NtmConfig.enable528()) {
             // Original ass.chip (AssemblyMachineRecipes.java:127-128); circuit SILICON is the printed silicon wafer.
-            // ass.chipQuantum and ass.atomicClock (:131-134) are deferred with their inputs (GOAL13B B4).
+            // ass.chipQuantum (:131-132) is deferred with its inputs (GOAL13B B4).
             this.register(new GenericRecipe("ass.chip").setup(50, 250).outputItems(new ItemStack(NtmItems.CIRCUIT_MICROCHIP.get(), 1))
                     .inputItems(new ComparableStack(NtmItems.PLATE_POLYMER.get(), 1),
                             new ComparableStack(NtmItems.CIRCUIT_PRINTED_SILICON_WAFER.get(), 1),
@@ -509,7 +509,7 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
                 .inputItems(new ComparableStack(NtmItems.INGOT_COMBINE_STEEL.get(), 1)).setPools(GenericRecipes.POOL_PREFIX_ALT + "plates").setGroup(autoPlate, this));
         this.register(new GenericRecipe("ass.plategunmetal").setup(60, 100).outputItems(new ItemStack(NtmItems.PLATE_GUNMETAL.get(), 1))
                 .inputItems(new ComparableStack(NtmItems.INGOT_GUNMETAL.get(), 1)).setPools(GenericRecipes.POOL_PREFIX_ALT + "plates").setGroup(autoPlate, this));
-        // ass.plateweaponsteel (:77) is not registered: NEO has no plate_weaponsteel.
+        // ass.plateweaponsteel (:77) is registered after the older rows, at the end of registerDefaults(), to keep their order.
         this.register(new GenericRecipe("ass.platesaturnite").setup(60, 100).outputItems(new ItemStack(NtmItems.PLATE_SATURNITE.get(), 1))
                 .inputItems(new ComparableStack(NtmItems.INGOT_SATURNITE.get(), 1)).setPools(GenericRecipes.POOL_PREFIX_ALT + "plates").setGroup(autoPlate, this));
         this.register(new GenericRecipe("ass.platedura").setup(60, 100).outputItems(new ItemStack(NtmItems.PLATE_DURA_STEEL.get(), 1))
@@ -647,5 +647,217 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
                             new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "nuggets_bismoid")), 1),
                             new ComparableStack(NtmItems.WIRE_GOLD.get(), 2)));
         }
+
+        // Original bomb parts (AssemblyMachineRecipes.java:695-729), registered in every mode like the original. GOLD, MINGRADE and
+        // SA326 wireFine() are the plain gold, red copper and schrabidium wires, the nuggets and plates are the plain items,
+        // BIGMT.plate() is the saturnite plate, ANY_HIGHEXPLOSIVE.ingot() is ntm:balls_he, ANY_PLASTIC.ingot() is ntm:ingots_plastic,
+        // ANY_PLASTICEXPLOSIVE.ingot() is ntm:ingots_plastic_explosive, RUBBER.ingot() is the plain rubber ingot as in ass.iturbine,
+        // ADVANCED is the military grade circuit board and DURA.plateCast() the cast dura steel plate.
+        this.register(new GenericRecipe("ass.explosivelenses1").setup(400, 100).outputItems(new ItemStack(NtmItems.EARLY_EXPLOSIVE_LENSES.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.PLATE_ALUMINIUM.get(), 8),
+                        new ComparableStack(NtmBlocks.DET_CORD.get(), 8),
+                        new ComparableStack(NtmItems.PLATE_SATURNITE.get(), 2),
+                        new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "balls_he")), 20),
+                        new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "ingots_plastic")), 4)));
+        this.register(new GenericRecipe("ass.explosivelenses2").setup(400, 100).outputItems(new ItemStack(NtmItems.EXPLOSIVE_LENSES.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.PLATE_ALUMINIUM.get(), 8),
+                        new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "ingots_plastic_explosive")), 4),
+                        new ComparableStack(NtmItems.NEUTRON_REFLECTOR.get(), 2),
+                        new ComparableStack(NtmItems.BALL_TATB.get(), 16),
+                        new ComparableStack(NtmItems.INGOT_RUBBER.get(), 2)));
+        this.register(new GenericRecipe("ass.wiring").setup(200, 100).outputItems(new ItemStack(NtmItems.GADGET_WIREING.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.WIRE_GOLD.get(), 24)));
+        this.register(new GenericRecipe("ass.core1").setup(1_200, 100).outputItems(new ItemStack(NtmItems.GADGET_CORE.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.NUGGET_PU239.get(), 7),
+                        new ComparableStack(NtmItems.NUGGET_U238.get(), 3)));
+        this.register(new GenericRecipe("ass.boyshield").setup(200, 100).outputItems(new ItemStack(NtmItems.LITTLE_BOY_SHIELDING.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.NEUTRON_REFLECTOR.get(), 12),
+                        new ComparableStack(NtmItems.PLATE_STEEL.get(), 4)));
+        this.register(new GenericRecipe("ass.boybullet").setup(200, 100).outputItems(new ItemStack(NtmItems.LITTLE_BOY_BULLET.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.NUGGET_U235.get(), 9)));
+        this.register(new GenericRecipe("ass.boypropellant").setup(200, 100).outputItems(new ItemStack(NtmItems.LITTLE_BOY_PROPELLANT.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.CORDITE.get(), 8),
+                        new ComparableStack(NtmItems.PLATE_IRON.get(), 8),
+                        new ComparableStack(NtmItems.PLATE_ALUMINIUM.get(), 4),
+                        new ComparableStack(NtmItems.WIRE_RED_COPPER.get(), 4)));
+        this.register(new GenericRecipe("ass.boyigniter").setup(200, 100).outputItems(new ItemStack(NtmItems.LITTLE_BOY_IGNITER.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.SHELL_ALUMINIUM.get(), 3),
+                        NtmItems.castPlateIngredient(CastPlateItem.Type.DURA_STEEL, 1),
+                        new ComparableStack(NtmItems.CIRCUIT_MILITARY_GRADE_BOARD.get(), 1),
+                        new ComparableStack(NtmItems.WIRE_RED_COPPER.get(), 16)));
+        this.register(new GenericRecipe("ass.manigniter").setup(200, 100).outputItems(new ItemStack(NtmItems.FAT_MAN_IGNITER.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.CIRCUIT_MILITARY_GRADE_BOARD.get(), 3),
+                        new ComparableStack(NtmItems.WIRE_GOLD.get(), 24)));
+        this.register(new GenericRecipe("ass.mancore").setup(1_200, 100).outputItems(new ItemStack(NtmItems.FAT_MAN_CORE.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.NUGGET_PU239.get(), 8),
+                        new ComparableStack(NtmItems.NUGGET_BERYLLIUM.get(), 2)));
+        this.register(new GenericRecipe("ass.mikecore").setup(1_200, 100).outputItems(new ItemStack(NtmItems.IVY_MIKE_CORE.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.NUGGET_U238.get(), 24),
+                        new ComparableStack(NtmItems.PLATE_LEAD.get(), 6)));
+        this.register(new GenericRecipe("ass.mikecooler").setup(300, 100).outputItems(new ItemStack(NtmItems.IVY_MIKE_COOLING_UNIT.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.PLATE_DURA_STEEL.get(), 8),
+                        new ComparableStack(NtmItems.COIL_COPPER.get(), 5),
+                        new ComparableStack(NtmItems.COIL_TUNGSTEN.get(), 5),
+                        new ComparableStack(NtmItems.MOTOR.get(), 2)));
+        this.register(new GenericRecipe("ass.fleijaigniter").setup(200, 100).outputItems(new ItemStack(NtmItems.FLEIJA_IGNITER.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.PLATE_TITANIUM.get(), 6),
+                        new ComparableStack(NtmItems.WIRE_SCHRABIDIUM.get(), 2),
+                        new ComparableStack(NtmItems.CIRCUIT_MILITARY_GRADE_BOARD.get(), 1)));
+        this.register(new GenericRecipe("ass.fleijacore").setup(600, 100).outputItems(new ItemStack(NtmItems.FLEIJA_CORE.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.NUGGET_U235.get(), 8),
+                        new ComparableStack(NtmItems.NUGGET_NEPTUNIUM.get(), 2),
+                        new ComparableStack(NtmItems.NUGGET_BERYLLIUM.get(), 4),
+                        new ComparableStack(NtmItems.COIL_COPPER.get(), 2)));
+        this.register(new GenericRecipe("ass.fleijacharge").setup(300, 100).outputItems(new ItemStack(NtmItems.FLEIJA_PROPELLANT.get(), 1))
+                .inputItems(new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "balls_he")), 3),
+                        new ComparableStack(NtmItems.PLATE_SCHRABIDIUM.get(), 8)));
+
+        // Original ass.stealthmissile, ass.launchpad and ass.launchpadsilo (AssemblyMachineRecipes.java:823-830); KEY_BLACK is
+        // c:dyes/black (any mod's dye counts; NEO adds none of the original's own dye dictionary members, OreDictManager.java:605-632,
+        // such as coal powder or soot), ANY_HARDPLASTIC.ingot() is ntm:bars_hard_plastic, ANY_CONCRETE.any() is ntm:any_concrete,
+        // STEEL.bolt() is the steel bolt, STEEL.plateCast() and plateWelded() are the cast and welded steel plates, ADVANCED is the
+        // military grade circuit board.
+        this.register(new GenericRecipe("ass.stealthmissile").setup(1_200, 100).outputItems(new ItemStack(NtmItems.MISSILE_STEALTH.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.PLATE_TITANIUM.get(), 20),
+                        new ComparableStack(NtmItems.PLATE_ALUMINIUM.get(), 20),
+                        new RecipesCommon.TagStack(Tags.Items.DYES_BLACK, 16),
+                        new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "bars_hard_plastic")), 16),
+                        new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "balls_he")), 4),
+                        new ComparableStack(NtmItems.CIRCUIT_MILITARY_GRADE_BOARD.get(), 4),
+                        new ComparableStack(MetaHelper.newStack(NtmItems.BOLT.get(), 32, BoltItem.Type.STEEL.meta))));
+        this.register(new GenericRecipe("ass.launchpad").setup(200, 100).outputItems(new ItemStack(NtmBlocks.LAUNCH_PAD_LARGE.get(), 1))
+                .inputItems(NtmItems.castPlateIngredient(CastPlateItem.Type.STEEL, 6),
+                        new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "any_concrete")), 64),
+                        new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "ingots_plastic")), 16),
+                        new ComparableStack(NtmBlocks.STEEL_SCAFFOLD.get(), 24),
+                        new ComparableStack(NtmItems.CIRCUIT_MILITARY_GRADE_BOARD.get(), 2)));
+        this.register(new GenericRecipe("ass.launchpadsilo").setup(200, 100).outputItems(new ItemStack(NtmBlocks.LAUNCH_PAD.get(), 1))
+                .inputItems(NtmItems.castPlateWeldedIngredient(CastPlateItem.Type.STEEL, 8),
+                        new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "any_concrete")), 8),
+                        new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "bars_hard_plastic")), 16),
+                        new ComparableStack(NtmItems.CIRCUIT_MILITARY_GRADE_BOARD.get(), 4)));
+
+        // Original capacitor rows (AssemblyMachineRecipes.java:450-455): GOLD.wireDense() and NB.wireDense() are the dense wire items,
+        // ANY_PLASTIC.ingot() is ntm:ingots_plastic.
+        this.register(new GenericRecipe("ass.capacitorgold").setup(100, 100).outputItems(MetaHelper.newStack(NtmItems.BATTERY_PACK.get(), 1, BatteryPackType.CAPACITOR_GOLD.ordinal()))
+                .inputItems(new ComparableStack(NtmItems.PLATE_STEEL.get(), 8),
+                        new ComparableStack(MetaHelper.newStack(NtmItems.WIRE_DENSE.get(), 16, WireDenseItem.Type.GOLD.meta))));
+        this.register(new GenericRecipe("ass.capacitorniobium").setup(100, 1_000).outputItems(MetaHelper.newStack(NtmItems.BATTERY_PACK.get(), 1, BatteryPackType.CAPACITOR_NIOBIUM.ordinal()))
+                .inputItems(new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "ingots_plastic")), 12),
+                        new ComparableStack(MetaHelper.newStack(NtmItems.WIRE_DENSE.get(), 24, WireDenseItem.Type.NIOBIUM.meta))));
+
+        // Original ass.plateweaponsteel (AssemblyMachineRecipes.java:77), in the alt.plates pool and the autoswitch.plates group; WEAPONSTEEL.ingot()
+        // is the plain weapon steel ingot. Registered here, after the older rows, so that the other plate rows keep their order.
+        this.register(new GenericRecipe("ass.plateweaponsteel").setup(60, 100).outputItems(new ItemStack(NtmItems.PLATE_WEAPON_STEEL.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.INGOT_WEAPON_STEEL.get(), 1)).setPools(GenericRecipes.POOL_PREFIX_ALT + "plates").setGroup(autoPlate, this));
+
+        // Original ass.buckshot (AssemblyMachineRecipes.java:648-649); PB.nugget() is the plain lead nugget.
+        this.register(new GenericRecipe("ass.buckshot").setup(50, 100).outputItems(new ItemStack(NtmItems.PELLET_BUCKSHOT.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.NUGGET_LEAD.get(), 6)));
+
+        // Original normal ass.electrolyzer (AssemblyMachineRecipes.java:292-294); the expensive branch is not migrated (NEO has no
+        // item_expensive). The steel cast plate stands in for STEEL.plateCast(); ntm:any_rubbers also holds bio rubber, which
+        // RUBBER.ingot() does not, so the plain rubber ingot stands in; the original's arc_electrode without metadata is the graphite
+        // electrode; BASIC is the integrated circuit board.
+        this.register(new GenericRecipe("ass.electrolyzer").setup(200, 100).outputItems(new ItemStack(NtmBlocks.MACHINE_ELECTROLYSER.get(), 1))
+                .inputItems(NtmItems.castPlateIngredient(CastPlateItem.Type.STEEL, 8),
+                        new ComparableStack(NtmItems.PLATE_COPPER.get(), 16),
+                        new ComparableStack(NtmItems.INGOT_RUBBER.get(), 8),
+                        new ComparableStack(NtmItems.INGOT_FIREBRICK.get(), 16),
+                        new ComparableStack(NtmItems.ARC_ELECTRODE_GRAPHITE.get(), 1),
+                        new ComparableStack(NtmItems.CIRCUIT_INTEGRATED_BOARD.get(), 4)));
+
+        // Original ass.atomicClock (AssemblyMachineRecipes.java:133-134), registered only outside 528 mode like the original. ANY_PLASTIC.ingot()
+        // is ntm:ingots_plastic, CHIP the microchip; SR.dust() is the plain strontium powder, since c:dusts/strontium90 holds strontium-90.
+        if(!NtmConfig.enable528()) {
+            this.register(new GenericRecipe("ass.atomicClock").setup(300, 1_000).outputItems(new ItemStack(NtmItems.CIRCUIT_ATOMIC_CLOCK.get(), 1))
+                    .inputItems(new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "ingots_plastic")), 2),
+                            new ComparableStack(NtmItems.CIRCUIT_MICROCHIP.get(), 3),
+                            new ComparableStack(NtmItems.POWDER_STRONTIUM.get(), 1)));
+        }
+
+        // Original particle box rows (AssemblyMachineRecipes.java:184-195) in the autoswitch.cyclotron group; LI, BE, COAL, CU and PU.dust()
+        // are the c:dusts tags.
+        String autoCyclotron = "autoswitch.cyclotron";
+        this.register(new GenericRecipe("ass.partlith").setup(40, 100).outputItems(new ItemStack(NtmItems.PART_LITHIUM.get(), 8))
+                .inputItems(new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "dusts/lithium")), 1)).setGroup(autoCyclotron, this));
+        this.register(new GenericRecipe("ass.partberyl").setup(40, 100).outputItems(new ItemStack(NtmItems.PART_BERYLLIUM.get(), 8))
+                .inputItems(new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "dusts/beryllium")), 1)).setGroup(autoCyclotron, this));
+        this.register(new GenericRecipe("ass.partcoal").setup(40, 100).outputItems(new ItemStack(NtmItems.PART_CARBON.get(), 8))
+                .inputItems(new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "dusts/coal")), 1)).setGroup(autoCyclotron, this));
+        this.register(new GenericRecipe("ass.partcop").setup(40, 100).outputItems(new ItemStack(NtmItems.PART_COPPER.get(), 8))
+                .inputItems(new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "dusts/copper")), 1)).setGroup(autoCyclotron, this));
+        this.register(new GenericRecipe("ass.partplut").setup(40, 100).outputItems(new ItemStack(NtmItems.PART_PLUTONIUM.get(), 8))
+                .inputItems(new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "dusts/plutonium")), 1)).setGroup(autoCyclotron, this));
+
+        // Original ass.capacitortantalum (AssemblyMachineRecipes.java:456-458): ANY_HARDPLASTIC.ingot() is ntm:bars_hard_plastic, TA.ingot()
+        // the plain tantalium ingot.
+        this.register(new GenericRecipe("ass.capacitortantalum").setup(100, 10_000).outputItems(MetaHelper.newStack(NtmItems.BATTERY_PACK.get(), 1, BatteryPackType.CAPACITOR_TANTALUM.ordinal()))
+                .inputItems(new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "bars_hard_plastic")), 16),
+                        new ComparableStack(NtmItems.INGOT_TANTALIUM.get(), 24)));
+
+        // Original normal ass.cyclotron (AssemblyMachineRecipes.java:483-485); the expensive branch is not migrated (NEO has no
+        // item_expensive). ND.wireDense() is the neodymium dense wire, STEEL.plateCast() the cast steel plate, ANY_PLASTIC.ingot()
+        // ntm:ingots_plastic; ntm:any_rubbers also holds bio rubber, which RUBBER.ingot() does not, so the plain rubber ingot stands in;
+        // BASIC is the integrated circuit board.
+        this.register(new GenericRecipe("ass.cyclotron").setup(600, 100).outputItems(new ItemStack(NtmBlocks.MACHINE_CYCLOTRON.get(), 1))
+                .inputItems(new ComparableStack(MetaHelper.newStack(NtmItems.BATTERY_PACK.get(), 1, BatteryPackType.BATTERY_LITHIUM.ordinal())),
+                        new ComparableStack(MetaHelper.newStack(NtmItems.WIRE_DENSE.get(), 32, WireDenseItem.Type.NEODYMIUM.meta)),
+                        NtmItems.castPlateIngredient(CastPlateItem.Type.STEEL, 16),
+                        new RecipesCommon.TagStack(ItemTags.create(ResourceLocation.fromNamespaceAndPath("ntm", "ingots_plastic")), 24),
+                        new ComparableStack(NtmItems.INGOT_RUBBER.get(), 24),
+                        new ComparableStack(NtmItems.CIRCUIT_INTEGRATED_BOARD.get(), 16)));
+
+        // Original bomb rows ass.gadget, ass.littleboy, ass.fatman, ass.tsarbomba, ass.fleija and ass.n2mine (AssemblyMachineRecipes.java:654-662,
+        // 666-668, 672-674, 678-680) without their 528 pools. CONTROLLER is the control unit, CONTROLLER_ADVANCED the advanced control unit,
+        // STEEL, TI and AL.shell() the plain shells, MAGTUNG.wireFine() the magnetized tungsten wire and KEY_<colour> c:dyes/<colour>.
+        this.register(new GenericRecipe("ass.gadget").setup(300, 100).outputItems(new ItemStack(NtmBlocks.NUKE_GADGET.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.SPHERE_STEEL.get(), 1),
+                        new ComparableStack(NtmItems.FINS_FLAT.get(), 2),
+                        new ComparableStack(NtmItems.PEDESTAL_STEEL.get(), 1),
+                        new ComparableStack(NtmItems.CIRCUIT_CONTROL_UNIT.get(), 3),
+                        new RecipesCommon.TagStack(Tags.Items.DYES_GRAY, 8)));
+        this.register(new GenericRecipe("ass.littleboy").setup(300, 100).outputItems(new ItemStack(NtmBlocks.NUKE_LITTLE_BOY.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.SHELL_STEEL.get(), 2),
+                        new ComparableStack(NtmItems.FINS_SMALL_STEEL.get(), 1),
+                        new ComparableStack(NtmItems.CIRCUIT_CONTROL_UNIT.get(), 2),
+                        new RecipesCommon.TagStack(Tags.Items.DYES_BLUE, 4)));
+        this.register(new GenericRecipe("ass.fatman").setup(300, 100).outputItems(new ItemStack(NtmBlocks.NUKE_FAT_MAN.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.SPHERE_STEEL.get(), 1),
+                        new ComparableStack(NtmItems.SHELL_STEEL.get(), 2),
+                        new ComparableStack(NtmItems.FINS_BIG_STEEL.get(), 1),
+                        new ComparableStack(NtmItems.CIRCUIT_CONTROL_UNIT.get(), 3),
+                        new RecipesCommon.TagStack(Tags.Items.DYES_YELLOW, 6)));
+        this.register(new GenericRecipe("ass.tsarbomba").setup(1_200, 100).outputItems(new ItemStack(NtmBlocks.NUKE_TSAR_BOMBA.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.SPHERE_STEEL.get(), 1),
+                        new ComparableStack(NtmItems.SHELL_TITANIUM.get(), 6),
+                        new ComparableStack(NtmItems.SHELL_STEEL.get(), 2),
+                        new ComparableStack(NtmItems.FINS_TRI_STEEL.get(), 1),
+                        new ComparableStack(NtmItems.CIRCUIT_ADVANCED_CONTROL_UNIT.get(), 16),
+                        new RecipesCommon.TagStack(Tags.Items.DYES_BLACK, 8)));
+        this.register(new GenericRecipe("ass.fleija").setup(300, 100).outputItems(new ItemStack(NtmBlocks.NUKE_FLEIJA.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.SHELL_ALUMINIUM.get(), 1),
+                        new ComparableStack(NtmItems.FINS_QUAD_TITANIUM.get(), 1),
+                        new ComparableStack(NtmItems.CIRCUIT_CONTROL_UNIT.get(), 1),
+                        new RecipesCommon.TagStack(Tags.Items.DYES_WHITE, 4)));
+        this.register(new GenericRecipe("ass.n2mine").setup(200, 100).outputItems(new ItemStack(NtmBlocks.NUKE_N2.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.SHELL_STEEL.get(), 6),
+                        new ComparableStack(NtmItems.WIRE_MAGNETIZED_TUNGSTEN.get(), 12),
+                        new ComparableStack(NtmItems.CIRCUIT_CONTROL_UNIT.get(), 2),
+                        new RecipesCommon.TagStack(Tags.Items.DYES_GREEN, 8)));
+
+        // Original ass.ivymike and ass.mikedeut (AssemblyMachineRecipes.java:663-665, 719-721) without the 528 pool of ass.ivymike; the
+        // original's nuke_mike and mike_deut are NEO's nuke_ivy_mike and ivy_mike_deut. AL.shell() is the aluminium shell, CONTROLLER_ADVANCED
+        // the advanced control unit, KEY_LIGHTGRAY c:dyes/light_gray (the original dictionary also takes titanium dust and wood ash; NEO's tag
+        // holds the dyes only), WEAPONSTEEL.plate() and TI.plate() the weapon steel and titanium plates.
+        this.register(new GenericRecipe("ass.ivymike").setup(600, 100).outputItems(new ItemStack(NtmBlocks.NUKE_IVY_MIKE.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.SPHERE_STEEL.get(), 1),
+                        new ComparableStack(NtmItems.SHELL_ALUMINIUM.get(), 4),
+                        new ComparableStack(NtmItems.CIRCUIT_ADVANCED_CONTROL_UNIT.get(), 8),
+                        new RecipesCommon.TagStack(Tags.Items.DYES_LIGHT_GRAY, 16)));
+        this.register(new GenericRecipe("ass.mikedeut").setup(600, 100).outputItems(new ItemStack(NtmItems.IVY_MIKE_DEUT.get(), 1))
+                .inputItems(new ComparableStack(NtmItems.PLATE_WEAPON_STEEL.get(), 16),
+                        new ComparableStack(NtmItems.PLATE_TITANIUM.get(), 16))
+                .inputFluids(new FluidStack(Fluids.DEUTERIUM, 10_000)));
     }
 }

@@ -23,11 +23,12 @@ public class GasAsbestosBlock extends GasBaseBlock {
         super(properties, 0.6F, 0.6F, 0.5F);
     }
 
+    // Original BlockGasAsbestos.java:28: townaura, which NEO draws as MYCELIUM (HazardBlock.java:73-75).
     @Override
     @OnlyIn(Dist.CLIENT)
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (level.random.nextInt(5) == 0) {
-            level.addParticle(ParticleTypes.ASH, pos.getX() + random.nextFloat(), pos.getY() + random.nextFloat(), pos.getZ() + random.nextFloat(), 0.0, 0.0, 0.0);
+            level.addParticle(ParticleTypes.MYCELIUM, pos.getX() + random.nextFloat(), pos.getY() + random.nextFloat(), pos.getZ() + random.nextFloat(), 0.0, 0.0, 0.0);
         }
 
         super.animateTick(state, level, pos, random);

@@ -399,18 +399,18 @@ public class Goal33CGameTests {
     // ---------------------------------------------------------------- 5. block state ranges
 
     /**
-     * BlockBobble.java:126 takes the item damage modulo BobbleType.values().length and the original's BobbleType has 25 constants with NONE first;
-     * NEO's has none (its 24 are the original's 1 to 24, BobbleBlock.java:39 and :111), so the META runs 0 to 23. The placement direction is the
-     * original's 16 rotations (BlockBobble.java and BlockPlushie.java:84 {@code ... & 15}), 0 to 15.
+     * BlockBobble.java:126 takes the item damage modulo BobbleType.values().length and the original's BobbleType has 26 constants with NONE first;
+     * NEO's has none (its 25 are the original's 1 to 25, BobbleBlock.java:39 and :111; WOLF, BlockBobble.java:218 at a6d198175, appended last),
+     * so the META runs 0 to 24. The placement direction is the original's 16 rotations (BlockBobble.java and BlockPlushie.java:84 {@code ... & 15}), 0 to 15.
      */
     @GameTest(template = TEMPLATE, batch = "hbm33c_block_state_ranges", timeoutTicks = 100)
     public static void bobble_plushie_state_ranges(GameTestHelper helper) {
         guard(() -> {
-            check(BobbleBlock.BobbleType.values().length == 24, "BobbleType has " + BobbleBlock.BobbleType.values().length + " constants, expected 24");
+            check(BobbleBlock.BobbleType.values().length == 25, "BobbleType has " + BobbleBlock.BobbleType.values().length + " constants, expected 25");
             Block bobble = NtmBlocks.BOBBLEHEAD.get();
             Property<?> meta = bobble.getStateDefinition().getProperty("meta");
             check(meta instanceof IntegerProperty, "the bobblehead has no integer property meta: " + meta);
-            check(range(meta).equals(range(0, 23)), "the bobblehead meta takes " + range(meta) + ", expected 0 to 23");
+            check(range(meta).equals(range(0, 24)), "the bobblehead meta takes " + range(meta) + ", expected 0 to 24");
             Property<?> direction = bobble.getStateDefinition().getProperty("direction");
             check(direction instanceof IntegerProperty, "the bobblehead has no integer property direction: " + direction);
             check(range(direction).equals(range(0, 15)), "the bobblehead direction takes " + range(direction) + ", expected 0 to 15");
@@ -442,21 +442,21 @@ public class Goal33CGameTests {
     // ---------------------------------------------------------------- 6. version and login message
 
     /**
-     * The mod version is 1.0.0 (gradle.properties mod_version, read at runtime from the mod container) and the login message names the NEO edition
+     * The mod version is 1.1.0 (gradle.properties mod_version, read at runtime from the mod container) and the login message names the NEO edition
      * and the version with two arguments in both languages: message.hbmsntm.loaded is NEO's own, with %1$s the edition and %2$s the version.
-     * The version is a signed 1.0.0 decision (migration/GOAL33C.md), not original behavior.
+     * The version is the release under development (migration/README.md, 版本与工作单元的命名; 1.1.0 in migration/1.1/A.md), not original behavior.
      */
     @GameTest(template = TEMPLATE, batch = "hbm33c_version_message", timeoutTicks = 100)
     public static void version_and_login_message(GameTestHelper helper) {
         guard(() -> {
-            check("1.0.0".equals(NuclearTechMod.version()), "NuclearTechMod.version() is " + NuclearTechMod.version() + ", expected 1.0.0");
+            check("1.1.0".equals(NuclearTechMod.version()), "NuclearTechMod.version() is " + NuclearTechMod.version() + ", expected 1.1.0");
             JsonObject en = lang("en_us.json");
             JsonObject zh = lang("zh_cn.json");
             check(en.has("message.hbmsntm.loaded") && en.has("message.hbmsntm.neo"), "en_us.json lacks message.hbmsntm.loaded or message.hbmsntm.neo");
             String edition = en.get("message.hbmsntm.neo").getAsString();
             String text = String.format(Locale.ROOT, en.get("message.hbmsntm.loaded").getAsString(), edition, NuclearTechMod.version());
             check(edition.equals("Neo Edition"), "the English edition text is " + edition + ", expected Neo Edition");
-            check(text.contains("Neo Edition 1.0.0"), "the English login message is \"" + text + "\", expected it to contain Neo Edition 1.0.0");
+            check(text.contains("Neo Edition 1.1.0"), "the English login message is \"" + text + "\", expected it to contain Neo Edition 1.1.0");
             check(zh.has("message.hbmsntm.loaded"), "zh_cn.json lacks message.hbmsntm.loaded");
             String zhText = zh.get("message.hbmsntm.loaded").getAsString();
             check(zhText.contains("%1$s") && zhText.contains("%2$s"), "the Chinese login message \"" + zhText + "\" lacks %1$s or %2$s");

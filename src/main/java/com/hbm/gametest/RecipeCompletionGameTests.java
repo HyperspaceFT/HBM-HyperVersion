@@ -15,6 +15,7 @@ import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipes.ChanceOutput;
 import com.hbm.inventory.recipes.loader.GenericRecipes.IOutput;
+import com.hbm.items.BoltItem;
 import com.hbm.items.CastPlateItem;
 import com.hbm.items.NtmItems;
 import com.hbm.items.RawIngotItem;
@@ -106,6 +107,8 @@ public class RecipeCompletionGameTests {
 
     /** Original Mats.java:76 MAT_GOLD id 7900 (GOLD.wireDense() meta) and Mats.java:60,169 MAT_SLAG id _AS + 11 = 41. */
     private static final int GOLD_META = 7900;
+    /** Original Mats.java:127 MAT_NIOBIUM id 4100 (NB.wireDense() meta). */
+    private static final int NIOBIUM_META = 4100;
     private static final int SLAG_META = 41;
 
     // ---------------------------------------------------------------- expected stacks and rows
@@ -122,7 +125,7 @@ public class RecipeCompletionGameTests {
     private static Stack mt(String id, int meta, int count) { return new Stack("item", id, meta, count); }
     private static Stack tg(String id, int count) { return new Stack("tag", id, 0, count); }
 
-    /** One expected assembly row: duration, power, the single output (meta 0), the inputs in order, the blueprint pool and the auto switch group. */
+    /** One expected assembly row: duration, power, the single output (id, or id@meta for a META output; meta 0 otherwise), the inputs in order, the blueprint pool and the auto switch group. */
     private record Row(String name, int duration, long power, String output, int outputCount, String pool, String group, List<Stack> inputs) { }
 
     private static Row row(String name, int duration, long power, String output, int outputCount, String pool, String group, Stack... inputs) {
@@ -135,7 +138,7 @@ public class RecipeCompletionGameTests {
     private static List<Row> newRows() {
         return List.of(
                 // AssemblyMachineRecipes.java:67-79: setup(60, 100), one plate from one ingot, pool alt.plates, group autoswitch.plates;
-                // :77 ass.plateweaponsteel is not registered (NEO has no plate_weaponsteel)
+                // :77 ass.plateweaponsteel is one of the 1.1C rows (v11cRows), after these twelve in the pool and the group
                 row("ass.plateiron", 60, 100, "hbmsntm:plate_iron", 1, PLATE_POOL, PLATE_GROUP, tg("c:ingots/iron", 1)),
                 row("ass.plategold", 60, 100, "hbmsntm:plate_gold", 1, PLATE_POOL, PLATE_GROUP, tg("c:ingots/gold", 1)),
                 row("ass.platetitanium", 60, 100, "hbmsntm:plate_titanium", 1, PLATE_POOL, PLATE_GROUP, it("hbmsntm:ingot_titanium", 1)),
@@ -192,6 +195,169 @@ public class RecipeCompletionGameTests {
                         it("hbmsntm:plate_titanium", 4), tg("ntm:ingots_plastic", 2)));
     }
 
+    /**
+     * The 22 rows of batch 1.1C in the order the batch appends them after ass.chipBismoid (migration/1.1/C.md section 1). Original
+     * AssemblyMachineRecipes.java at a6d198175; KEY_<colour> is the tag c:dyes/<colour>, ANY_PLASTIC.ingot() ntm:ingots_plastic, ANY_HARDPLASTIC.ingot()
+     * ntm:bars_hard_plastic, ANY_HIGHEXPLOSIVE.ingot() ntm:balls_he, ANY_PLASTICEXPLOSIVE.ingot() ntm:ingots_plastic_explosive, ANY_CONCRETE.any()
+     * ntm:any_concrete, ADVANCED circuit_military_grade_board, GOLD / MINGRADE / SA326 / MAGTUNG wireFine() the plain
+     * wires, wireDense() the wire_dense meta of the material (Mats.java:76 gold 7900, :127 niobium 4100), plateCast() / plateWelded() the plate_cast /
+     * plate_welded of the NEO cast plate type, STEEL.bolt() the steel bolt, the other single-material plates, nuggets and ingots the plain items.
+     * The original's setPools528 is not carried (NEO decision, as ass.warheadnuke). EnumBatteryPack.CAPACITOR_GOLD / NIOBIUM are the
+     * ordinals 7 / 8 (ItemBatteryPack.java:33-45).
+     */
+    private static List<Row> v11cRows() {
+        return List.of(
+                // :695-696
+                row("ass.explosivelenses1", 400, 100, "hbmsntm:early_explosive_lenses", 1, null, null,
+                        it("hbmsntm:plate_aluminium", 8), it("hbmsntm:det_cord", 8), it("hbmsntm:plate_saturnite", 2), tg("ntm:balls_he", 20), tg("ntm:ingots_plastic", 4)),
+                // :697-698
+                row("ass.explosivelenses2", 400, 100, "hbmsntm:explosive_lenses", 1, null, null,
+                        it("hbmsntm:plate_aluminium", 8), tg("ntm:ingots_plastic_explosive", 4), it("hbmsntm:neutron_reflector", 2), it("hbmsntm:ball_tatb", 16), it("hbmsntm:ingot_rubber", 2)),
+                // :699-700
+                row("ass.wiring", 200, 100, "hbmsntm:gadget_wireing", 1, null, null, it("hbmsntm:wire_gold", 24)),
+                // :701-702
+                row("ass.core1", 1_200, 100, "hbmsntm:gadget_core", 1, null, null, it("hbmsntm:nugget_pu239", 7), it("hbmsntm:nugget_u238", 3)),
+                // :703-704
+                row("ass.boyshield", 200, 100, "hbmsntm:little_boy_shielding", 1, null, null, it("hbmsntm:neutron_reflector", 12), it("hbmsntm:plate_steel", 4)),
+                // :707-708 (ass.boytarget :705-706 is a start row: startSample)
+                row("ass.boybullet", 200, 100, "hbmsntm:little_boy_bullet", 1, null, null, it("hbmsntm:nugget_u235", 9)),
+                // :709-710
+                row("ass.boypropellant", 200, 100, "hbmsntm:little_boy_propellant", 1, null, null,
+                        it("hbmsntm:cordite", 8), it("hbmsntm:plate_iron", 8), it("hbmsntm:plate_aluminium", 4), it("hbmsntm:wire_red_copper", 4)),
+                // :711-712
+                row("ass.boyigniter", 200, 100, "hbmsntm:little_boy_igniter", 1, null, null,
+                        it("hbmsntm:shell_aluminium", 3), mt("hbmsntm:plate_cast", CastPlateItem.Type.DURA_STEEL.ordinal(), 1), it("hbmsntm:circuit_military_grade_board", 1),
+                        it("hbmsntm:wire_red_copper", 16)),
+                // :713-714
+                row("ass.manigniter", 200, 100, "hbmsntm:fat_man_igniter", 1, null, null, it("hbmsntm:circuit_military_grade_board", 3), it("hbmsntm:wire_gold", 24)),
+                // :715-716
+                row("ass.mancore", 1_200, 100, "hbmsntm:fat_man_core", 1, null, null, it("hbmsntm:nugget_pu239", 8), it("hbmsntm:nugget_beryllium", 2)),
+                // :717-718
+                row("ass.mikecore", 1_200, 100, "hbmsntm:ivy_mike_core", 1, null, null, it("hbmsntm:nugget_u238", 24), it("hbmsntm:plate_lead", 6)),
+                // :722-723
+                row("ass.mikecooler", 300, 100, "hbmsntm:ivy_mike_cooling_unit", 1, null, null,
+                        it("hbmsntm:plate_dura_steel", 8), it("hbmsntm:coil_copper", 5), it("hbmsntm:coil_tungsten", 5), it("hbmsntm:motor", 2)),
+                // :724-725
+                row("ass.fleijaigniter", 200, 100, "hbmsntm:fleija_igniter", 1, null, null,
+                        it("hbmsntm:plate_titanium", 6), it("hbmsntm:wire_schrabidium", 2), it("hbmsntm:circuit_military_grade_board", 1)),
+                // :726-727
+                row("ass.fleijacore", 600, 100, "hbmsntm:fleija_core", 1, null, null,
+                        it("hbmsntm:nugget_u235", 8), it("hbmsntm:nugget_neptunium", 2), it("hbmsntm:nugget_beryllium", 4), it("hbmsntm:coil_copper", 2)),
+                // :728-729
+                row("ass.fleijacharge", 300, 100, "hbmsntm:fleija_propellant", 1, null, null, tg("ntm:balls_he", 3), it("hbmsntm:plate_schrabidium", 8)),
+                // :823-824
+                row("ass.stealthmissile", 1_200, 100, "hbmsntm:missile_stealth", 1, null, null,
+                        it("hbmsntm:plate_titanium", 20), it("hbmsntm:plate_aluminium", 20), tg("c:dyes/black", 16), tg("ntm:bars_hard_plastic", 16), tg("ntm:balls_he", 4),
+                        it("hbmsntm:circuit_military_grade_board", 4), mt("hbmsntm:bolt", BoltItem.Type.STEEL.meta, 32)),
+                // :827-828
+                row("ass.launchpad", 200, 100, "hbmsntm:launch_pad_large", 1, null, null,
+                        mt("hbmsntm:plate_cast", CastPlateItem.Type.STEEL.ordinal(), 6), tg("ntm:any_concrete", 64), tg("ntm:ingots_plastic", 16), it("hbmsntm:steel_scaffold", 24),
+                        it("hbmsntm:circuit_military_grade_board", 2)),
+                // :829-830
+                row("ass.launchpadsilo", 200, 100, "hbmsntm:launch_pad", 1, null, null,
+                        mt("hbmsntm:plate_welded", welded(), 8), tg("ntm:any_concrete", 8), tg("ntm:bars_hard_plastic", 16), it("hbmsntm:circuit_military_grade_board", 4)),
+                // :450-452, :453-455
+                row("ass.capacitorgold", 100, 100, "hbmsntm:battery_pack@7", 1, null, null, it("hbmsntm:plate_steel", 8), mt("hbmsntm:wire_dense", GOLD_META, 16)),
+                row("ass.capacitorniobium", 100, 1_000, "hbmsntm:battery_pack@8", 1, null, null, tg("ntm:ingots_plastic", 12), mt("hbmsntm:wire_dense", NIOBIUM_META, 24)),
+                // :77 (one of the plate rows :67-79, in the pool alt.plates and the group autoswitch.plates; the thirteenth, after the twelve of newRows)
+                row("ass.plateweaponsteel", 60, 100, "hbmsntm:plate_weapon_steel", 1, PLATE_POOL, PLATE_GROUP, it("hbmsntm:ingot_weapon_steel", 1)),
+                // :648-649
+                row("ass.buckshot", 50, 100, "hbmsntm:pellet_buckshot", 1, null, null, it("hbmsntm:nugget_lead", 6)));
+    }
+
+    /**
+     * The row of batch 1.1E, appended after ass.buckshot (migration/1.1/E.md section 9). Original AssemblyMachineRecipes.java:292-294 at a6d198175, the
+     * normal branch (inputItemsEx is the expensive mode): STEEL.plateCast() x8 the steel cast plate, CU.plate() x16 the copper plate, RUBBER.ingot() x8 the
+     * plain rubber ingot (ntm:any_rubbers also holds bio rubber), ingot_firebrick x16, arc_electrode x1 without metadata the graphite electrode
+     * (ItemArcElectrode.java:49), circuit BASIC x4 the integrated circuit board; one machine_electrolyser.
+     */
+    private static List<Row> v11eRows() {
+        return List.of(
+                // :292-294
+                row("ass.electrolyzer", 200, 100, "hbmsntm:machine_electrolyser", 1, null, null,
+                        mt("hbmsntm:plate_cast", CastPlateItem.Type.STEEL.ordinal(), 8), it("hbmsntm:plate_copper", 16), it("hbmsntm:ingot_rubber", 8),
+                        it("hbmsntm:ingot_firebrick", 16), it("hbmsntm:arc_electrode_graphite", 1), it("hbmsntm:circuit_integrated_board", 4)));
+    }
+
+    /** The auto switch group of the five particle box rows (original AssemblyMachineRecipes.java:185 at 9889c8e8f). */
+    private static final String CYCLOTRON_GROUP = "autoswitch.cyclotron";
+
+    /**
+     * The 14 rows of batch 1.1D in the order the batch appends them after ass.electrolyzer, which is the original's file order (migration/1.1/D.md
+     * section 4, and C.md section 1 for the six rows left by 1.1C). Original AssemblyMachineRecipes.java at 9889c8e8f for ass.atomicClock :133-134, the
+     * particle boxes :184-195 and ass.cyclotron :483-485 (the normal inputs; inputItemsEx is the expensive mode); at a6d198175 for ass.capacitortantalum
+     * :456-458 and the bombs :654-662, :666-668, :672-674, :678-680 (ass.tsarbomba is the same line at both). LI / BE / COAL / CU / PU.dust() are
+     * c:dusts/lithium, beryllium, coal, copper, plutonium; ANY_PLASTIC.ingot() ntm:ingots_plastic, ANY_HARDPLASTIC.ingot() ntm:bars_hard_plastic, CHIP
+     * the microchip, SR.dust() the plain strontium powder (c:dusts/strontium90 is strontium-90), TA.ingot() the tantalium ingot, ND.wireDense() the
+     * wire_dense of Mats.java:126 neodymium (id 6000), STEEL.plateCast() the steel cast plate, RUBBER.ingot() the plain rubber ingot, BASIC the
+     * integrated circuit board, CONTROLLER / CONTROLLER_ADVANCED the control unit and the advanced control unit, STEEL / TI / AL.shell() the plain shells,
+     * MAGTUNG.wireFine() the magnetized tungsten wire, KEY_<colour> c:dyes/<colour>; EnumBatteryPack.BATTERY_LITHIUM / CAPACITOR_TANTALUM are the
+     * ordinals 2 / 9 (ItemBatteryPack.java:33-45). The original's setPools528 is not carried (NEO decision, as the 1.1C rows).
+     */
+    private static List<Row> v11dRows() {
+        return List.of(
+                // 9889c8e8f :133-134 (inside if(!GeneralConfig.enable528))
+                row("ass.atomicClock", 300, 1_000, "hbmsntm:circuit_atomic_clock", 1, null, null,
+                        tg("ntm:ingots_plastic", 2), it("hbmsntm:circuit_microchip", 3), it("hbmsntm:powder_strontium", 1)),
+                // 9889c8e8f :186-195: setup(40, 100), one dust gives 8 boxes, group autoswitch.cyclotron
+                row("ass.partlith", 40, 100, "hbmsntm:part_lithium", 8, null, CYCLOTRON_GROUP, tg("c:dusts/lithium", 1)),
+                row("ass.partberyl", 40, 100, "hbmsntm:part_beryllium", 8, null, CYCLOTRON_GROUP, tg("c:dusts/beryllium", 1)),
+                row("ass.partcoal", 40, 100, "hbmsntm:part_carbon", 8, null, CYCLOTRON_GROUP, tg("c:dusts/coal", 1)),
+                row("ass.partcop", 40, 100, "hbmsntm:part_copper", 8, null, CYCLOTRON_GROUP, tg("c:dusts/copper", 1)),
+                row("ass.partplut", 40, 100, "hbmsntm:part_plutonium", 8, null, CYCLOTRON_GROUP, tg("c:dusts/plutonium", 1)),
+                // a6d198175 :456-458
+                row("ass.capacitortantalum", 100, 10_000, "hbmsntm:battery_pack@9", 1, null, null, tg("ntm:bars_hard_plastic", 16), it("hbmsntm:ingot_tantalium", 24)),
+                // 9889c8e8f :483-484
+                row("ass.cyclotron", 600, 100, "hbmsntm:machine_cyclotron", 1, null, null,
+                        mt("hbmsntm:battery_pack", 2, 1), mt("hbmsntm:wire_dense", 6000, 32), mt("hbmsntm:plate_cast", CastPlateItem.Type.STEEL.ordinal(), 16),
+                        tg("ntm:ingots_plastic", 24), it("hbmsntm:ingot_rubber", 24), it("hbmsntm:circuit_integrated_board", 16)),
+                // a6d198175 :654-656
+                row("ass.gadget", 300, 100, "hbmsntm:nuke_gadget", 1, null, null,
+                        it("hbmsntm:sphere_steel", 1), it("hbmsntm:fins_flat", 2), it("hbmsntm:pedestal_steel", 1), it("hbmsntm:circuit_control_unit", 3), tg("c:dyes/gray", 8)),
+                // a6d198175 :657-659
+                row("ass.littleboy", 300, 100, "hbmsntm:nuke_little_boy", 1, null, null,
+                        it("hbmsntm:shell_steel", 2), it("hbmsntm:fins_small_steel", 1), it("hbmsntm:circuit_control_unit", 2), tg("c:dyes/blue", 4)),
+                // a6d198175 :660-662
+                row("ass.fatman", 300, 100, "hbmsntm:nuke_fat_man", 1, null, null,
+                        it("hbmsntm:sphere_steel", 1), it("hbmsntm:shell_steel", 2), it("hbmsntm:fins_big_steel", 1), it("hbmsntm:circuit_control_unit", 3), tg("c:dyes/yellow", 6)),
+                // :666-668
+                row("ass.tsarbomba", 1_200, 100, "hbmsntm:nuke_tsar_bomba", 1, null, null,
+                        it("hbmsntm:sphere_steel", 1), it("hbmsntm:shell_titanium", 6), it("hbmsntm:shell_steel", 2), it("hbmsntm:fins_tri_steel", 1),
+                        it("hbmsntm:circuit_advanced_control_unit", 16), tg("c:dyes/black", 8)),
+                // a6d198175 :672-674
+                row("ass.fleija", 300, 100, "hbmsntm:nuke_fleija", 1, null, null,
+                        it("hbmsntm:shell_aluminium", 1), it("hbmsntm:fins_quad_titanium", 1), it("hbmsntm:circuit_control_unit", 1), tg("c:dyes/white", 4)),
+                // a6d198175 :678-680
+                row("ass.n2mine", 200, 100, "hbmsntm:nuke_n2", 1, null, null,
+                        it("hbmsntm:shell_steel", 6), it("hbmsntm:wire_magnetized_tungsten", 12), it("hbmsntm:circuit_control_unit", 2), tg("c:dyes/green", 8)));
+    }
+
+    /**
+     * The 2 rows of batch 1.1F, appended after ass.n2mine in the original's file order (migration/1.1/F.md section 5): original
+     * AssemblyMachineRecipes.java at a6d198175 ass.ivymike :663-665 (without its 528 pool) and ass.mikedeut :719-721, which also takes 10,000 mB of
+     * deuterium (asserted with the row). AL.shell() is the aluminium shell, CONTROLLER_ADVANCED the advanced control unit, KEY_LIGHTGRAY
+     * c:dyes/light_gray, WEAPONSTEEL / TI.plate() the plates; nuke_mike and mike_deut are NEO's nuke_ivy_mike and ivy_mike_deut.
+     */
+    private static List<Row> v11fRows() {
+        return List.of(
+                row("ass.ivymike", 600, 100, "hbmsntm:nuke_ivy_mike", 1, null, null,
+                        it("hbmsntm:sphere_steel", 1), it("hbmsntm:shell_aluminium", 4), it("hbmsntm:circuit_advanced_control_unit", 8), tg("c:dyes/light_gray", 16)),
+                row("ass.mikedeut", 600, 100, "hbmsntm:ivy_mike_deut", 1, null, null,
+                        it("hbmsntm:plate_weapon_steel", 16), it("hbmsntm:plate_titanium", 16)));
+    }
+
+    /** The input fluids of the 1.1F rows, as {@link #fluids} prints them; the other rows have none. */
+    private static List<String> v11fFluids(String name) {
+        return "ass.mikedeut".equals(name) ? List.of(Fluids.DEUTERIUM.getName() + " 10000 0") : List.of();
+    }
+
+    /** The 24 rows of 28C and the 22 rows of 1.1C. */
+    private static List<Row> allRows() {
+        List<Row> all = new ArrayList<>(newRows());
+        all.addAll(v11cRows());
+        return all;
+    }
+
     // NEO-only: the 58 fixed rows of NEO's table at the 28C start (build/migration/goal28c/baseline-files/.../AssemblyMachineRecipes.java), in
     // registration order around the fluid package loop (:243-251); with enable528 off all of them are registered.
     private static final List<String> START_BEFORE_LOOP = List.of("ass.boytarget", "ass.machine_refinery", "ass.drill_titanium", "ass.machine_oil_derrick",
@@ -204,10 +370,13 @@ public class RecipeCompletionGameTests {
             "ass.factorioChip", "ass.atomicClockAlt", "ass.arcfurnace", "ass.acidizer", "ass.iturbine", "ass.cirnox", "ass.rbmk", "ass.rbmkautoloader",
             "ass.filtercoal", "ass.hazcloth");
 
-    /** NEO-only: a sample of eleven start rows, their inputs and outputs as in the start text (lines cited), which the batch must not change. */
+    /**
+     * NEO-only: a sample of eleven start rows, their inputs and outputs as in the start text (lines cited), which the 28C batch did not change.
+     * ass.boytarget takes the original's 18 uranium-235 nuggets (AssemblyMachineRecipes.java:705-706).
+     */
     private static List<Row> startSample() {
         return List.of(
-                row("ass.boytarget", 200, 100, "hbmsntm:little_boy_target", 1, null, null, it("hbmsntm:ingot_uranium", 18)),  // :40-41
+                row("ass.boytarget", 200, 100, "hbmsntm:little_boy_target", 1, null, null, it("hbmsntm:nugget_u235", 18)),  // :41-42
                 row("ass.machine_refinery", 200, 100, "hbmsntm:machine_refinery", 1, null, null,  // :43-52 (INSULATOR is plate_polymer)
                         it("hbmsntm:plate_copper", 8), it("hbmsntm:shell_steel", 4), it("hbmsntm:pipe_steel", 12), it("hbmsntm:plate_polymer", 8),
                         it("hbmsntm:circuit_analog_board", 3), mt("hbmsntm:plate_welded", welded(), 3)),
@@ -249,6 +418,36 @@ public class RecipeCompletionGameTests {
                     List<Row> want = newRows();
                     check(want.size() == 24, "the expected table has " + want.size() + " rows");
                     for(Row r : want) assertRow(set, r);
+                    // the 22 rows of 1.1C: duration, power, output with its meta, every input, pool and group (ass.plateweaponsteel is the plate row :77)
+                    List<Row> v11c = v11cRows();
+                    check(v11c.size() == 22, "the 1.1C expected table has " + v11c.size() + " rows");
+                    for(Row r : v11c) assertRow(set, r);
+                    // the row of 1.1E: duration, power, output, every input, no pool and no group (AssemblyMachineRecipes.java:292-294)
+                    List<Row> v11e = v11eRows();
+                    check(v11e.size() == 1, "the 1.1E expected table has " + v11e.size() + " rows");
+                    for(Row r : v11e) assertRow(set, r);
+                    // the 14 rows of 1.1D: duration, power, output with its meta, every input, no pool, the particle boxes in autoswitch.cyclotron
+                    List<Row> v11d = v11dRows();
+                    check(v11d.size() == 14, "the 1.1D expected table has " + v11d.size() + " rows");
+                    for(Row r : v11d) assertRow(set, r);
+                    // the five box rows form the group autoswitch.cyclotron, in order (setGroup(autoCyclotron, INSTANCE) on :186-195 at 9889c8e8f)
+                    List<GenericRecipe> boxes = new ArrayList<>();
+                    for(Row r : v11d) if(CYCLOTRON_GROUP.equals(r.group())) boxes.add(set.recipeNameMap.get(r.name()));
+                    check(boxes.size() == 5 && boxes.equals(set.autoSwitchGroups.get(CYCLOTRON_GROUP)), "autoSwitchGroups[autoswitch.cyclotron] is " + names(set.autoSwitchGroups.get(CYCLOTRON_GROUP))
+                            + ", expected " + names(boxes));
+                    // the 2 rows of 1.1F: duration, power, output, every input, the deuterium of ass.mikedeut, no pool and no group
+                    List<Row> v11f = v11fRows();
+                    check(v11f.size() == 2, "the 1.1F expected table has " + v11f.size() + " rows");
+                    for(Row r : v11f) assertRow(set, r, v11fFluids(r.name()));
+                    // tag inputs of the 1.1D and 1.1F rows accept every member of their tag; each tag has members
+                    List<Row> tagged = new ArrayList<>(v11d);
+                    tagged.addAll(v11f);
+                    for(Row r : tagged) for(AStack a : set.recipeNameMap.get(r.name()).inputItem) {
+                        if(!(a instanceof TagStack t)) continue;
+                        List<Item> members = members(t.tag);
+                        check(!members.isEmpty(), r.name() + ": the tag " + t.tag.location() + " is empty");
+                        for(Item m : members) check(t.matchesRecipe(new ItemStack(m, t.stacksize), false), r.name() + ": " + key(m) + " of #" + t.tag.location() + " is not accepted");
+                    }
 
                     // welded steel plate by its META component, dense gold wire by meta (AssemblyMachineRecipes.java:302,396,438: STEEL.plateWelded(), GOLD.wireDense())
                     ItemStack weldedSteel = MetaHelper.newStack(NtmItems.PLATE_WELDED.get(), 64, CastPlateItem.Type.STEEL.ordinal());
@@ -275,7 +474,7 @@ public class RecipeCompletionGameTests {
 
                     // tag inputs accept every member of their tag (OreDictStack: any item of the dictionary entry)
                     int tagMembers = 0;
-                    for(Row r : want) for(AStack a : set.recipeNameMap.get(r.name()).inputItem) {
+                    for(Row r : allRows()) for(AStack a : set.recipeNameMap.get(r.name()).inputItem) {
                         if(!(a instanceof TagStack t)) continue;
                         List<Item> members = members(t.tag);
                         check(!members.isEmpty(), r.name() + ": the tag " + t.tag.location() + " is empty");
@@ -289,14 +488,16 @@ public class RecipeCompletionGameTests {
                     check(copperIngot.matchesRecipe(new ItemStack(NtmItems.INGOT_COPPER.get()), false) && copperIngot.matchesRecipe(new ItemStack(Items.COPPER_INGOT), false),
                             "ass.platecopper: NEO's ingot_copper and the vanilla copper ingot must both match");
 
-                    // the auto switch group holds exactly the twelve plate rows, in order (setGroup(autoPlate, this) on :67-79 except :77)
+                    // the auto switch group holds exactly the thirteen plate rows, in order (setGroup(autoPlate, this) on :67-79): the twelve of 28C, then the
+                    // weapon steel plate :77 registered last by 1.1C
                     List<GenericRecipe> group = set.autoSwitchGroups.get(PLATE_GROUP);
                     List<GenericRecipe> plates = new ArrayList<>();
-                    for(Row r : want) if(PLATE_GROUP.equals(r.group())) plates.add(set.recipeNameMap.get(r.name()));
-                    check(plates.size() == 12, plates.size() + " plate rows expected in the group, want 12");
+                    for(Row r : allRows()) if(PLATE_GROUP.equals(r.group())) plates.add(set.recipeNameMap.get(r.name()));
+                    check(plates.size() == 13 && plates.get(12).getInternalName().equals("ass.plateweaponsteel"), plates.size() + " plate rows expected in the group, want 13 with ass.plateweaponsteel last");
                     check(group != null && group.equals(plates), "autoSwitchGroups[autoswitch.plates] is " + names(group) + ", expected " + names(plates));
-                    check(!set.recipeNameMap.containsKey("ass.plateweaponsteel"),
-                            "ass.plateweaponsteel is registered (not part of the batch)");
+                    GenericRecipe weaponSteelPlate = set.recipeNameMap.get("ass.plateweaponsteel");
+                    check(weaponSteelPlate != null && weaponSteelPlate.autoSwitchGroup.equals(PLATE_GROUP) && Arrays.equals(weaponSteelPlate.getPools(), new String[] { PLATE_POOL }),
+                            "ass.plateweaponsteel is not in alt.plates and autoswitch.plates");
 
                     // :301-308 NEO decision: the pumpjack and the fracker carry no pool (no setPools528), and no 528. pool exists with enable528 off
                     for(String name : List.of("ass.pumpjack", "ass.fracker")) {
@@ -307,7 +508,8 @@ public class RecipeCompletionGameTests {
                     // :630-637 the overdrive rows exist with enable528 off
                     for(String name : List.of("ass.overdrive1", "ass.overdrive2", "ass.overdrive3")) check(set.recipeNameMap.containsKey(name), name + " is missing");
 
-                    // NEO-only: the start rows unchanged, the 24 rows appended after them
+                    // NEO-only: the start rows unchanged, the 24 rows appended after them, then the 3 rows of 28C/later, then the 22 rows of 1.1C, the row of
+                    // 1.1E, the 14 rows of 1.1D and the 2 rows of 1.1F
                     List<String> loop = new ArrayList<>();
                     FluidType[] order = Fluids.getInNiceOrder();
                     for(int i = 1; i < order.length; ++i) {
@@ -320,13 +522,34 @@ public class RecipeCompletionGameTests {
                     start.addAll(START_AFTER_LOOP);
                     check(START_BEFORE_LOOP.size() + START_AFTER_LOOP.size() == 58, "the start list has " + (START_BEFORE_LOOP.size() + START_AFTER_LOOP.size()) + " fixed rows, expected 58");
                     List<String> live = names(set.recipeOrderedList);
-                    check(live.size() == start.size() + 27 && set.recipeNameMap.size() == start.size() + 27,
-                            "the table has " + live.size() + " ordered and " + set.recipeNameMap.size() + " named rows, expected " + start.size() + " (58 fixed + " + loop.size() + " package rows) + 24 + 3");
+                    check(live.size() == start.size() + 27 + 22 + 1 + 14 + 2 && set.recipeNameMap.size() == start.size() + 27 + 22 + 1 + 14 + 2,
+                            "the table has " + live.size() + " ordered and " + set.recipeNameMap.size() + " named rows, expected " + start.size() + " (58 fixed + " + loop.size() + " package rows) + 24 + 3 + 22 (1.1C) + 1 (1.1E) + 14 (1.1D) + 2 (1.1F)");
                     check(live.subList(0, start.size()).equals(start), "the first " + start.size() + " rows are not the start rows in order: " + firstDifference(live, start));
                     List<String> appended = new ArrayList<>();
                     for(Row r : want) appended.add(r.name());
                     check(live.subList(start.size(), start.size() + appended.size()).equals(appended), "the appended rows are " + live.subList(start.size(), start.size() + appended.size()) + ", expected " + appended);
-                    check(live.subList(start.size() + appended.size(), live.size()).equals(List.of("ass.platemixed", "ass.vaccumrefinery", "ass.chipBismoid")), "the last rows are " + live.subList(start.size() + appended.size(), live.size()));
+                    check(live.subList(start.size() + appended.size(), start.size() + appended.size() + 3).equals(List.of("ass.platemixed", "ass.vaccumrefinery", "ass.chipBismoid")),
+                            "the three rows after the 24 are " + live.subList(start.size() + appended.size(), start.size() + appended.size() + 3));
+                    List<String> v11cNames = new ArrayList<>();
+                    for(Row r : v11c) v11cNames.add(r.name());
+                    // then the row of 1.1E, appended after ass.buckshot, then the 14 rows of 1.1D, appended after ass.electrolyzer, then the 2 rows of
+                    // 1.1F, appended after ass.n2mine
+                    for(Row r : v11e) v11cNames.add(r.name());
+                    List<String> v11dNames = new ArrayList<>();
+                    for(Row r : v11d) v11dNames.add(r.name());
+                    List<String> v11fNames = new ArrayList<>();
+                    for(Row r : v11f) v11fNames.add(r.name());
+                    v11cNames.addAll(v11dNames);
+                    v11cNames.addAll(v11fNames);
+                    check(live.subList(start.size() + appended.size() + 3, live.size()).equals(v11cNames),
+                            "the rows after ass.chipBismoid are " + live.subList(start.size() + appended.size() + 3, live.size()) + ", expected " + v11cNames);
+                    int electrolyzer = live.indexOf("ass.electrolyzer");
+                    check(electrolyzer >= 2 && live.get(electrolyzer - 2).equals("ass.plateweaponsteel") && live.get(electrolyzer - 1).equals("ass.buckshot"),
+                            "ass.electrolyzer does not follow ass.plateweaponsteel and ass.buckshot");
+                    List<String> afterElectrolyzer = new ArrayList<>(v11dNames);
+                    afterElectrolyzer.addAll(v11fNames);
+                    check(live.subList(electrolyzer + 1, live.size()).equals(afterElectrolyzer) && live.get(live.size() - 3).equals("ass.n2mine") && live.get(live.size() - 1).equals("ass.mikedeut"),
+                            "the rows after ass.electrolyzer are " + live.subList(electrolyzer + 1, live.size()) + ", expected the 14 rows of 1.1D ending with ass.n2mine, then ass.ivymike and ass.mikedeut");
 
                     List<Row> sample = startSample();
                     for(Row r : sample) assertRow(set, r);
@@ -347,8 +570,9 @@ public class RecipeCompletionGameTests {
                         packages++;
                     }
                     check(packages * 2 == loop.size() && packages > 0, packages + " package fluids checked");
-                    LOGGER.info("{} assembler_rows: 24 rows equal to the original table, {} tag members accepted, autoswitch.plates = 12 rows, no 528. pool, "
-                                    + "table {} = {} start ({} fixed + {} package rows) + 24; {} sampled start rows and {} package pairs unchanged",
+                    LOGGER.info("{} assembler_rows: 24 rows, the 22 rows of 1.1C, the row of 1.1E, the 14 rows of 1.1D and the 2 rows of 1.1F equal to the original table, {} tag members accepted, "
+                                    + "autoswitch.plates = 13 rows, autoswitch.cyclotron = 5 rows, no 528. pool, table {} = {} start ({} fixed + {} package rows) + 24 + 3 + 22 + 1 + 14 + 2; "
+                                    + "{} sampled start rows and {} package pairs unchanged",
                             TAG, tagMembers, live.size(), start.size(), 58, loop.size(), sample.size(), packages);
                 }))
                 .thenExecute(() -> LOGGER.info("{} {} passed", TAG, "assembler_rows"))
@@ -364,8 +588,8 @@ public class RecipeCompletionGameTests {
         helper.startSequence()
                 .thenExecute(guard(() -> {
                     List<String> plateNames = new ArrayList<>();
-                    for(Row r : newRows()) if(PLATE_POOL.equals(r.pool())) plateNames.add(r.name());
-                    check(plateNames.size() == 12, plateNames.size() + " plate rows");
+                    for(Row r : allRows()) if(PLATE_POOL.equals(r.pool())) plateNames.add(r.name());
+                    check(plateNames.size() == 13 && plateNames.get(12).equals("ass.plateweaponsteel"), plateNames.size() + " plate rows, want 13 with ass.plateweaponsteel last");
                     List<String> pool = GenericRecipes.blueprintPools.get(PLATE_POOL);
                     check(plateNames.equals(pool), "blueprintPools[alt.plates] is " + pool + ", expected " + plateNames);
                     for(String name : plateNames) {
@@ -425,7 +649,7 @@ public class RecipeCompletionGameTests {
                         }
                         check(differ.isEmpty(), differ.size() + " rows differ after the round trip, first: " + (differ.isEmpty() ? "" : differ.get(0)));
                         int plates = 0;
-                        for(Row r : newRows()) {
+                        for(Row r : allRows()) {
                             GenericRecipe back = fresh.recipeNameMap.get(r.name());
                             check(back != null, r.name() + " was not read back");
                             if(r.pool() == null) {
@@ -437,9 +661,9 @@ public class RecipeCompletionGameTests {
                             plates++;
                         }
                         List<GenericRecipe> group = fresh.autoSwitchGroups.get(PLATE_GROUP);
-                        check(plates == 12 && group != null && names(group).equals(names(live.autoSwitchGroups.get(PLATE_GROUP))),
+                        check(plates == 13 && group != null && names(group).equals(names(live.autoSwitchGroups.get(PLATE_GROUP))),
                                 "the read-back autoswitch.plates group is " + names(group));
-                        LOGGER.info("{} template_roundtrip: {} rows written ({} chars) and read back equal; 12 plate rows keep alt.plates / autoswitch.plates", TAG,
+                        LOGGER.info("{} template_roundtrip: {} rows written ({} chars) and read back equal; 13 plate rows keep alt.plates / autoswitch.plates", TAG,
                                 fresh.recipeOrderedList.size(), text.length());
                     } catch(IOException e) {
                         throw new IllegalStateException(e);
@@ -493,7 +717,7 @@ public class RecipeCompletionGameTests {
                 shapeless("detonator_deadman", "hbmsntm:detonator_deadman", 1, List.of("hbmsntm:detonator", "hbmsntm:defuser", "hbmsntm:ducttape"), 1, "minecraft:stick"),
                 shaped("detonator_de", "hbmsntm:detonator_de", 1, new String[] { "T", "D", "T" },
                         keys('T', "minecraft:tnt", 'D', "hbmsntm:detonator_deadman"), 'D', "hbmsntm:detonator"),
-                // CraftingManager.java:520-524 (det_nuke :522 is not registered)
+                // CraftingManager.java:520-524 at 4f5924e2b (det_nuke, :520 at a6d198175, is asserted in V11DGameTests)
                 shaped("det_cord", "hbmsntm:det_cord", 4, new String[] { " P ", "PGP", " P " },
                         keys('P', "minecraft:paper", 'G', "minecraft:gunpowder"), 'G', "minecraft:redstone"),
                 shaped("det_charge", "hbmsntm:det_charge", 1, new String[] { "PDP", "DTD", "PDP" },
@@ -502,8 +726,8 @@ public class RecipeCompletionGameTests {
                         keys('F', "minecraft:flint", 'I', "hbmsntm:plate_iron", 'T', "hbmsntm:ball_dynamite"), 'T', "hbmsntm:ingot_semtex"),
                 shaped("det_miner_steel", "hbmsntm:det_miner", 12, new String[] { "FFF", "ITI", "ITI" },
                         keys('F', "minecraft:flint", 'I', "#c:plates/steel", 'T', "#ntm:ingots_plastic_explosive"), 'T', "hbmsntm:ball_dynamite"),
-                // WeaponRecipes.java:297,299 (ANY_SMOKELESS.dust() = ballistite or cordite, NEO has cordite; ANY_HIGHEXPLOSIVE = TNT / TATB ball;
-                // mine_shrap :298 and mine_fat :300 are not registered)
+                // WeaponRecipes.java:297,299 at 4f5924e2b (ANY_SMOKELESS.dust() = ballistite or cordite, NEO has cordite; ANY_HIGHEXPLOSIVE = TNT / TATB ball;
+                // mine_shrap, :299 at a6d198175, is tested in V11CGameTests; mine_fat, :300 at 4f5924e2b, is not registered)
                 shaped("mine_ap", "hbmsntm:mine_ap", 4, new String[] { "I", "C", "S" },
                         keys('I', "hbmsntm:plate_polymer", 'C', "hbmsntm:cordite", 'S', "hbmsntm:ingot_steel"), 'C', "minecraft:gunpowder"),
                 shaped("mine_he", "hbmsntm:mine_he", 1, new String[] { " C ", "PTP" },
@@ -640,14 +864,21 @@ public class RecipeCompletionGameTests {
     // ---------------------------------------------------------------- helpers
 
     private static void assertRow(AssemblyMachineRecipes set, Row r) {
+        assertRow(set, r, List.of());
+    }
+
+    /** {@code inputFluids} as {@link #fluids} prints them; no row has output fluids. */
+    private static void assertRow(AssemblyMachineRecipes set, Row r, List<String> inputFluids) {
         GenericRecipe recipe = set.recipeNameMap.get(r.name());
         check(recipe != null, r.name() + " is not registered");
         check(recipe.duration == r.duration() && recipe.power == r.power(), r.name() + " setup(" + recipe.duration + ", " + recipe.power + "), expected (" + r.duration() + ", " + r.power() + ")");
         check(recipe.outputItem != null && recipe.outputItem.length == 1 && recipe.outputItem[0] instanceof ChanceOutput co && co.chance >= 1F,
                 r.name() + " has no single certain output");
-        check(output(recipe).equals(mt(r.output(), 0, r.outputCount())), r.name() + " makes " + output(recipe) + ", expected " + r.outputCount() + "x" + r.output());
+        // an output id may carry its meta as "id@meta" (the battery pack capacitors); without one the output has meta 0
+        String outputId = r.output().contains("@") ? r.output().substring(0, r.output().indexOf('@')) : r.output();
+        check(output(recipe).equals(mt(outputId, meta(r.output(), 0), r.outputCount())), r.name() + " makes " + output(recipe) + ", expected " + r.outputCount() + "x" + r.output());
         check(inputs(recipe).equals(r.inputs()), r.name() + " inputs " + inputs(recipe) + ", expected " + r.inputs());
-        check(recipe.inputFluid == null && recipe.outputFluid == null, r.name() + " has fluids");
+        check((inputFluids.isEmpty() ? recipe.inputFluid == null : fluids(recipe.inputFluid).equals(inputFluids)) && recipe.outputFluid == null, r.name() + " input fluids " + fluids(recipe.inputFluid) + ", expected " + inputFluids + ", output fluids " + fluids(recipe.outputFluid));
         if(r.pool() == null) {
             check(recipe.getPools() == null, r.name() + " has pools " + Arrays.toString(recipe.getPools()));
         } else {

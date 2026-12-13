@@ -5,17 +5,23 @@ import com.hbm.main.NuclearTechMod;
 import com.hbm.world.feature.DepthDepositConfiguration;
 import com.hbm.world.feature.NtmFeatures;
 import com.hbm.world.feature.OreLayerConfiguration;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
@@ -102,6 +108,8 @@ public class NtmConfiguredFeatures {
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> MALACHITE_LAYER = registerKey("malachite_layer");
 
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PLANT_HEMP = registerKey("plant_hemp");
+
     public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> context) {
 
         register(context, OIL_BUBBLE, NtmFeatures.OIL_BUBBLE.get(), NoneFeatureConfiguration.INSTANCE);
@@ -168,6 +176,13 @@ public class NtmConfiguredFeatures {
         register(context, HEMATITE_LAYER, NtmFeatures.ORE_LAYER.get(), new OreLayerConfiguration(NtmBlocks.RESOURCE_HEMATITE.get().defaultBlockState(), 0.04D, 0.25D, 230.0D, 0));
         register(context, BAUXITE_LAYER, NtmFeatures.ORE_LAYER.get(), new OreLayerConfiguration(NtmBlocks.RESOURCE_BAUXITE.get().defaultBlockState(), 0.03D, 0.15D, 300.0D, 1));
         register(context, MALACHITE_LAYER, NtmFeatures.ORE_LAYER.get(), new OreLayerConfiguration(NtmBlocks.RESOURCE_MALACHITE.get().defaultBlockState(), 0.1D, 0.15D, 275.0D, 2));
+
+        // Original HbmWorldGen.java:83-85 through DungeonToolbox.generateFlowers (:90-96): the 1.7.10 WorldGenFlowers patch, assumed to be
+        // 64 tries spread 7 sideways and 3 up or down, each on air where the plant can stay (1.7.10's source is not at hand). Not
+        // Feature.FLOWER: bone meal on grass picks from the biome's flower features, and hemp should not appear that way.
+        BlockState hemp = NtmBlocks.PLANT_HEMP.get().defaultBlockState();
+        register(context, PLANT_HEMP, Feature.RANDOM_PATCH, new RandomPatchConfiguration(64, 7, 3, PlacementUtils.filtered(Feature.SIMPLE_BLOCK,
+                new SimpleBlockConfiguration(BlockStateProvider.simple(hemp)), BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.wouldSurvive(hemp, BlockPos.ZERO)))));
     }
 
     public static ResourceKey<ConfiguredFeature<?, ?>> registerKey(String path) {

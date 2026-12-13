@@ -30,8 +30,8 @@ public class RotaryFurnaceRecipes extends SerializableRecipe {
     public static final List<RotaryFurnaceRecipe> recipes = new ArrayList<>();
 
     /**
-     * Original table (RotaryFurnaceRecipes.java:39-54) without the three iron fragment steel rows (no iron bedrock ore fragment item), the titanium
-     * row (no titanium tetrachloride fluid) and the weapon steel row (:49), which a later batch owns even though its inputs exist in NEO.
+     * Original table (RotaryFurnaceRecipes.java:39-54) without the three iron fragment steel rows (no iron bedrock ore fragment item) and the titanium
+     * row (no titanium tetrachloride fluid).
      */
     @Override
     public void registerDefaults() {
@@ -44,6 +44,7 @@ public class RotaryFurnaceRecipes extends SerializableRecipe {
         recipes.add(new RotaryFurnaceRecipe(new MaterialStack(Mats.MAT_DESH, MaterialShapes.INGOT.q(1)), 100, 200, new FluidStack(Fluids.LIGHTOIL, 100), new ComparableStack(NtmItems.POWDER_DESH_READY.get())));
 
         recipes.add(new RotaryFurnaceRecipe(new MaterialStack(Mats.MAT_GUNMETAL, MaterialShapes.INGOT.q(4)), 200, 100, copper, new ComparableStack(NtmItems.INGOT_ALUMINIUM.get(), 1)));
+        recipes.add(new RotaryFurnaceRecipe(new MaterialStack(Mats.MAT_WEAPONSTEEL, MaterialShapes.INGOT.q(1)), 200, 400, new FluidStack(Fluids.GAS_COKER, 100), new ComparableStack(NtmItems.INGOT_STEEL.get(), 1), new ComparableStack(NtmItems.POWDER_FLUX.get(), 2)));
         recipes.add(new RotaryFurnaceRecipe(new MaterialStack(Mats.MAT_SATURN, MaterialShapes.INGOT.q(2)), 200, 400, new FluidStack(Fluids.REFORMGAS, 250), new ComparableStack(NtmItems.POWDER_DURA_STEEL.get(), 4), new ComparableStack(NtmItems.POWDER_COPPER.get())));
         recipes.add(new RotaryFurnaceRecipe(new MaterialStack(Mats.MAT_SATURN, MaterialShapes.INGOT.q(4)), 200, 300, new FluidStack(Fluids.REFORMGAS, 250), new ComparableStack(NtmItems.POWDER_DURA_STEEL.get(), 4), new ComparableStack(NtmItems.POWDER_COPPER.get()), new ComparableStack(NtmItems.POWDER_BORAX.get())));
         recipes.add(new RotaryFurnaceRecipe(new MaterialStack(Mats.MAT_ALUMINIUM, MaterialShapes.INGOT.q(2)), 100, 400, new FluidStack(Fluids.SODIUM_ALUMINATE, 150)));

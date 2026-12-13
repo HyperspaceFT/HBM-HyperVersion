@@ -1293,8 +1293,8 @@ public class OverworldWorldgenGameTests {
                         }
                     }
                     List<CrystallizerRecipe> defaults = CrystallizerRecipes.getDefaultRecipes();
-                    check(defaults.size() == 65, "the default acidizer table has " + defaults.size() + " rows, expected 65 (53 + 7 + 5)");
-                    check(CrystallizerRecipes.getJeiRecipes().size() == 65, "the live acidizer table has " + CrystallizerRecipes.getJeiRecipes().size() + " rows, expected 65");
+                    check(defaults.size() == 68, "the default acidizer table has " + defaults.size() + " rows, expected 68 (53 + 7 + 5 + 3, 1.1C)");
+                    check(CrystallizerRecipes.getJeiRecipes().size() == 68, "the live acidizer table has " + CrystallizerRecipes.getJeiRecipes().size() + " rows, expected 68");
                     // the seven rows are appended after the Goal28A rows, in this order
                     List<ItemLike> appended = List.of(NtmBlocks.STONE_GNEISS.get(), NtmBlocks.ORE_GNEISS_IRON.get(), NtmBlocks.ORE_GNEISS_GOLD.get(), NtmBlocks.ORE_GNEISS_COPPER.get(),
                             NtmBlocks.ORE_GNEISS_RARE.get(), NtmBlocks.ORE_GNEISS_LITHIUM.get(), NtmBlocks.ORE_DEPTH_CINNABAR.get());

@@ -140,10 +140,10 @@ public class RBMKConsoleScreen extends InfoScreen<RBMKConsoleMenu> {
 
             case FUEL:
             case FUEL_SIM:
-                stats.add(line(ChatFormatting.GREEN, I18nUtil.resolveKey("rbmk.rod.depletion", ((int)(((1D - data.getDouble("enrichment")) * 100000)) / 1000D) + "%")));
-                stats.add(line(ChatFormatting.DARK_PURPLE, I18nUtil.resolveKey("rbmk.rod.xenon", ((int)(((data.getDouble("xenon")) * 1000D)) / 1000D) + "%")));
-                stats.add(line(ChatFormatting.DARK_RED, I18nUtil.resolveKey("rbmk.rod.coreTemp", ((int)((data.getDouble("c_coreHeat") * 10D)) / 10D) + "°C")));
-                stats.add(line(ChatFormatting.RED, I18nUtil.resolveKey("rbmk.rod.skinTemp", ((int)((data.getDouble("c_heat") * 10D)) / 10D) + "°C", ((int)((data.getDouble("c_maxHeat") * 10D)) / 10D) + "°C")));
+                stats.add(line(ChatFormatting.GREEN, I18nUtil.resolveKey("rbmk.rod.depletion", ((int) Math.round(((1D - data.getDouble("enrichment")) * 100000)) / 1000D) + "%")));
+                stats.add(line(ChatFormatting.DARK_PURPLE, I18nUtil.resolveKey("rbmk.rod.xenon", ((int) Math.round(((data.getDouble("xenon")) * 1000D)) / 1000D) + "%")));
+                stats.add(line(ChatFormatting.DARK_RED, I18nUtil.resolveKey("rbmk.rod.coreTemp", ((int) Math.round((data.getDouble("c_coreHeat") * 10D)) / 10D) + "°C")));
+                stats.add(line(ChatFormatting.RED, I18nUtil.resolveKey("rbmk.rod.skinTemp", ((int) Math.round((data.getDouble("c_heat") * 10D)) / 10D) + "°C", ((int)((data.getDouble("c_maxHeat") * 10D)) / 10D) + "°C")));
                 break;
             case BOILER:
                 stats.add(line(ChatFormatting.BLUE, I18nUtil.resolveKey("rbmk.boiler.water", data.getInt("water"), data.getInt("maxWater"))));
@@ -161,7 +161,7 @@ public class RBMKConsoleScreen extends InfoScreen<RBMKConsoleMenu> {
 
                 // No break, as the original (upstream-shared): the manual rods also show the level line of CONTROL_AUTO.
             case CONTROL_AUTO:
-                stats.add(line(ChatFormatting.YELLOW, I18nUtil.resolveKey("rbmk.control.level", ((int)((data.getDouble("level") * 100D))) + "%")));
+                stats.add(line(ChatFormatting.YELLOW, I18nUtil.resolveKey("rbmk.control.level", ((int) Math.round((data.getDouble("level") * 100D))) + "%")));
                 break;
 
             case HEATEX:

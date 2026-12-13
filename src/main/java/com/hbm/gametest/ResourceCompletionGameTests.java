@@ -378,8 +378,9 @@ public class ResourceCompletionGameTests {
                 + (r.fluid == null ? "-" : r.fluid.type.getName() + " " + r.fluid.fill) + " in " + in;
     }
 
-    // RotaryFurnaceRecipes.java:39-54 (the rows NEO registers: steel 1 coal / coke, desh, gunmetal, saturnite two rows, aluminium two rows); the three iron fragment
-    // steel rows (:42-44), the weapon steel row (:49) and the titanium row (:54) are the recorded omissions
+    // RotaryFurnaceRecipes.java:39-54 (the rows NEO registers: steel 1 coal / coke, desh, gunmetal, weapon steel :49, saturnite two rows, aluminium two rows); the three iron
+    // fragment steel rows (:42-44) and the titanium row (:54) are the recorded omissions. :49: MAT_WEAPONSTEEL INGOT.q(1), 200 ticks, steam 400, GAS_COKER 100 mB, steel
+    // ingot x1, powder_flux x2
     @GameTest(template = TEMPLATE, batch = "hbm28d_rotary_table", timeoutTicks = 100)
     public static void rotary_furnace_table(GameTestHelper helper) {
         helper.startSequence()
@@ -391,6 +392,7 @@ public class ResourceCompletionGameTests {
                             "mat" + Mats.MAT_STEEL.id + " " + INGOT + " d100 s100 fluid - in [1xminecraft:iron_ingot, 1x#ntm:gems_coke]",
                             "mat" + Mats.MAT_DESH.id + " " + INGOT + " d100 s200 fluid " + Fluids.LIGHTOIL.getName() + " 100 in [1xhbmsntm:powder_desh_ready]",
                             "mat" + Mats.MAT_GUNMETAL.id + " " + 4 * INGOT + " d200 s100 fluid - in [3x#ntm:ingots_copper, 1xhbmsntm:ingot_aluminium]",
+                            "mat" + Mats.MAT_WEAPONSTEEL.id + " " + INGOT + " d200 s400 fluid " + Fluids.GAS_COKER.getName() + " 100 in [1xhbmsntm:ingot_steel, 2xhbmsntm:powder_flux]",
                             "mat" + Mats.MAT_SATURN.id + " " + 2 * INGOT + " d200 s400 fluid " + Fluids.REFORMGAS.getName() + " 250 in [4xhbmsntm:powder_dura_steel, 1xhbmsntm:powder_copper]",
                             "mat" + Mats.MAT_SATURN.id + " " + 4 * INGOT + " d200 s300 fluid " + Fluids.REFORMGAS.getName() + " 250 in [4xhbmsntm:powder_dura_steel, 1xhbmsntm:powder_copper, 1xhbmsntm:powder_borax]",
                             "mat" + Mats.MAT_ALUMINIUM.id + " " + 2 * INGOT + " d100 s400 fluid " + Fluids.SODIUM_ALUMINATE.getName() + " 150 in []",
@@ -420,7 +422,7 @@ public class ResourceCompletionGameTests {
                     }
                     check(cells == 3 * 5 * 5, "the furnace has " + cells + " cells, expected 75");
                     check(!helper.getBlockState(CENTER.relative(rot, 3)).is(block), "the cell where the furnace pours is part of the machine");
-                    LOGGER.info("{} rotary_furnace_table: 8 default rows equal to the original (three fragment steel rows, weapon steel and titanium recorded omissions), tanks, 75 cells within {4, 0, 1, 1, 2, 2}", TAG);
+                    LOGGER.info("{} rotary_furnace_table: 9 default rows equal to the original (three fragment steel rows and titanium recorded omissions), tanks, 75 cells within {4, 0, 1, 1, 2, 2}", TAG);
                 }))
                 .thenExecute(() -> LOGGER.info("{} {} passed", TAG, "rotary_furnace_table"))
                 .thenSucceed();
@@ -1032,7 +1034,7 @@ public class ResourceCompletionGameTests {
                             "coal or wood tar has a chlorine row");
                     // the first rows keep their place: 62 before this correction, 65 with the three wax rows (CrystallizerRecipes.java:61-107 unchanged)
                     List<CrystallizerRecipe> defaults = CrystallizerRecipes.getDefaultRecipes();
-                    check(defaults.size() == 65, "the default acidizer table has " + defaults.size() + " rows, expected 65 (60 before Goal28D + cadmium + arsenic + three wax rows - the wax rows 3 = 65)");
+                    check(defaults.size() == 68, "the default acidizer table has " + defaults.size() + " rows, expected 68 (60 before Goal28D + cadmium + arsenic + three wax rows - the wax rows 3 = 65; + 3 Sa326 ore rows, 1.1C)");
                     CrystallizerRecipe coal = CrystallizerRecipes.getOutput(defaults, new ItemStack(Blocks.COAL_ORE), Fluids.PEROXIDE);
                     check(coal != null && coal.duration == 600 && coal.acidAmount() == 500 && coal.productivity == 0.05F && coal.output().is(NtmItems.CRYSTAL_COAL.get()), "the coal ore row changed: " + describe(coal));
 

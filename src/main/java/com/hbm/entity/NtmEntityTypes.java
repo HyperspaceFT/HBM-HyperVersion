@@ -1,6 +1,7 @@
 package com.hbm.entity;
 
 import com.hbm.entity.effect.BlackHole;
+import com.hbm.entity.effect.EMPBlast;
 import com.hbm.entity.effect.FalloutRain;
 import com.hbm.entity.effect.RagingVortex;
 import com.hbm.entity.effect.Vortex;
@@ -104,7 +105,7 @@ public class NtmEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<MovingPackage>> MOVING_PACKAGE = ENTITY_TYPES.register("moving_package", () -> EntityType.Builder.<MovingPackage>of(MovingPackage::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(1000).updateInterval(3).build("moving_package"));
     public static final DeferredHolder<EntityType<?>, EntityType<Shrapnel>> SHRAPNEL = ENTITY_TYPES.register("shrapnel", () -> EntityType.Builder.<Shrapnel>of(Shrapnel::new, MobCategory.MISC).sized(0.25F, 0.25F).fireImmune().build("shrapnel"));
     public static final DeferredHolder<EntityType<?>, EntityType<Rubble>> RUBBLE = ENTITY_TYPES.register("rubble", () -> EntityType.Builder.of(Rubble::new, MobCategory.MISC).sized(0.25F, 0.25F).build("rubble"));
-    // 8 chunks = 128 blocks, matching DebrisBase's render distance (the original tracked it at 1000 blocks, EntityMappings.java:134).
+    // 8 chunks = 128 blocks, matching DebrisBase's render distance (the original tracked it at 1000 blocks, EntityMappings.java:135).
     // Fire immune: the original debris never runs the vanilla entity update, so it never burns.
     public static final DeferredHolder<EntityType<?>, EntityType<ZirnoxDebris>> ZIRNOX_DEBRIS = ENTITY_TYPES.register("zirnox_debris", () -> EntityType.Builder.<ZirnoxDebris>of(ZirnoxDebris::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).fireImmune().build("zirnox_debris"));
     public static final DeferredHolder<EntityType<?>, EntityType<RBMKDebris>> RBMK_DEBRIS = ENTITY_TYPES.register("rbmk_debris", () -> EntityType.Builder.<RBMKDebris>of(RBMKDebris::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).fireImmune().build("rbmk_debris"));
@@ -114,6 +115,7 @@ public class NtmEntityTypes {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Tom>> TOM = ENTITY_TYPES.register("tom", () -> EntityType.Builder.<Tom>of(Tom::new, MobCategory.MISC).setTrackingRange(1000).build("tom"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<EMPBlast>> EMP_BLAST = ENTITY_TYPES.register("emp_blast", () -> EntityType.Builder.<EMPBlast>of(EMPBlast::new, MobCategory.MISC).sized(1.5F, 1.5F).fireImmune().setTrackingRange(1000).build("emp_blast"));
     public static final DeferredHolder<EntityType<?>, EntityType<DeathBlast>> DEATH_BLAST = ENTITY_TYPES.register("death_blast", () -> EntityType.Builder.<DeathBlast>of(DeathBlast::new, MobCategory.MISC).setTrackingRange(1000).build("death_blast"));
     public static final DeferredHolder<EntityType<?>, EntityType<OrbitalLaser>> ORBITAL_LASER = ENTITY_TYPES.register("orbital_laser", () -> EntityType.Builder.<OrbitalLaser>of(OrbitalLaser::new, MobCategory.MISC).setTrackingRange(1000).build("orbital_laser"));
 

@@ -16,6 +16,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.CocoaBlock;
+import net.minecraft.world.level.block.SugarCaneBlock;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class GasRadonTombBlock extends GasBaseBlock {
@@ -90,13 +94,11 @@ public class GasRadonTombBlock extends GasBaseBlock {
                     }
                 }
 
-                boolean removable =
-                        stateBelow.is(BlockTags.LEAVES)
-                                || stateBelow.is(BlockTags.REPLACEABLE)
-                                || stateBelow.is(BlockTags.MOSS_REPLACEABLE)
-                                || stateBelow.is(BlockTags.CLIMBABLE);
+                // Original BlockGasRadonTomb.java:95-96: grass, leaves, plants or vines that are not normal cubes. 1.7.10's leaves were not
+                // normal cubes, while 1.21.1's have a full collision box, so leaves skip that check.
+                boolean plant = b instanceof BushBlock || b instanceof VineBlock || b instanceof SugarCaneBlock || b instanceof CocoaBlock;
 
-                if (removable && !stateBelow.isCollisionShapeFullBlock(level, below)) {
+                if (stateBelow.is(BlockTags.LEAVES) || (plant && !stateBelow.isCollisionShapeFullBlock(level, below))) {
                     level.removeBlock(below, false);
                 }
             }

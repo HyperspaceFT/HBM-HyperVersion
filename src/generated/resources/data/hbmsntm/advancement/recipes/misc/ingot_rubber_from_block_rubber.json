@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_block_rubber": {
+      "conditions": {
+        "items": [
+          {
+            "items": "hbmsntm:block_rubber"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbmsntm:ingot_rubber_from_block_rubber"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_block_rubber"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbmsntm:ingot_rubber_from_block_rubber"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbmsntm:circuit_military_grade_board"
+    },
+    "L": {
+      "tag": "c:plates/lead"
+    },
+    "M": {
+      "item": "hbmsntm:magnetron"
+    }
+  },
+  "pattern": [
+    "LML",
+    "LCL",
+    "LML"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hbmsntm:emp_bomb"
+  }
+}

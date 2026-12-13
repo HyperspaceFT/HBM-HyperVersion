@@ -167,6 +167,7 @@ public class NtmCreativeTabs {
                         output.accept(NtmItems.NUCLEAR_WASTE.get());
                         output.accept(NtmItems.NUCLEAR_WASTE_TINY.get());
                         output.accept(NtmItems.NUCLEAR_WASTE_VITRIFIED.get());
+                        output.accept(NtmItems.TRINITITE.get());
                         output.accept(NtmItems.FRAGMENT_NIOBIUM.get());
                         output.accept(NtmItems.FRAGMENT_COLTAN.get());
                         output.accept(NtmItems.FRAGMENT_NEODYMIUM.get());
@@ -300,7 +301,7 @@ public class NtmCreativeTabs {
                         output.accept(NtmItems.MOTOR_DESH.get());
                         output.accept(NtmItems.CENTRIFUGE_ELEMENT.get());
                         output.accept(NtmItems.RTG_UNIT.get());
-                        output.accept(NtmItems.GEAR_LARGE.get());
+                        addMetaItems(output, NtmItems.GEAR_LARGE.get());
                         addMetaItems(output, NtmItems.PLATE_WELDED.get());
                         addMetaItems(output, NtmItems.PLATE_CAST.get());
                         output.accept(NtmItems.MOLD_BASE.get());
@@ -353,6 +354,7 @@ public class NtmCreativeTabs {
                         output.accept(NtmItems.DUCTTAPE.get());
                         output.accept(NtmItems.PLANT_ITEM_ROPE.get());
                         output.accept(NtmBlocks.PLANT_HEMP.get());
+                        output.accept(NtmBlocks.PLANT_TALL.get());
                         addMetaItems(output, NtmItems.PART_GENERIC.get());
                         addMetaItems(output, NtmItems.PISTON_SET.get());
                         output.accept(NtmItems.CANISTER_EMPTY.get());
@@ -360,6 +362,7 @@ public class NtmCreativeTabs {
                         addMetaItems(output, NtmItems.FUEL_ADDITIVE.get());
                         output.accept(NtmItems.BIOMASS.get());
                         output.accept(NtmItems.GLYPHID_MEAT.get());
+                        output.accept(NtmItems.PELLET_BUCKSHOT.get());
                         output.accept(NtmItems.PELLET_CHARGED.get());
                         output.accept(NtmItems.SOLID_FUEL.get());
                         output.accept(NtmItems.ROCKET_FUEL.get());
@@ -625,6 +628,11 @@ public class NtmCreativeTabs {
                         output.accept(NtmItems.PELLET_RTG_GOLD);
                         output.accept(NtmItems.PELLET_RTG_LEAD);
                         addMetaItems(output, NtmItems.PELLET_RTG_DEPLETED.get());
+                        output.accept(NtmItems.PART_LITHIUM);
+                        output.accept(NtmItems.PART_BERYLLIUM);
+                        output.accept(NtmItems.PART_CARBON);
+                        output.accept(NtmItems.PART_COPPER);
+                        output.accept(NtmItems.PART_PLUTONIUM);
                         output.accept(NtmItems.THERMO_ELEMENT);
 
                         addMetaItems(output, NtmItems.BATTERY_PACK.get());
@@ -829,6 +837,7 @@ public class NtmCreativeTabs {
                         output.accept(NtmBlocks.SAND_LEAD);
                         output.accept(NtmBlocks.GLASS_BORON);
                         output.accept(NtmBlocks.GLASS_LEAD);
+                        output.accept(NtmBlocks.GLASS_TRINITITE);
 
                         output.accept(NtmBlocks.BRICK_CONCRETE_SLAB);
                         output.accept(NtmBlocks.BRICK_CONCRETE_MOSSY_SLAB);
@@ -874,6 +883,7 @@ public class NtmCreativeTabs {
                         output.accept(NtmBlocks.DIRT_OILY);
                         output.accept(NtmBlocks.SAND_OILY);
                         output.accept(NtmBlocks.SAND_RED_OILY);
+                        addMetaItems(output, NtmBlocks.PLANT_DEAD.asItem());
                         output.accept(NtmBlocks.OIL_SPILL);
                         output.accept(NtmBlocks.SELLAFIELD_SLAKED);
                         output.accept(NtmBlocks.SELLAFIELD_BEDROCK);
@@ -1087,11 +1097,17 @@ public class NtmCreativeTabs {
                         output.accept(NtmBlocks.MACHINE_CRYSTALLIZER);
                         output.accept(NtmBlocks.MACHINE_CHEMICAL_PLANT);
                         output.accept(NtmBlocks.MACHINE_PUREX);
+                        output.accept(NtmBlocks.MACHINE_ELECTROLYSER);
+                        output.accept(NtmBlocks.MACHINE_CYCLOTRON);
+                        output.accept(NtmBlocks.MACHINE_DEUTERIUM_EXTRACTOR);
+                        output.accept(NtmBlocks.MACHINE_DEUTERIUM_TOWER);
                         output.accept(NtmBlocks.HEAT_BOILER);
                         output.accept(NtmBlocks.MACHINE_INDUSTRIAL_BOILER);
                         output.accept(NtmBlocks.HEATER_OVEN);
                         output.accept(NtmBlocks.HEATER_FIREBOX);
                         output.accept(NtmBlocks.MACHINE_STIRLING);
+                        output.accept(NtmBlocks.MACHINE_STIRLING_STEEL);
+                        output.accept(NtmBlocks.MACHINE_STIRLING_CREATIVE);
                         output.accept(NtmBlocks.MACHINE_STEAM_ENGINE);
                         output.accept(NtmBlocks.PUMP_ELECTRIC);
                         output.accept(NtmBlocks.MACHINE_CONDENSER);
@@ -1156,6 +1172,7 @@ public class NtmCreativeTabs {
                         output.accept(NtmBlocks.SEMTEX);
                         output.accept(NtmBlocks.C4);
                         output.accept(NtmBlocks.FISSURE_BOMB);
+                        output.accept(NtmBlocks.EMP_BOMB);
 
                         output.accept(NtmBlocks.MINE_AP);
                         output.accept(NtmBlocks.MINE_SHRAP);
@@ -1590,17 +1607,22 @@ public class NtmCreativeTabs {
         output.accept(NtmBlocks.BLOCK_ALUMINIUM);
         output.accept(NtmBlocks.BLOCK_ASBESTOS);
         output.accept(NtmBlocks.BLOCK_AUSTRALIUM);
+        output.accept(NtmBlocks.BLOCK_BAKELITE);
         output.accept(NtmBlocks.BLOCK_BERYLLIUM);
         output.accept(NtmBlocks.BLOCK_BISMUTH);
+        output.accept(NtmBlocks.BLOCK_BORON);
         output.accept(NtmBlocks.BLOCK_CADMIUM);
         output.accept(NtmBlocks.BLOCK_CDALLOY);
+        output.accept(NtmBlocks.BLOCK_COBALT);
         output.accept(NtmBlocks.BLOCK_COLTAN);
         output.accept(NtmBlocks.BLOCK_COMBINE_STEEL);
         output.accept(NtmBlocks.BLOCK_COPPER);
         output.accept(NtmBlocks.BLOCK_DESH);
         output.accept(NtmBlocks.BLOCK_DINEUTRONIUM);
         output.accept(NtmBlocks.BLOCK_DURA_STEEL);
+        output.accept(NtmBlocks.BLOCK_ELECTRICAL_SCRAP);
         output.accept(NtmBlocks.BLOCK_EUPHEMIUM);
+        output.accept(NtmBlocks.BLOCK_FLUORITE);
         output.accept(NtmBlocks.BLOCK_FOAM);
         output.accept(NtmBlocks.BLOCK_LANTHANIUM);
         output.accept(NtmBlocks.BLOCK_LEAD);
@@ -1618,12 +1640,15 @@ public class NtmCreativeTabs {
         output.accept(NtmBlocks.BLOCK_PLUTONIUM);
         output.accept(NtmBlocks.BLOCK_PLUTONIUM_FUEL);
         output.accept(NtmBlocks.BLOCK_POLONIUM);
+        output.accept(NtmBlocks.BLOCK_POLYMER);
         output.accept(NtmBlocks.BLOCK_PU238);
         output.accept(NtmBlocks.BLOCK_PU239);
         output.accept(NtmBlocks.BLOCK_PU240);
         output.accept(NtmBlocks.BLOCK_PU_MIX);
         output.accept(NtmBlocks.BLOCK_RA226);
         output.accept(NtmBlocks.BLOCK_RED_COPPER);
+        output.accept(NtmBlocks.BLOCK_RED_PHOSPHORUS);
+        output.accept(NtmBlocks.BLOCK_RUBBER);
         output.accept(NtmBlocks.BLOCK_SATURNITE);
         output.accept(NtmBlocks.BLOCK_SCHRABIDATE);
         output.accept(NtmBlocks.BLOCK_SCHRABIDIUM);
@@ -1631,12 +1656,14 @@ public class NtmCreativeTabs {
         output.accept(NtmBlocks.BLOCK_SCHRARANIUM);
         output.accept(NtmBlocks.BLOCK_SMORE);
         output.accept(NtmBlocks.BLOCK_SOLINIUM);
+        output.accept(NtmBlocks.BLOCK_STARMETAL);
         output.accept(NtmBlocks.BLOCK_SULFUR);
         output.accept(NtmBlocks.BLOCK_TANTALIUM);
         output.accept(NtmBlocks.BLOCK_TCALLOY);
         output.accept(NtmBlocks.BLOCK_THORIUM);
         output.accept(NtmBlocks.BLOCK_THORIUM_FUEL);
         output.accept(NtmBlocks.BLOCK_TITANIUM);
+        output.accept(NtmBlocks.BLOCK_TRINITITE);
         output.accept(NtmBlocks.BLOCK_TUNGSTEN);
         output.accept(NtmBlocks.BLOCK_U233);
         output.accept(NtmBlocks.BLOCK_U235);
@@ -1646,7 +1673,9 @@ public class NtmCreativeTabs {
         output.accept(NtmBlocks.BLOCK_WASTE);
         output.accept(NtmBlocks.BLOCK_WASTE_PAINTED);
         output.accept(NtmBlocks.BLOCK_WASTE_VITRIFIED);
+        output.accept(NtmBlocks.BLOCK_WHITE_PHOSPHORUS);
         output.accept(NtmBlocks.BLOCK_YELLOWCAKE);
+        output.accept(NtmBlocks.BLOCK_ZIRCONIUM);
         output.accept(NtmBlocks.BLOCK_FIBERGLASS);
         output.accept(NtmBlocks.BLOCK_INSULATOR);
         output.accept(NtmBlocks.BLOCK_SLAG);

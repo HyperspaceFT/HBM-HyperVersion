@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "D": {
+      "item": "hbmsntm:brick_ducrete"
+    },
+    "S": {
+      "item": "hbmsntm:plate_steel"
+    },
+    "U": {
+      "item": "hbmsntm:billet_u238"
+    }
+  },
+  "pattern": [
+    "DSD",
+    "SUS",
+    "DSD"
+  ],
+  "result": {
+    "count": 4,
+    "id": "hbmsntm:reinforced_ducrete"
+  }
+}

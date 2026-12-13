@@ -29,6 +29,8 @@ Sources, read from the data the mod ships (no game run):
   - the gas centrifuge cascades, the combination oven and the RBMK rod disassembly: --machines-export takes the export
     step's exports/machines.json (kind machines);
   - the universal fluid containers (tanks and barrels, filled from and emptied into machine tanks);
+  - the compressor's generic step: without a special row for its fluid and pressure it raises any fluid by one level
+    (input pressure 0-4), so fluid:<NAME>:p<n+1> comes from fluid:<NAME>:p<n> with the compressor;
   - world-generated blocks as they stand in the world, block:<id> (an oil deposit a derrick drills, say);
   - process sources, the products of machine code and player actions outside any table (a reactor burning a rod, the
     waste drum cooling waste, pumps and wells making fluids): --sources takes a hand-written list (default
@@ -85,6 +87,9 @@ MACHINES = {
     '_hbmCrucible.json': CRUCIBLE,
     '_hbmCrucibleSmelting.json': CRUCIBLE,
     '_hbmCrystallizer.json': 'hbmsntm:machine_crystallizer',
+    '_hbmCyclotron.json': 'hbmsntm:machine_cyclotron',
+    '_hbmElectrolyzerFluid.json': 'hbmsntm:machine_electrolyser',
+    '_hbmElectrolyzerMetal.json': 'hbmsntm:machine_electrolyser',
     '_hbmFractions.json': 'hbmsntm:machine_fraction_tower',
     '_hbmFuelpool.json': 'hbmsntm:machine_waste_drum',
     '_hbmIrradiation.json': 'hbmsntm:rbmk_outgasser',
@@ -123,9 +128,11 @@ CODE_FEATURES = {
     'hbmsntm:schist_stratum': [('hbmsntm:stone_gneiss', _F + 'SchistStratumFeature.java:62')],
     'hbmsntm:smoldering_netherrack': [('hbmsntm:ore_nether_smoldering', _F + 'SmolderingNetherrackFeature.java:37')],
 }
-INPUT_KEYS = ('input', 'inputItem', 'inputs', 'solidInput', 'pcb', 'solder', 'toppings')
-# the arc furnace writes its item result under `solid` (ArcFurnaceRecipes.java:121-135)
-OUTPUT_KEYS = ('output', 'outputItem', 'outputs', 'byproduct', 'solidOutput', 'solid')
+# the cyclotron writes its particle box under `particle` (CyclotronRecipes.java writeRecipe); its `antimatter` amount is no fluid key
+INPUT_KEYS = ('input', 'inputItem', 'inputs', 'solidInput', 'pcb', 'solder', 'toppings', 'particle')
+# the arc furnace writes its item result under `solid` (ArcFurnaceRecipes.java:121-135), the electrolyser its items under
+# `byproducts` (both electrolyser tables; their molten outputs output1/output2 are [Material, amount])
+OUTPUT_KEYS = ('output', 'outputItem', 'outputs', 'byproduct', 'byproducts', 'solidOutput', 'solid')
 # Fluid stacks are [NAME, amount(, pressure)] or a bare NAME in these keys; the rotary furnace's [Material, amount] output
 # is a crucible material (fluid names are upper case, material names are not). `steam` is the rotary furnace's steam.
 FLUID_IN_KEYS = ('input', 'inputFluid', 'fluid', 'input1', 'input2')
@@ -455,6 +462,30 @@ def blueprint_recipes(pools):
             for pool in pools for meta, prefix in BLUEPRINT_FOLDERS.items() if pool.startswith(prefix)]
 
 
+COMPRESSOR = 'hbmsntm:machine_compressor'
+COMPRESSOR_MAX_INPUT_PRESSURE = 4  # MachineCompressorBlockEntity.java:283 setInputPressure takes 0-4
+
+
+def compressor_generic_recipes(export, ids=None):
+    """The compressor without a special row for (fluid, pressure) raises any fluid by one pressure level, 1,000 mB to 1,000 mB
+    (MachineCompressorBlockEntity.java:166-170 setupTanks, :172-178 canProcess; original TileEntityMachineCompressorBase.java:168-177).
+    The special rows of _hbmCompressor.json replace the generic step for their (fluid, pressure)."""
+    ids = fluidids.fluid_ids() if ids is None else ids
+    special = set()
+    table = Path(export) / '_hbmCompressor.json' if export else None
+    if table is not None and table.is_file():
+        data = json.loads(table.read_text(encoding='utf-8'))
+        for r in data.get('recipes', []) if isinstance(data, dict) else data:
+            stack = r.get('input')
+            if isinstance(stack, list) and stack and isinstance(stack[0], str):
+                special.add((stack[0], stack[2] if len(stack) > 2 and isinstance(stack[2], int) else 0))
+    where = 'src/main/java/com/hbm/blockentity/machine/MachineCompressorBlockEntity.java:166-170; original TileEntityMachineCompressorBase.java:168-177'
+    key = lambda name, p: 'fluid:%s%s' % (name, ':p%d' % p if p else '')
+    return [dict(kind='machine', name='compress %s %d -> %d (generic)' % (name, p, p + 1), origin=where, inputs=[{key(name, p)}],
+                 outputs={key(name, p + 1)}, machine=COMPRESSOR)
+            for name, i in ids.items() if i != 0 for p in range(COMPRESSOR_MAX_INPUT_PRESSURE + 1) if (name, p) not in special]
+
+
 def process_recipes(path):
     """The hand-written process sources (closure_sources.json): products of machine code and player actions."""
     recipes = []
@@ -629,12 +660,15 @@ def loot_items(table):
     return found
 
 
-def closure(targets, export, anvil=None, data=None, crucible=None, machines=None, sources=None, defaults=None, containers=False):
+def closure(targets, export, anvil=None, data=None, crucible=None, machines=None, sources=None, defaults=None, containers=False,
+            compression=True):
     data = data or Data().load()
     tags = data.tags()
     recipes = crafting_recipes(data, tags)
     mrecipes, export_files = machine_recipes(export, tags)
     recipes += mrecipes
+    grecipes = compressor_generic_recipes(export) if compression else []
+    recipes += grecipes
     arecipes, anvil_hash = anvil_recipes(anvil)
     recipes += arecipes
     crecipes, crucible_hash = crucible_recipes(crucible, export)
@@ -785,6 +819,7 @@ def closure(targets, export, anvil=None, data=None, crucible=None, machines=None
                 crucible_export_sha256=crucible_hash, executor_machine_recipe_count=len(xrecipes),
                 machines_export=common.rel(Path(machines)) if machines else None, machines_export_sha256=machines_hash,
                 pooled_recipe_count=sum(1 for r in recipes if any(a.startswith('blueprint:') for alts in r['inputs'] for a in alts)),
+                generic_compression_recipe_count=len(grecipes),
                 process_source_count=len(precipes), sources=common.rel(Path(sources)) if sources else None, sources_sha256=sources_hash,
                 _deps=deps, _have=have, _worldgen=gen, _recipes=recipes, _how=how)
 
@@ -1038,9 +1073,10 @@ def main(argv=None):
             print('\n'.join(text_chain(t['chain'])))
         else:
             print('%s: NO SURVIVAL SOURCE; recipes with missing inputs: %s' % (t['item'], json.dumps(t['recipes_without_sources'])[:500]))
-    print('-- %d recipes (%d machine recipes from %s, %d anvil recipes from %s, %d crucible recipes from %s, %d from %s, %d process '
+    print('-- %d recipes (%d machine recipes from %s, %d generic compressor steps, %d anvil recipes from %s, %d crucible recipes from %s, %d from %s, %d process '
           'sources from %s), %d world-generated blocks (off by default: %s); tables without a machine: %s; export build: %s' % (
-              report['recipe_count'], report['machine_recipe_count'], report['export'], report['anvil_recipe_count'], report['anvil_export'],
+              report['recipe_count'], report['machine_recipe_count'], report['export'], report['generic_compression_recipe_count'],
+              report['anvil_recipe_count'], report['anvil_export'],
               report['crucible_recipe_count'], report['crucible_export'], report['executor_machine_recipe_count'], report['machines_export'],
               report['process_source_count'], report['sources'], report['worldgen_blocks'], ', '.join(report['worldgen_off_by_default']) or '-',
               ', '.join(report['tables_without_machine']) or '-', report['export_build']))

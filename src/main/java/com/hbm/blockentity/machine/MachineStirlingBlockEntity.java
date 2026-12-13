@@ -6,6 +6,7 @@ import com.hbm.blockentity.ITickable;
 import com.hbm.blockentity.LoadedBaseBlockEntity;
 import com.hbm.blockentity.NtmBlockEntityTypes;
 import com.hbm.blocks.DummyableBlock;
+import com.hbm.blocks.machine.MachineStirlingBlock;
 import com.hbm.entity.projectile.StrayCog;
 import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.inventory.MetaHelper;
@@ -26,8 +27,6 @@ import net.minecraft.world.phys.AABB;
 public class MachineStirlingBlockEntity extends LoadedBaseBlockEntity implements ITickable, IEnergyProviderMK2 {
 
     public static final double DIFFUSION = 0.1D;
-    public static final double EFFICIENCY = 0.5D;
-    public static final int MAX_HEAT = 300;
     public static final int OVERSPEED_LIMIT = 300;
 
     public long powerBuffer;
@@ -40,9 +39,20 @@ public class MachineStirlingBlockEntity extends LoadedBaseBlockEntity implements
     public float lastSpin;
 
     private AABB renderBox;
+    private final MachineStirlingBlock.Variant variant;
 
     public MachineStirlingBlockEntity(BlockPos pos, BlockState state) {
         super(NtmBlockEntityTypes.MACHINE_STIRLING.get(), pos, state);
+        // The variant comes from the block, like the original's block checks; it is not saved.
+        this.variant = state.getBlock() instanceof MachineStirlingBlock stirling ? stirling.variant : MachineStirlingBlock.Variant.NORMAL;
+    }
+
+    public MachineStirlingBlock.Variant getVariant() {
+        return this.variant;
+    }
+
+    public int maxHeat() {
+        return this.variant.maxHeat;
     }
 
     @Override
@@ -57,12 +67,12 @@ public class MachineStirlingBlockEntity extends LoadedBaseBlockEntity implements
                 this.powerBuffer = 0;
                 this.tryPullHeat();
 
-                this.powerBuffer = (long) (this.heat * EFFICIENCY);
+                this.powerBuffer = (long) (this.heat * this.variant.efficiency);
 
                 if(this.warnCooldown > 0)
                     this.warnCooldown--;
 
-                if(this.heat > MAX_HEAT) {
+                if(this.heat > this.maxHeat() && !this.variant.isCreative()) {
 
                     this.overspeed++;
 
@@ -104,7 +114,9 @@ public class MachineStirlingBlockEntity extends LoadedBaseBlockEntity implements
             this.heat = 0;
         } else {
 
-            float momentum = this.powerBuffer * 50F / ((float) MAX_HEAT);
+            float momentum = this.powerBuffer * 50F / ((float) this.maxHeat());
+
+            if(this.variant.isCreative()) momentum = Math.min(momentum, 45F);
 
             this.lastSpin = this.spin;
             this.spin += momentum;
@@ -125,23 +137,24 @@ public class MachineStirlingBlockEntity extends LoadedBaseBlockEntity implements
         Direction dir = this.getBlockState().getValue(DummyableBlock.FACING);
         StrayCog cog = new StrayCog(this.level, pos.getX() + 0.5 + dir.getStepX(), pos.getY() + 1, pos.getZ() + 0.5 + dir.getStepZ())
                 .setOrientation(dir.get3DDataValue())
-                .setMeta(0);
+                .setMeta(this.variant.gearMeta);
         // ForgeDirection.getRotation(DOWN) turns counter-clockwise when seen from above.
         Direction rot = dir.getCounterClockWise();
-        cog.setDeltaMovement(rot.getStepX(), 1 + (this.heat - MAX_HEAT) * 0.0001D, rot.getStepZ());
+        cog.setDeltaMovement(rot.getStepX(), 1 + (this.heat - this.maxHeat()) * 0.0001D, rot.getStepZ());
         this.level.addFreshEntity(cog);
 
         this.setChanged();
     }
 
     /**
-     * Installs a large gear from the held stack. Only the plain (meta 0) gear fits the normal engine.
+     * Installs a large gear from the held stack. The gear's meta must match the variant: the plain (meta 0) gear fits the
+     * normal engine, the steel (meta 1) gear the steel engine; no gear fits the creative engine (meta 2).
      * The caller plays the install sound at the clicked position, like the original.
      */
     public boolean tryInstallGear(ItemStack held) {
         if(this.hasCog) return false;
         if(!held.is(NtmItems.GEAR_LARGE.get())) return false;
-        if(MetaHelper.getMeta(held) != 0) return false;
+        if(MetaHelper.getMeta(held) != this.variant.gearMeta) return false;
 
         held.shrink(1);
         this.hasCog = true;
