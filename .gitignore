@@ -33,4 +33,10 @@ src/generated/resources/.cache/
 
 # Local Claude Code harness (project subagents and skills)
 /.claude/
+
+# Local Codex harness
+/AGENTS.md
+/.agents/
+/.codex/
+
 .DS_Store
